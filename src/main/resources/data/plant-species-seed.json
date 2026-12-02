@@ -10,13 +10,13 @@
       "temperatureRequirement": "WARM",
       "baseIntervalDays": 8,
       "humidityRequirement": "HIGH",
-      "idealLocationDetail": "Hell bis halbschattig (indirektes Licht, keine pralle Mittagssonne; verträgt auch etwas dunklere Ecken, bildet dort aber weniger Schlitze)",
+      "idealLocationDetail": "Hell bis halbschattig, keine pralle Mittagssonne",
       "preferredTemperatureRange": "18 – 25 °C (nicht dauerhaft unter 15 °C)",
-      "wateringIntervalPractice": "Alle 7 – 10 Tage (Winter: alle 14 Tage); Erde antrocknen lassen",
-      "wateringCheckAlternative": "Fingerprobe: Oberste 2 – 3 cm der Erde müssen trocken sein; Feuchtigkeitsmesser / Holzstäbchen",
-      "description": "Kletternde Tropenpflanze mit grossen, glänzenden, im Alter charakteristisch geschlitzten und gelochten Blättern.",
-      "careNote": "Giessen, wenn die oberste Erdschicht trocken ist. Luftwurzeln nicht abschneiden (in Topf leiten oder Moosstab nutzen); schätzt hohe Luftfeuchtigkeit. Tox Info Suisse / UZH CliniTox: Leicht giftig für Mensch und Haustier.",
-      "sources": "feey.ch, Hauenstein AG, Tox Info Suisse, UZH CliniTox"
+      "wateringIntervalPractice": "Alle 7 – 10 Tage (Winter: alle 14 Tage)",
+      "wateringCheckAlternative": "Fingerprobe: Sind die obersten 2 – 3 cm Erde trocken, giessen",
+      "description": "Kletternde Tropenpflanze mit grossen, glänzenden Blättern, die mit dem Alter Schlitze und Löcher bekommen.",
+      "careNote": "Luftwurzeln nicht abschneiden, sondern in den Topf leiten oder an einen Moosstab binden. Mag hohe Luftfeuchtigkeit.",
+      "sources": "RHS, Univ. Connecticut Extension, Hauenstein AG, feey AG"
     },
     {
       "id": "dracaena_trifasciata",
@@ -27,13 +27,13 @@
       "temperatureRequirement": "NORMAL",
       "baseIntervalDays": 18,
       "humidityRequirement": "LOW",
-      "idealLocationDetail": "Sehr flexibel: sonnig bis schattig (ideal: hell bis halbschattig ohne pralle Mittagssonne)",
-      "preferredTemperatureRange": "18 – 27 °C (kurzzeitig bis 12 °C tolerant)",
-      "wateringIntervalPractice": "Alle 14 – 21 Tage (Winter: alle 4 – 6 Wochen); sehr sparsam giessen",
-      "wateringCheckAlternative": "Holzstäbchen-Probe bis zum Topfboden (muss komplett trocken sein) & Topfgewicht (sehr leicht)",
+      "idealLocationDetail": "Hell bis halbschattig ohne pralle Mittagssonne; verträgt fast jeden Platz",
+      "preferredTemperatureRange": "18 – 27 °C (kurz auch bis 12 °C)",
+      "wateringIntervalPractice": "Alle 14 – 21 Tage (Winter: alle 4 – 6 Wochen)",
+      "wateringCheckAlternative": "Holzstäbchen bis zum Topfboden stecken: Kommt es trocken heraus, giessen",
       "description": "Extrem robuste Sukkulente mit aufrecht wachsenden, schwertförmigen, dunkelgrün marmorierten Blättern.",
-      "careNote": "Sehr sparsam giessen und Staunässe unbedingt vermeiden; kein Wasser direkt in die Blattrosette giessen. Tox Info Suisse / UZH CliniTox: Leicht giftig für Haustiere und Menschen (Saponine).",
-      "sources": "feey.ch, Hauenstein AG, Wyss GartenHaus, Tox Info Suisse, UZH CliniTox"
+      "careNote": "Sehr sparsam giessen und Staunässe vermeiden. Kein Wasser in die Blattrosette giessen.",
+      "sources": "RHS, Hauenstein AG, feey AG"
     },
     {
       "id": "zamioculcas_zamiifolia",
@@ -44,13 +44,13 @@
       "temperatureRequirement": "NORMAL",
       "baseIntervalDays": 18,
       "humidityRequirement": "LOW",
-      "idealLocationDetail": "Hell bis schattig (ideal: absonnig bis halbschattig; verträgt dunklere Standorte sehr gut)",
+      "idealLocationDetail": "Hell bis schattig, ohne direkte Sonne; verträgt auch dunklere Plätze",
       "preferredTemperatureRange": "18 – 24 °C (nicht unter 15 °C)",
-      "wateringIntervalPractice": "Alle 14 – 21 Tage (Winter: ca. alle 4 Wochen); Substrat komplett durchtrocknen lassen",
-      "wateringCheckAlternative": "Topfgewicht-Check (speichert Wasser in unterirdischen Rhizomen/Knollen) & Fingerprobe bis 5 cm Tiefe",
-      "description": "Pflegeleichte Zimmerpflanze mit fleischigen Stielen und dicklichen, tiefgrünen, stark glänzenden Fiederblättern.",
-      "careNote": "Erst giessen, wenn die Erde komplett durchgetrocknet ist – speichert Wasser in unterirdischen Knollen. Tox Info Suisse / UZH CliniTox: Giftig für Mensch und Haustier.",
-      "sources": "feey.ch, Hauenstein AG, Zulauf Gartencenter, Tox Info Suisse"
+      "wateringIntervalPractice": "Alle 14 – 21 Tage (Winter: ca. alle 4 Wochen)",
+      "wateringCheckAlternative": "Topf anheben: Ist er sehr leicht, giessen. Oder Fingerprobe: Bis 5 cm tief trocken, giessen",
+      "description": "Pflegeleichte Zimmerpflanze mit fleischigen Stielen und tiefgrünen, stark glänzenden Blättern.",
+      "careNote": "Speichert Wasser in den Knollen unter der Erde. Lieber zu wenig als zu viel giessen.",
+      "sources": "RHS, Hauenstein AG, feey AG"
     },
     {
       "id": "spathiphyllum_wallisii",
@@ -63,11 +63,11 @@
       "humidityRequirement": "HIGH",
       "idealLocationDetail": "Halbschattig bis hell ohne direkte Sonneneinstrahlung",
       "preferredTemperatureRange": "18 – 25 °C (keine kalte Zugluft, nicht unter 15 °C)",
-      "wateringIntervalPractice": "Alle 4 – 7 Tage (auch im Winter bei Heizungsluft regelmässig); Erde stets leicht feucht halten",
-      "wateringCheckAlternative": "Blattspannung («Drama-Queen-Effekt»): Lässt bei Durst die Blätter deutlich hängen; richtet sich nach dem Giessen rasch auf",
-      "description": "Buschige Pflanze mit dunkelgrünen, lanzettlichen Blättern und eleganten weissen Hochblättern (Spatha).",
-      "careNote": "Erde stets leicht feucht halten und kalkarmes Wasser verwenden; regelmässig besprühen. Tox Info Suisse / UZH CliniTox: Giftig für Haustiere (v.a. Katzen) und Menschen.",
-      "sources": "feey.ch, Hauenstein AG, Gesal Schweiz, Tox Info Suisse, UZH CliniTox"
+      "wateringIntervalPractice": "Alle 4 – 7 Tage (auch im Winter)",
+      "wateringCheckAlternative": "Blätter anschauen: Hängen sie schlaff herunter, giessen. Danach richten sie sich schnell wieder auf",
+      "description": "Buschige Pflanze mit dunkelgrünen, spitzen Blättern und auffälligen weissen Blüten.",
+      "careNote": "Erde leicht feucht halten, aber nicht nass. Kalkarmes Wasser verwenden und die Blätter regelmässig besprühen.",
+      "sources": "RHS, Hauenstein AG, feey AG"
     },
     {
       "id": "ficus_lyrata",
@@ -78,13 +78,13 @@
       "temperatureRequirement": "NORMAL",
       "baseIntervalDays": 10,
       "humidityRequirement": "NORMAL",
-      "idealLocationDetail": "Sehr hell, nahe am Fenster, aber geschützt vor praller Mittagssonne",
-      "preferredTemperatureRange": "18 – 24 °C (konstante Temperatur wichtig, nicht unter 16 °C)",
+      "idealLocationDetail": "Sehr hell, nahe am Fenster, keine pralle Mittagssonne",
+      "preferredTemperatureRange": "18 – 24 °C (gleichmässig warm, nicht unter 16 °C)",
       "wateringIntervalPractice": "Alle 7 – 10 Tage (Winter: alle 10 – 14 Tage)",
-      "wateringCheckAlternative": "Fingerprobe (tief): Oberste 4 – 5 cm trocken, darunter minimale Restfeuchte",
+      "wateringCheckAlternative": "Fingerprobe: Sind die obersten 4 – 5 cm Erde trocken, giessen",
       "description": "Baumartig wachsende Pflanze mit grossen, ledrigen, gewellten Blättern in Form einer Geige.",
-      "careNote": "Empfindlich auf Standortwechsel und Zugluft (Blattabwurf); oberste Erdschicht antrocknen lassen und Blätter regelmässig abstauben. Tox Info Suisse: Leicht giftig (Milchsaft).",
-      "sources": "feey.ch, Hauenstein AG, PLNTS Schweiz, Tox Info Suisse, UZH CliniTox"
+      "careNote": "Mag keine Standortwechsel und keine Zugluft, sonst wirft sie Blätter ab. Blätter regelmässig abstauben. Der Milchsaft kann die Haut reizen.",
+      "sources": "NC State Extension, Hauenstein AG"
     },
     {
       "id": "pilea_peperomioides",
@@ -96,12 +96,12 @@
       "baseIntervalDays": 7,
       "humidityRequirement": "NORMAL",
       "idealLocationDetail": "Hell ohne direkte Mittagssonne (Morgen-/Abendsonne ideal)",
-      "preferredTemperatureRange": "18 – 22 °C (verträgt im Winter 12 – 15 °C)",
-      "wateringIntervalPractice": "Alle 7 Tage (Winter: alle 10 – 14 Tage)",
-      "wateringCheckAlternative": "Blatt-Festigkeit: Blätter fühlen sich bei genug Wasser prall und fest an; bei Durst werden sie weich und hängen",
+      "preferredTemperatureRange": "18 – 22 °C (im Winter auch 12 – 15 °C)",
+      "wateringIntervalPractice": "Alle 7 – 10 Tage (Winter: alle 10 – 14 Tage)",
+      "wateringCheckAlternative": "Blätter anfühlen: Werden sie weich und hängen, giessen",
       "description": "Kompakte Pflanze mit langen Blattstielen und runden, schildförmigen, frischgrünen Blättern.",
-      "careNote": "Topf wöchentlich etwas drehen, da die Pflanze stark zum Licht wächst; giessen, sobald die obere Erdschicht trocken ist. Tox Info Suisse / UZH CliniTox: Ungiftig für Haustiere.",
-      "sources": "feey.ch, Hauenstein AG, Tox Info Suisse, UZH CliniTox"
+      "careNote": "Topf jede Woche etwas drehen, weil die Pflanze stark zum Licht wächst.",
+      "sources": "RHS, Hauenstein AG"
     },
     {
       "id": "strelitzia_nicolai",
@@ -112,13 +112,13 @@
       "temperatureRequirement": "WARM",
       "baseIntervalDays": 7,
       "humidityRequirement": "NORMAL",
-      "idealLocationDetail": "Sehr hell und sonnig (verträgt nach Eingewöhnung direkte Sonne; keine pralle Mittagssonne hinter Glas)",
-      "preferredTemperatureRange": "18 – 25 °C (Überwinterung hell bei 10 – 15 °C möglich)",
-      "wateringIntervalPractice": "Alle 5 – 7 Tage im Sommer; alle 10 – 14 Tage im Winter (Substrat leicht feucht halten)",
-      "wateringCheckAlternative": "Fingerprobe (oberste 3 – 4 cm trocken) & Blattränder (rollen sich bei Trockenheit leicht nach innen ein)",
-      "description": "Imposante, palmenähnliche Staude (2 – 4 m im Zimmer) mit riesigen, bananenblattähnlichen Blättern.",
-      "careNote": "Braucht viel Licht und Platz; das Einreissen der Blätter ist ein natürlicher Windschutz und kein Pflegefehler. Tox Info Suisse / UZH CliniTox: Leicht giftig (v.a. Samen/Blüten).",
-      "sources": "Hauenstein AG, feey.ch, Tox Info Suisse"
+      "idealLocationDetail": "Sehr hell, aber keine pralle Mittagssonne hinter Glas",
+      "preferredTemperatureRange": "18 – 25 °C (im Winter auch 10 – 15 °C, hell)",
+      "wateringIntervalPractice": "Alle 5 – 7 Tage (Winter: alle 10 – 14 Tage)",
+      "wateringCheckAlternative": "Fingerprobe: Sind die obersten 3 – 4 cm Erde trocken, giessen. Auch eingerollte Blattränder zeigen Durst",
+      "description": "Imposante, palmenähnliche Pflanze (2 – 4 m im Zimmer) mit riesigen, bananenähnlichen Blättern.",
+      "careNote": "Braucht viel Platz. Eingerissene Blätter sind normal und kein Pflegefehler.",
+      "sources": "NC State Extension, Hauenstein AG"
     },
     {
       "id": "philodendron_scandens",
@@ -132,10 +132,10 @@
       "idealLocationDetail": "Hell bis halbschattig (keine direkte Sonne)",
       "preferredTemperatureRange": "18 – 25 °C (nicht unter 15 °C)",
       "wateringIntervalPractice": "Alle 7 – 10 Tage (Winter: alle 10 – 14 Tage)",
-      "wateringCheckAlternative": "Fingerprobe (oberste 2 – 3 cm trocken) & Blattoptik (rollen sich bei Durst leicht ein und verlieren Glanz)",
+      "wateringCheckAlternative": "Fingerprobe: Sind die obersten 2 – 3 cm Erde trocken, giessen. Auch eingerollte, matte Blätter zeigen Durst",
       "description": "Schnellwachsende Kletter- oder Hängepflanze mit samtigen, herzförmigen, dunkelgrünen Blättern.",
-      "careNote": "Ideal als Ampelpflanze oder an Moosstab; giessen, wenn die oberen 2–3 cm der Erde trocken sind. Tox Info Suisse / UZH CliniTox: Giftig für Haustiere und Menschen.",
-      "sources": "feey.ch, Hauenstein AG, Wyss GartenHaus, Tox Info Suisse, UZH CliniTox"
+      "careNote": "Wächst hängend in einer Ampel oder kletternd an einem Moosstab.",
+      "sources": "NC State Extension, Hauenstein AG"
     },
     {
       "id": "ficus_elastica",
@@ -146,13 +146,13 @@
       "temperatureRequirement": "NORMAL",
       "baseIntervalDays": 10,
       "humidityRequirement": "NORMAL",
-      "idealLocationDetail": "Hell bis halbschattig (buntblättrige Sorten brauchen mehr Licht, keine pralle Mittagssonne)",
+      "idealLocationDetail": "Hell bis halbschattig, keine pralle Mittagssonne",
       "preferredTemperatureRange": "18 – 24 °C (nicht unter 15 °C)",
       "wateringIntervalPractice": "Alle 7 – 10 Tage (Winter: alle 14 Tage)",
-      "wateringCheckAlternative": "Fingerprobe: Oberste 3 – 5 cm des Substrats müssen gut abgetrocknet sein",
+      "wateringCheckAlternative": "Fingerprobe: Sind die obersten 3 – 5 cm Erde trocken, giessen",
       "description": "Aufrecht wachsender Zimmerbaum mit grossen, ovalen, dick-ledrigen und stark glänzenden Blättern.",
-      "careNote": "Überwässerung führt zu gelben, abfallenden Blättern; Blätter regelmässig feucht abwischen. Tox Info Suisse / UZH CliniTox: Leicht giftig (weisser Milchsaft hautreizend).",
-      "sources": "feey.ch, Hauenstein AG, Zulauf Gartencenter, Tox Info Suisse"
+      "careNote": "Zu viel Wasser führt zu gelben, abfallenden Blättern. Blätter ab und zu feucht abwischen. Der Milchsaft kann die Haut reizen.",
+      "sources": "RHS, Hauenstein AG"
     },
     {
       "id": "epipremnum_aureum",
@@ -163,13 +163,13 @@
       "temperatureRequirement": "NORMAL",
       "baseIntervalDays": 8,
       "humidityRequirement": "NORMAL",
-      "idealLocationDetail": "Hell bis schattig (je heller ohne pralle Sonne, desto stärker bleibt die gelb-grüne Musterung)",
+      "idealLocationDetail": "Hell bis schattig, keine pralle Sonne; je heller, desto schöner die Musterung",
       "preferredTemperatureRange": "18 – 25 °C (nicht unter 15 °C)",
       "wateringIntervalPractice": "Alle 7 – 10 Tage (Winter: alle 12 – 14 Tage)",
-      "wateringCheckAlternative": "Blattspannung: Blätter werden schlaff und hängen herunter, sobald Wasser benötigt wird",
-      "description": "Sehr robuste, schnellwachsende Hänge- oder Kletterpflanze mit herzförmigen, oft panaschierten Blättern.",
-      "careNote": "Sehr pflegeleicht; giessen, wenn die obere Erdschicht abgetrocknet ist. Tox Info Suisse / UZH CliniTox: Giftig für Haustiere und Menschen.",
-      "sources": "feey.ch, Hauenstein AG, Wyss GartenHaus, Tox Info Suisse, UZH CliniTox"
+      "wateringCheckAlternative": "Blätter anschauen: Werden sie schlaff und hängen, giessen",
+      "description": "Sehr robuste, schnellwachsende Hänge- oder Kletterpflanze mit herzförmigen, oft gelb-grün gemusterten Blättern.",
+      "careNote": "Sehr pflegeleicht. Von Kindern und Haustieren fernhalten.",
+      "sources": "RHS, Hauenstein AG"
     },
     {
       "id": "chlorophytum_comosum",
@@ -181,12 +181,12 @@
       "baseIntervalDays": 7,
       "humidityRequirement": "NORMAL",
       "idealLocationDetail": "Hell bis halbschattig (keine pralle Mittagssonne)",
-      "preferredTemperatureRange": "15 – 22 °C (verträgt im Winter kühlere Räume bis 10 °C)",
-      "wateringIntervalPractice": "Alle 5 – 7 Tage im Sommer; alle 10 – 14 Tage im Winter",
-      "wateringCheckAlternative": "Blattfarbe & Festigkeit: Blätter werden bei Wassermangel blass-gräulich und knicken leichter ab",
-      "description": "Buschige Pflanze mit schmalen, grasartigen, bogenförmig überhängenden Blättern und langen Kindel-Ausläufern.",
-      "careNote": "Speichert Wasser in fleischigen Wurzeln (verzeiht Giessfehler); braune Blattspitzen durch trockene Heizungsluft. Tox Info Suisse / UZH CliniTox: Ungiftig für Haustiere.",
-      "sources": "feey.ch, Hauenstein AG, Tox Info Suisse, UZH CliniTox"
+      "preferredTemperatureRange": "15 – 22 °C (im Winter auch bis 10 °C)",
+      "wateringIntervalPractice": "Alle 5 – 7 Tage (Winter: alle 10 – 14 Tage)",
+      "wateringCheckAlternative": "Blätter anschauen: Werden sie blass und knicken leicht ab, giessen",
+      "description": "Buschige Pflanze mit schmalen, grasartigen, überhängenden Blättern und langen Ausläufern mit Ablegern.",
+      "careNote": "Speichert Wasser in den Wurzeln und verzeiht Giessfehler. Braune Blattspitzen kommen von trockener Heizungsluft.",
+      "sources": "RHS, Hauenstein AG"
     },
     {
       "id": "beaucarnea_recurvata",
@@ -198,10 +198,12 @@
       "baseIntervalDays": 18,
       "humidityRequirement": "LOW",
       "idealLocationDetail": "Sehr hell und sonnig (Süd- oder Westfenster ideal)",
-      "preferredTemperatureRange": "18 – 25 °C (im Winter gerne kühler bei 10 – 15 °C)",
-      "wateringIntervalPractice": "Alle 14 – 21 Tage (Winter: alle 4 – 6 Wochen); sehr sparsam giessen",
-      "wateringCheckAlternative": "Topfgewicht & Stamm-Check: Erde muss bis zum Topfboden trocken sein; bei starkem Durst schrumpelt die Stammrinde leicht", "description": "Langsam wachsende Sukkulente mit verdicktem, holzigem Wasserspeicher-Stamm und Schopf aus langen, lockigen Blättern.", "careNote": "Verdickter Stamm speichert Wasser für Wochen – Staunässe unbedingt vermeiden. Tox Info Suisse / UZH CliniTox: Ungiftig für Haustiere.",
-      "sources": "Hauenstein AG, feey.ch, Tox Info Suisse, UZH CliniTox"
+      "preferredTemperatureRange": "18 – 25 °C (im Winter gern kühler, 10 – 15 °C)",
+      "wateringIntervalPractice": "Alle 14 – 21 Tage (Winter: alle 4 – 6 Wochen)",
+      "wateringCheckAlternative": "Holzstäbchen bis zum Topfboden stecken: Kommt es trocken heraus, giessen. Eine schrumpelige Stammrinde zeigt starken Durst",
+      "description": "Langsam wachsende Sukkulente mit dickem Stamm, der Wasser speichert, und einem Schopf aus langen, lockigen Blättern.",
+      "careNote": "Der dicke Stamm speichert Wasser für Wochen. Sehr sparsam giessen und Staunässe vermeiden.",
+      "sources": "Univ. Wisconsin–Madison Extension, Hauenstein AG, feey AG"
     },
     {
       "id": "aloe_vera",
@@ -213,12 +215,12 @@
       "baseIntervalDays": 18,
       "humidityRequirement": "LOW",
       "idealLocationDetail": "Sehr hell und vollsonnig (Südfenster ideal)",
-      "preferredTemperatureRange": "20 – 25 °C (Überwinterung kühler bei 10 – 15 °C möglich)",
+      "preferredTemperatureRange": "20 – 25 °C (im Winter auch 10 – 15 °C)",
       "wateringIntervalPractice": "Alle 14 – 21 Tage (Winter: alle 4 – 6 Wochen)",
-      "wateringCheckAlternative": "Blatt-Dicke (Fühlprobe): Prall und fest = versorgt; dünner, weich oder leicht eingefallen = giessen",
-      "description": "Rosettenförmige Sukkulente mit dicken, fleischigen, grau-grünen, am Rand gezähnten Blättern mit feuchtigkeitsspendendem Gel.",
-      "careNote": "Durchlässige Kakteenerde nutzen; kein Wasser in die Rosettenmitte giessen. Tox Info Suisse / UZH CliniTox: Giftig für Haustiere (Aloin in der Blattrinde).",
-      "sources": "feey.ch, Hauenstein AG, Zulauf Gartencenter, Tox Info Suisse, UZH CliniTox"
+      "wateringCheckAlternative": "Blätter anfühlen: Werden sie dünner und weich, giessen",
+      "description": "Sukkulente mit einer Rosette aus dicken, grau-grünen Blättern mit gezähntem Rand. In den Blättern steckt ein Gel.",
+      "careNote": "Kakteenerde verwenden. Kein Wasser in die Mitte der Rosette giessen.",
+      "sources": "South Dakota State University Extension, Hauenstein AG"
     },
     {
       "id": "crassula_ovata",
@@ -229,13 +231,13 @@
       "temperatureRequirement": "NORMAL",
       "baseIntervalDays": 16,
       "humidityRequirement": "LOW",
-      "idealLocationDetail": "Sehr hell und sonnig (im Sommer auch geschützt draussen auf Balkon/Terrasse)",
-      "preferredTemperatureRange": "18 – 24 °C (im Winter optimalerweise kühl bei 8 – 12 °C)",
-      "wateringIntervalPractice": "Alle 14 Tage im Sommer; alle 4 – 6 Wochen im Winter",
-      "wateringCheckAlternative": "Blatt-Fühlprobe: Prall und hart = gut versorgt; leicht schrumpelig und sanft biegbar = giessen",
-      "description": "Bäumchenartig verzweigte Sukkulente mit verholzendem Stamm und dicken, ovalen, glänzend grünen Blättern.",
-      "careNote": "Staunässe vermeiden; erst giessen, wenn die Erde vollständig abgetrocknet ist. Tox Info Suisse / UZH CliniTox: Leicht giftig für Haustiere.",
-      "sources": "feey.ch, Hauenstein AG, Tox Info Suisse, UZH CliniTox"
+      "idealLocationDetail": "Sehr hell und sonnig",
+      "preferredTemperatureRange": "18 – 24 °C (im Winter gern kühler, 8 – 12 °C)",
+      "wateringIntervalPractice": "Alle 14 – 21 Tage (Winter: alle 4 – 6 Wochen)",
+      "wateringCheckAlternative": "Blätter anfühlen: Werden sie leicht schrumpelig und biegsam, giessen",
+      "description": "Bäumchenartige Sukkulente mit holzigem Stamm und dicken, ovalen, glänzend grünen Blättern.",
+      "careNote": "Staunässe vermeiden. Im Sommer darf er geschützt auf den Balkon.",
+      "sources": "RHS"
     },
     {
       "id": "howea_forsteriana",
@@ -246,13 +248,13 @@
       "temperatureRequirement": "NORMAL",
       "baseIntervalDays": 8,
       "humidityRequirement": "NORMAL",
-      "idealLocationDetail": "Hell bis halbschattig (verträgt auch schattigere Ecken, jedoch keine pralle Mittagssonne)",
+      "idealLocationDetail": "Hell bis halbschattig, keine pralle Mittagssonne; verträgt auch schattigere Ecken",
       "preferredTemperatureRange": "18 – 24 °C (nicht dauerhaft unter 15 °C)",
-      "wateringIntervalPractice": "Alle 7 – 10 Tage (Winter: alle 14 Tage); Ballen nie komplett austrocknen lassen",
-      "wateringCheckAlternative": "Fingerprobe (tief): Oberste 3 – 5 cm trocken, im unteren Bereich minimale Restfeuchte spürbar",
-      "description": "Elegante, langsam wachsende Fiederpalme mit schlanken Stielen und dunkelgrünen, bogig überhängenden Wedeln.",
-      "careNote": "Robuste Zimmerpalme, die auch trockene Heizungsluft recht gut verträgt; gelegentliches Besprühen beugt Spinnmilben vor. Tox Info Suisse / UZH CliniTox: Ungiftig für Haustiere.",
-      "sources": "feey.ch, Hauenstein AG, Wyss GartenHaus, Tox Info Suisse, UZH CliniTox"
+      "wateringIntervalPractice": "Alle 7 – 10 Tage (Winter: alle 14 Tage)",
+      "wateringCheckAlternative": "Fingerprobe: Sind die obersten 3 – 5 cm Erde trocken, giessen",
+      "description": "Elegante, langsam wachsende Palme mit schlanken Stielen und dunkelgrünen, bogig überhängenden Blättern.",
+      "careNote": "Robuste Palme, die auch trockene Heizungsluft gut verträgt. Ab und zu besprühen, das beugt Spinnmilben vor.",
+      "sources": "RHS, Hauenstein AG"
     }
   ]
 }
