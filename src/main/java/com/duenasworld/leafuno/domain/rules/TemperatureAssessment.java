@@ -1,11 +1,15 @@
 package com.duenasworld.leafuno.domain.rules;
 
+import com.duenasworld.leafuno.domain.model.AssessmentReason;
 import com.duenasworld.leafuno.domain.model.AssessmentResult;
 import com.duenasworld.leafuno.domain.model.Suitability;
 import com.duenasworld.leafuno.domain.model.TemperatureLevel;
 
 /**
- * Compares a plant species temperature requirement with a location temperature level.
+ * Compares a plant species' temperature requirement with the selected
+ * temperature level at its location.
+ *
+ * @author Patricia Lüthi
  */
 public class TemperatureAssessment {
 
@@ -14,7 +18,7 @@ public class TemperatureAssessment {
      *
      * @param temperatureRequirement the preferred temperature level of the species
      * @param locationTemperature the selected temperature level of the location
-     * @return the assessment status with a human-readable explanation
+     * @return the suitability status and a language-neutral reason code
      */
     public AssessmentResult assess(
             TemperatureLevel temperatureRequirement,
@@ -23,14 +27,14 @@ public class TemperatureAssessment {
         if (temperatureRequirement == null) {
             return new AssessmentResult(
                     Suitability.NOT_ASSESSED,
-                    "Die Temperatur wird nicht bewertet, da für die Pflanzenart kein Temperaturbedarf hinterlegt ist."
+                    AssessmentReason.NO_TEMPERATURE_REQUIREMENT
             );
         }
 
         if (locationTemperature == null) {
             return new AssessmentResult(
                     Suitability.NOT_ASSESSED,
-                    "Die Temperatur wird nicht bewertet, da für den Standort keine Temperaturstufe festgelegt ist."
+                    AssessmentReason.NO_LOCATION_TEMPERATURE_LEVEL
             );
         }
 
@@ -41,7 +45,7 @@ public class TemperatureAssessment {
         if (difference == 0) {
             return new AssessmentResult(
                     Suitability.SUITABLE,
-                    "Die Standorttemperatur entspricht dem Temperaturbedarf der Pflanzenart."
+                    AssessmentReason.TEMPERATURE_LEVEL_MATCH
             );
         }
 
@@ -49,16 +53,27 @@ public class TemperatureAssessment {
                 ? Suitability.PARTIALLY_SUITABLE
                 : Suitability.NOT_SUITABLE;
 
-        String direction = locationRank > requirementRank ? "wärmer" : "kühler";
-        String differenceText = difference == 1
-                ? "eine Temperaturstufe"
-                : "zwei oder mehr Temperaturstufen";
-        String explanation = "Der Standort ist " + differenceText + " " + direction
-                + " als der empfohlene Temperaturbedarf der Pflanzenart.";
+        AssessmentReason reason;
 
-        return new AssessmentResult(suitability, explanation);
+        if (difference == 1) {
+            reason = locationRank > requirementRank
+                    ? AssessmentReason.TEMPERATURE_ONE_LEVEL_TOO_WARM
+                    : AssessmentReason.TEMPERATURE_ONE_LEVEL_TOO_COLD;
+        } else {
+            reason = locationRank > requirementRank
+                    ? AssessmentReason.TEMPERATURE_LEVEL_TOO_WARM
+                    : AssessmentReason.TEMPERATURE_LEVEL_TOO_COLD;
+        }
+
+        return new AssessmentResult(suitability, reason);
     }
 
+    /**
+     * Assigns each temperature level an ordered rank for comparing differences.
+     *
+     * @param level the temperature level to rank
+     * @return the rank of the temperature level, from cool to warm
+     */
     private int rank(TemperatureLevel level) {
         return switch (level) {
             case COOL -> 0;

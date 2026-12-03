@@ -1,16 +1,18 @@
 package com.duenasworld.leafuno.domain.model;
 
 /**
- * Describes a broad temperature category used for plant requirements
- * and location conditions.
+ * Describes a manually selected temperature category used for plant
+ * requirements and location conditions.
+ *
+ * @author Patricia Lüthi
  */
 public enum TemperatureLevel {
-    /** A cool indoor location - currently < 18° Celsius. */
+    /** A location selected as cool. */
     COOL,
 
-    /** A typical indoor temperature - currently between 18-22° Celsius. */
+    /** A location selected as having a typical indoor temperature. */
     NORMAL,
 
-    /** A warm indoor location - currently > 22° Celsius. */
+    /** A location selected as warm. */
     WARM
 }

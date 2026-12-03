@@ -6,6 +6,8 @@ import java.util.UUID;
 /**
  * Represents an individual plant owned by the user.
  * It refers to its species and location by their identifiers.
+ *
+ * @author Patricia Lüthi
  */
 public class Plant {
 
@@ -13,7 +15,7 @@ public class Plant {
     private String personalName;        // Name chosen by the user for this plant.
     private String plantSpeciesId;      // Identifier of the plant species in the species catalogue.
     private String locationId;          // Identifier of the location where this plant is placed.
-    private LocalDate lastWateredDate;  // Date when this plant was last watered
+    private LocalDate lastWateredDate;  // Date when this plant was last watered.
     private String ownNotes;            // Optional notes entered by the user.
 
     /**
@@ -28,8 +30,9 @@ public class Plant {
      * @param personalName the name chosen by the user
      * @param plantSpeciesId the identifier of the plant species
      * @param locationId the identifier of the location
+     * @param lastWateredDate the last watering date; defaults to today if {@code null}
      * @param ownNotes optional notes entered by the user
-     * @return the newly created plant
+     * @return the newly created plant with a generated identifier
      */
     public static Plant createNew(
             String personalName,

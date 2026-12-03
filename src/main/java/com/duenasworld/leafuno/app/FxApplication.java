@@ -30,7 +30,7 @@ public class FxApplication extends Application {
         FXMLLoader loader = new FXMLLoader(
                 getClass().getResource("/fxml/plant-view.fxml"));
         loader.setControllerFactory(springContext::getBean);
-        Scene scene = new Scene(loader.load(), 400, 300);
+        Scene scene = new Scene(loader.load(), 640, 400);
         stage.setScene(scene);
         stage.setTitle("Leafuno");
         stage.show();
