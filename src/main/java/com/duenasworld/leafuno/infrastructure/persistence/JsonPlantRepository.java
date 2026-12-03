@@ -23,7 +23,6 @@ import org.springframework.stereotype.Repository;
 public class JsonPlantRepository {
     private final List<PlantSpecies> species;
     private final List<UserMessage> messages;
-    private List<PlantSpecies> speciesTemp;
     /**
      * The constructor is loading at start of spring the default plant repository from the JSON-file
      */
@@ -44,9 +43,6 @@ public class JsonPlantRepository {
 
                     ObjectMapper mapper = new ObjectMapper();
 
-                    /** reads record for record and in case something is wrong with a single entry, not the whole
-                     * reading of the catalogue fails
-                     */
                     JsonNode root = mapper.readTree(input);
                     JsonNode speciesNodes = root.path("species");
 

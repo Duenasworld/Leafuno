@@ -5,7 +5,6 @@ import com.duenasworld.leafuno.application.dto.LocationCreateInput;
 import com.duenasworld.leafuno.application.dto.PlantCreateInput;
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.*;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -75,7 +74,7 @@ public class PlantReadController {
     public List<UserMessage> getCatalogMessages() {
         return inventoryService.getCatalogLoadMessages();
     }
-    /** end testing */
+    /* end testing */
 
 
 }

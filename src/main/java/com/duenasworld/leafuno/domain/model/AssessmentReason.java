@@ -52,8 +52,6 @@ public enum AssessmentReason {
     /** The location is at least two temperature levels warmer than the requirement. */
     TEMPERATURE_LEVEL_TOO_WARM,
 
-    /** General Error */
-
     /** Location is not present for the selected plant */
     PLANT_LOCATION_NOT_FOUND,
 

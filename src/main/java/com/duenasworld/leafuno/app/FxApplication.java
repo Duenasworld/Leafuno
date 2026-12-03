@@ -8,9 +8,8 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
 /**
- * FxApplication – der Regisseur - Das eigentliche Fenster. Sie erbt von Application und steuert den
+ * FxApplication – der Regisseur - das eigentliche Fenster. Sie erbt von Application und steuert den
  * Lebenszyklus:
- *
  * init(): startet Spring (den Server und alle Services)
  * start(): baut die Oberfläche auf, indem sie die FXML-Datei lädt – und übergibt Spring als „Fabrik"
  *          für den Controller
