@@ -14,7 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Temporary HTTP endpoints for checking shared inventory operations.
+ * Exposes HTTP endpoints for reading and manually checking shared inventory operations.
+ *
+ * @author Patricia Lüthi
  */
 @RestController
 public class PlantReadController {
@@ -31,7 +33,7 @@ public class PlantReadController {
     }
 
 
-    /** for testing only !!!!!!!!!!!! */
+    /** Returns the current locations for the read-only web view and API checks. */
     @GetMapping("/location")
     public List<Location> getLocations() {
         return inventoryService.getAllLocations();
@@ -70,6 +72,7 @@ public class PlantReadController {
         return inventoryService.getLightAssessmentForPlant(id);
     }
 
+    /** Returns messages collected while the species catalogue was loaded. */
     @GetMapping("/catalog/messages")
     public List<UserMessage> getCatalogMessages() {
         return inventoryService.getCatalogLoadMessages();

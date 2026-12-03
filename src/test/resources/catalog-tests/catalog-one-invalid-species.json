@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "species": [
+    {
+      "id": "valid_species",
+      "name": "Gültige Testpflanze",
+      "lightRequirement": "BRIGHT",
+      "temperatureRequirement": "NORMAL",
+      "baseIntervalDays": 7
+    },
+    {
+      "id": "invalid_species",
+      "name": "Ungültige Testpflanze",
+      "lightRequirement": "NOT_A_LIGHT_LEVEL",
+      "temperatureRequirement": "NORMAL",
+      "baseIntervalDays": 7
+    }
+  ]
+}

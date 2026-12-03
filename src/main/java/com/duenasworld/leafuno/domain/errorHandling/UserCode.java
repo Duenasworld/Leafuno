@@ -1,5 +1,11 @@
 package com.duenasworld.leafuno.domain.errorHandling;
 
+/**
+ * Stable identifiers for messages that can be translated and presented to users.
+ * These values are codes, not localized message text.
+ *
+ * @author Patricia Lüthi
+ */
 public enum UserCode {
     LOCATION_IN_USE,
     LOCATION_NOT_FOUND,
@@ -11,7 +17,7 @@ public enum UserCode {
     PLANT_SPECIES_NOT_FOUND,
     PLANT_LOCATION_NOT_FOUND,
 
-    /** errors which can occur while reading json plant species catalogue */
+    /** Catalogue loading and parsing problems. */
     CATALOG_NOT_FOUND,
     CATALOG_JSON_INVALID,
     CATALOG_STRUCTURE_INVALID,

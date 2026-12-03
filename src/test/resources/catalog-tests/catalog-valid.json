@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "species": [
+    {
+      "id": "test_species",
+      "name": "Testpflanze",
+      "botanicalName": "Planta testata",
+      "lightRequirement": "BRIGHT",
+      "temperatureRequirement": "NORMAL",
+      "baseIntervalDays": 7
+    }
+  ]
+}

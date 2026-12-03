@@ -16,6 +16,8 @@ import java.util.Optional;
 
 /**
  * Coordinates application use cases and access to catalogue and inventory data.
+ *
+ * @author Patricia Lüthi
  */
 @Service
 public class InventoryService {
@@ -65,9 +67,9 @@ public class InventoryService {
     }
 
     /**
-     * This list hold any potential issue when loading the plant catalogue while starting the application.
-     * It needs to be validated by the font end to show potential issues to the user
-    */
+     * Returns non-fatal messages collected while loading the species catalogue at application startup.
+     * The presentation layer resolves and displays their user-facing text.
+     */
     public List<UserMessage> getCatalogLoadMessages() {
         return speciesRepository.getMessages();
     }
