@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "species": [
+    { "id": "broken", "name": "Fehlerhafte Pflanze" }
+    { "id": "unreachable", "name": "Nachfolgende Pflanze" }
+  ]
+}

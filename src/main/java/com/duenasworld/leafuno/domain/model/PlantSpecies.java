@@ -1,10 +1,10 @@
 package com.duenasworld.leafuno.domain.model;
 
-import com.sun.javafx.image.impl.General;
-
 /**
  * Represents a reusable profile for a plant species.
  * The profile contains general botanical information and care guidance.
+ *
+ * @author Patricia Lüthi
  */
 public class PlantSpecies {
 
@@ -22,7 +22,7 @@ public class PlantSpecies {
     private String wateringCheckAlternative;    // Alternative signs or checks that can indicate watering needs.
     private String description;                 // Short description of the species.
     private String careNote;                    // Additional care information or cautions.
-    private String sources;                     //Sources used for the catalogue information.
+    private String sources;                     // Sources used for the catalogue information.
 
     /**
      * Creates an empty species profile for loading catalogue data.

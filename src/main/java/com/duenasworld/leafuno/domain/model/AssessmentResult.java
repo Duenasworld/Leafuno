@@ -1,10 +1,12 @@
 package com.duenasworld.leafuno.domain.model;
 
 /**
- * Contains the outcome of a domain assessment and its explanatory text.
+ * Contains the outcome and reason code of a light or temperature assessment.
+ * The reason is language-neutral; the presentation layer resolves it to text.
  *
- * @param suitability the assessment status
- * @param explanation a human-readable explanation of the result
+ * @param suitability the outcome category of the assessment
+ * @param reason the code allowing to explain the outcome
+ * @author Patricia Lüthi
  */
-public record AssessmentResult(Suitability suitability, String explanation) {
+public record AssessmentResult(Suitability suitability, AssessmentReason reason) {
 }

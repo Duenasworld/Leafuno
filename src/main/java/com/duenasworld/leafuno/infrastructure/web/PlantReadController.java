@@ -3,9 +3,8 @@ package com.duenasworld.leafuno.infrastructure.web;
 import com.duenasworld.leafuno.application.InventoryService;
 import com.duenasworld.leafuno.application.dto.LocationCreateInput;
 import com.duenasworld.leafuno.application.dto.PlantCreateInput;
-import com.duenasworld.leafuno.domain.model.AssessmentResult;
-import com.duenasworld.leafuno.domain.model.Location;
-import com.duenasworld.leafuno.domain.model.Plant;
+import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
+import com.duenasworld.leafuno.domain.model.*;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,7 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Temporary HTTP endpoints for checking shared inventory operations.
+ * Exposes HTTP endpoints for reading and manually checking shared inventory operations.
+ *
+ * @author Patricia Lüthi
  */
 @RestController
 public class PlantReadController {
@@ -31,6 +32,8 @@ public class PlantReadController {
         return "Leafuno-Server läuft!";
     }
 
+
+    /** Returns the current locations for the read-only web view and API checks. */
     @GetMapping("/location")
     public List<Location> getLocations() {
         return inventoryService.getAllLocations();
@@ -51,13 +54,30 @@ public class PlantReadController {
         return inventoryService.createPlant(input);
     }
 
-    @GetMapping("/plant/{id}/temperature-requirement")
+    @GetMapping("/plant/temperature-requirement/{id}")
     public String getTemperatureRequirement(@PathVariable String id) {
         return inventoryService.getTemperatureRequirementForPlant(id).name();
     }
-
-    @GetMapping("/plant/{id}/assess-temperature-requirement")
+    @GetMapping("/plant/assess-temperature-requirement/{id}")
     public AssessmentResult getTemperatureAssessment(@PathVariable String id) {
         return inventoryService.getTemperatureAssessmentForPlant(id);
     }
+
+    @GetMapping("/plant/light-requirement/{id}")
+    public String getLightRequirement(@PathVariable String id) {
+        return inventoryService.getLightRequirementForPlant(id).name();
+    }
+    @GetMapping("/plant/assess-light-requirement/{id}")
+    public AssessmentResult getLightAssessment(@PathVariable String id) {
+        return inventoryService.getLightAssessmentForPlant(id);
+    }
+
+    /** Returns messages collected while the species catalogue was loaded. */
+    @GetMapping("/catalog/messages")
+    public List<UserMessage> getCatalogMessages() {
+        return inventoryService.getCatalogLoadMessages();
+    }
+    /* end testing */
+
+
 }
