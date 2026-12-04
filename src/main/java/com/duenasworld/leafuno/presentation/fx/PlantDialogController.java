@@ -66,10 +66,12 @@ public class PlantDialogController {
     private void cancel() {
         Stage window = (Stage) personalNameField.getScene().getWindow();
         window.close();
-@FXML
-        private  void addPlant() {
-    String name = personalNameField.getText();
-PlantSpecies species = speciesBox.getValue();
+    }
+
+    @FXML
+        private void addPlant () {
+            String name = personalNameField.getText();
+            PlantSpecies species = speciesBox.getValue();
         }
     }
 }
