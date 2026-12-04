@@ -2,8 +2,12 @@ package com.duenasworld.leafuno.application;
 
 import com.duenasworld.leafuno.application.dto.LocationCreateInput;
 import com.duenasworld.leafuno.application.dto.PlantCreateInput;
+import com.duenasworld.leafuno.domain.errorHandling.UserCode;
+import com.duenasworld.leafuno.domain.errorHandling.LeafunoException;
+import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.*;
 import com.duenasworld.leafuno.domain.rules.TemperatureAssessment;
+import com.duenasworld.leafuno.domain.rules.LightAssessment;
 import com.duenasworld.leafuno.infrastructure.persistence.JsonPlantRepository;
 import org.springframework.stereotype.Service;
 
@@ -12,6 +16,8 @@ import java.util.Optional;
 
 /**
  * Coordinates application use cases and access to catalogue and inventory data.
+ *
+ * @author Patricia Lüthi
  */
 @Service
 public class InventoryService {
@@ -19,6 +25,7 @@ public class InventoryService {
     private final JsonPlantRepository speciesRepository;
     private final InventoryRepository inventoryRepository;
     private final TemperatureAssessment temperatureAssessment = new TemperatureAssessment();
+    private final LightAssessment lightAssessment = new LightAssessment();
 
     public InventoryService(
             JsonPlantRepository speciesRepository,
@@ -59,6 +66,15 @@ public class InventoryService {
         return inventoryRepository.findAllPlants();
     }
 
+    /**
+     * Returns non-fatal messages collected while loading the species catalogue at application startup.
+     * The presentation layer resolves and displays their user-facing text.
+     */
+    public List<UserMessage> getCatalogLoadMessages() {
+        return speciesRepository.getMessages();
+    }
+
+
     public Optional<Plant> findPlantById(String id) {
         return inventoryRepository.findPlantById(id);
     }
@@ -75,27 +91,95 @@ public class InventoryService {
         return plant;
     }
 
+    /** get the general information about the required temperature the plant would need */
     public TemperatureLevel getTemperatureRequirementForPlant(String plantId) {
-        Plant plant = inventoryRepository.findPlantById(plantId)
-                .orElseThrow(() -> new IllegalArgumentException("Plant not found"));
-
-        PlantSpecies species = speciesRepository.findSpeciesById(plant.getPlantSpeciesId())
-                .orElseThrow(() -> new IllegalArgumentException("Plant species not found"));
-
-        return species.getTemperatureRequirement();
+        Plant plant = getPlantDetail(plantId);
+        Optional<PlantSpecies> species = getPlantSpeciesDetail(plant);
+        PlantSpecies foundSpecies = species.orElseThrow(
+                () -> new LeafunoException(UserCode.PLANT_SPECIES_NOT_FOUND)
+        );
+         return foundSpecies.getTemperatureRequirement();
     }
 
+    /** get the temperature assessment based on location and plant species basic information */
     public AssessmentResult getTemperatureAssessmentForPlant(String plantId) {
-        Plant plant = inventoryRepository.findPlantById(plantId)
-                .orElseThrow(() -> new IllegalArgumentException("Plant not found"));
+        Plant plant = getPlantDetail(plantId);
 
-        Location location = inventoryRepository.findLocationById(plant.getLocationId())
-                .orElseThrow(() -> new IllegalArgumentException("Plant location not found"));
+        Optional<Location> location = getLocationDetail(plant);
+        Optional<PlantSpecies> species = getPlantSpeciesDetail(plant);
 
-        PlantSpecies species = speciesRepository.findSpeciesById(plant.getPlantSpeciesId())
-                .orElseThrow(() -> new IllegalArgumentException("Plant species not found"));
-
-        return temperatureAssessment.assess(species.getTemperatureRequirement(), location.getTemperatureLevel());
+        if (location.isPresent() && species.isPresent()) {      /* location and plant species info available */
+            Location foundLocation = location.get();
+            PlantSpecies foundSpecies = species.get();
+            return temperatureAssessment.assess(foundSpecies.getTemperatureRequirement(),
+                    foundLocation.getTemperatureLevel());
+        }
+        else if (species.isPresent()) {                         /* only plant species info available */
+            return new AssessmentResult(
+                    Suitability.NOT_ASSESSED,
+                    AssessmentReason.PLANT_LOCATION_NOT_FOUND
+            );
+        } else {                                                /* only location info available */
+            return new AssessmentResult(
+                    Suitability.NOT_ASSESSED,
+                    AssessmentReason.PLANT_SPECIES_NOT_FOUND
+            );
+        }
     }
+
+    /** get the general information about the required light the plant would need */
+    public LightLevel getLightRequirementForPlant(String plantId) {
+        Plant plant = getPlantDetail(plantId);
+        Optional<PlantSpecies> species = getPlantSpeciesDetail(plant);
+        PlantSpecies foundSpecies = species.orElseThrow(
+                () -> new LeafunoException(UserCode.PLANT_SPECIES_NOT_FOUND)
+        );
+        return foundSpecies.getLightRequirement();
+    }
+
+    /** get the light assessment based on location and plant species basic information */
+    public AssessmentResult getLightAssessmentForPlant(String plantId) {
+        Plant plant = getPlantDetail(plantId);
+
+        Optional<Location> location = getLocationDetail(plant);
+        Optional<PlantSpecies> species = getPlantSpeciesDetail(plant);
+
+        if (location.isPresent() && species.isPresent()) {      /* location and plant species info available */
+            Location foundLocation = location.get();
+            PlantSpecies foundSpecies = species.get();
+            return lightAssessment.assess(foundSpecies.getLightRequirement(), foundLocation.getLightLevel());
+        }
+        else if (species.isPresent()) {                         /* only plant species info available */
+            return new AssessmentResult(
+                    Suitability.NOT_ASSESSED,
+                    AssessmentReason.PLANT_LOCATION_NOT_FOUND
+            );
+        } else {                                                /* only location info available */
+            return new AssessmentResult(
+                    Suitability.NOT_ASSESSED,
+                    AssessmentReason.PLANT_SPECIES_NOT_FOUND
+            );
+        }
+    }
+
+    /** get information about the plant in question */
+    private Plant getPlantDetail(String plantId) {
+        return inventoryRepository.findPlantById(plantId)
+                .orElseThrow(() -> new LeafunoException(UserCode.PLANT_NOT_FOUND));
+    }
+
+    /** get location information if available */
+    private Optional<Location> getLocationDetail(Plant plant) {
+        return inventoryRepository.findLocationById(plant.getLocationId());
+    }
+
+    /** get plant species information if available */
+    private Optional<PlantSpecies> getPlantSpeciesDetail(Plant plant) {
+        return speciesRepository.findSpeciesById(plant.getPlantSpeciesId());
+
+    }
+
+
+
 }
 

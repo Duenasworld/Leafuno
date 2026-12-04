@@ -3,8 +3,10 @@ package com.duenasworld.leafuno.domain.model;
 import java.util.UUID;
 
 /**
- * Represents a specific place where one or more plants can be located.
- * The light and temperature levels describe the conditions at that place.
+ * Represents a specific place in a room where one or more plants can be kept.
+ * It stores the manually selected light and temperature conditions of that place.
+ *
+ * @author Patricia Lüthi
  */
 public class Location {
 
@@ -21,13 +23,13 @@ public class Location {
     }
 
     /**
-     * Creates a new location and assigns a unique identifier.
+     * Creates a location and assigns it a new unique identifier.
      *
      * @param roomName the name of the room
      * @param spotName the specific spot within the room
-     * @param lightLevel the actual light category at the spot
-     * @param temperatureLevel the actual temperature category at the spot
-     * @return the newly created location
+     * @param lightLevel the manually selected light category at the spot
+     * @param temperatureLevel the manually selected temperature category at the spot
+     * @return the newly created location with a generated identifier
      */
     public static Location createNew(
             String roomName,
