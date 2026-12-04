@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.control.ComboBox?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.duenasworld.leafuno.presentation.fx.LocationDialogController"
+      prefHeight="400.0" prefWidth="600.0">
+
+
+    <padding>
+
+        <Insets top="16" right="16" bottom="16" left="16"/>
+
+    </padding>
+
+    <Label text="Standortname"/>
+    <TextField fx:id="locationNameField" promptText="z.B Wohnzimmer"/>
+
+    <Label text="Platz im Raum"/>
+    <TextField fx:id="spotNameField" promptText="z.B. Fensterbank"/>
+
+    <Label text="Lichtstufe"/>
+    <ComboBox fx:id="lightLevelBox" promptText="Lichtstufe wählen"/>
+
+    <Label text="Temperaturstufe"/>
+    <ComboBox fx:id="temperatureLevelBox" promptText="Temperaturstufe wählen"/>
+
+    <HBox spacing="12" alignment="CENTER_RIGHT">
+
+        <Button text="Abbrechen" onAction="#cancel"/>
+        <Button text="Hinzufügen" onAction="#addLocation"/>
+
+    </HBox>
+
+
+</VBox>
