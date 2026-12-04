@@ -10,6 +10,7 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
+import java.time.LocalDate;
 
 
 public class PlantDialogController {
@@ -69,8 +70,15 @@ public class PlantDialogController {
     }
 
     @FXML
-        private void addPlant () {
-            String name = personalNameField.getText();
-            PlantSpecies species = speciesBox.getValue();
+    private void addPlant() {
+        String name = personalNameField.getText();
+        PlantSpecies species = speciesBox.getValue();
+        Location location = locationBox.getValue();
+        LocalDate lastWateredDate = lastWateredDatePicker.getValue();
+        String ownNotes = ownNotesArea.getText();
+
+        if (species == null || location == null) {
+            return;
         }
     }
+}
