@@ -11,5 +11,6 @@ public record PlantCreateInput(
         String locationId,
         LocalDate lastWateredDate,
         String ownNotes
+
 ) {
 }

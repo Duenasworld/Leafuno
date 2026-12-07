@@ -1,16 +1,19 @@
 package com.duenasworld.leafuno.application;
 
-import com.duenasworld.leafuno.application.dto.LocationCreateInput;
-import com.duenasworld.leafuno.application.dto.PlantCreateInput;
+import com.duenasworld.leafuno.application.dto.*;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
-import com.duenasworld.leafuno.domain.errorHandling.LeafunoException;
+import com.duenasworld.leafuno.domain.errorHandling.SystemException;
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.*;
 import com.duenasworld.leafuno.domain.rules.TemperatureAssessment;
 import com.duenasworld.leafuno.domain.rules.LightAssessment;
+import com.duenasworld.leafuno.infrastructure.persistence.JsonInventoryRepository;
 import com.duenasworld.leafuno.infrastructure.persistence.JsonPlantRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.w3c.dom.stylesheets.LinkStyle;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,6 +29,11 @@ public class InventoryService {
     private final InventoryRepository inventoryRepository;
     private final TemperatureAssessment temperatureAssessment = new TemperatureAssessment();
     private final LightAssessment lightAssessment = new LightAssessment();
+    private List<UserMessage> userMessages = new ArrayList<>();
+
+
+    @Value("${app.user.name}")
+    private String userName;
 
     public InventoryService(
             JsonPlantRepository speciesRepository,
@@ -33,6 +41,16 @@ public class InventoryService {
     ) {
         this.speciesRepository = speciesRepository;
         this.inventoryRepository = inventoryRepository;
+    }
+
+    public LoadAllDataResult getAllDataAtStart() {
+        List<UserMessage> messages = new ArrayList<>(speciesRepository.getMessages());
+        messages.addAll(inventoryRepository.loadAll());
+        return new LoadAllDataResult(getAllPlantSpecies(), getAllLocations(), getAllPlants(), messages);
+    }
+
+    public List<Plant> getAllPlants() {
+        return inventoryRepository.findAllPlants();
     }
 
     public List<PlantSpecies> getAllPlantSpecies() {
@@ -51,44 +69,41 @@ public class InventoryService {
         return inventoryRepository.findLocationById(id);
     }
 
-    public Location createLocation(LocationCreateInput input) {
-        Location location = Location.createNew(
-                input.roomName(),
-                input.spotName(),
-                input.lightLevel(),
-                input.temperatureLevel()
-        );
-        inventoryRepository.addLocation(location);
-        return location;
-    }
-
-    public List<Plant> getAllPlants() {
-        return inventoryRepository.findAllPlants();
-    }
-
-    /**
-     * Returns non-fatal messages collected while loading the species catalogue at application startup.
-     * The presentation layer resolves and displays their user-facing text.
-     */
-    public List<UserMessage> getCatalogLoadMessages() {
-        return speciesRepository.getMessages();
-    }
-
 
     public Optional<Plant> findPlantById(String id) {
         return inventoryRepository.findPlantById(id);
     }
 
-    public Plant createPlant(PlantCreateInput input) {
+    public LocationCreateResult createLocation(LocationCreateInput input) {
+        Location location = Location.createNew(
+                input.roomName(),
+                input.spotName(),
+                input.lightLevel(),
+                input.temperatureLevel(),
+                this.userName
+        );
+        userMessages = inventoryRepository.addLocation(location);
+        return new LocationCreateResult(location,  userMessages);
+    }
+
+
+    public List<UserMessage> getCatalogLoadMessages() {
+        return speciesRepository.getMessages();
+    }
+
+
+    public PlantCreateResult createPlant(PlantCreateInput input){
         Plant plant = Plant.createNew(
                 input.personalName(),
                 input.plantSpeciesId(),
                 input.locationId(),
                 input.lastWateredDate(),
-                input.ownNotes()
+                input.ownNotes(),
+                this.userName
         );
-        inventoryRepository.addPlant(plant);
-        return plant;
+        userMessages = inventoryRepository.addPlant(plant);
+
+        return new PlantCreateResult(plant, userMessages);
     }
 
     /** get the general information about the required temperature the plant would need */
@@ -96,7 +111,7 @@ public class InventoryService {
         Plant plant = getPlantDetail(plantId);
         Optional<PlantSpecies> species = getPlantSpeciesDetail(plant);
         PlantSpecies foundSpecies = species.orElseThrow(
-                () -> new LeafunoException(UserCode.PLANT_SPECIES_NOT_FOUND)
+                () -> new SystemException(UserCode.PLANT_SPECIES_NOT_FOUND)
         );
          return foundSpecies.getTemperatureRequirement();
     }
@@ -132,7 +147,7 @@ public class InventoryService {
         Plant plant = getPlantDetail(plantId);
         Optional<PlantSpecies> species = getPlantSpeciesDetail(plant);
         PlantSpecies foundSpecies = species.orElseThrow(
-                () -> new LeafunoException(UserCode.PLANT_SPECIES_NOT_FOUND)
+                () -> new SystemException(UserCode.PLANT_SPECIES_NOT_FOUND)
         );
         return foundSpecies.getLightRequirement();
     }
@@ -165,7 +180,7 @@ public class InventoryService {
     /** get information about the plant in question */
     private Plant getPlantDetail(String plantId) {
         return inventoryRepository.findPlantById(plantId)
-                .orElseThrow(() -> new LeafunoException(UserCode.PLANT_NOT_FOUND));
+                .orElseThrow(() -> new SystemException(UserCode.PLANT_NOT_FOUND));
     }
 
     /** get location information if available */

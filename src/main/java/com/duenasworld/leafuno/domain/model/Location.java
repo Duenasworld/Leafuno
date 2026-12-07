@@ -1,5 +1,12 @@
 package com.duenasworld.leafuno.domain.model;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 /**
@@ -8,6 +15,7 @@ import java.util.UUID;
  *
  * @author Patricia Lüthi
  */
+@Service
 public class Location {
 
     private String id;                          // Stable identifier used by plants to refer to this location.
@@ -15,6 +23,11 @@ public class Location {
     private String spotName;                    // Specific spot within the room, for example "Left windowsill".
     private LightLevel lightLevel;              // Actual light category at this location.
     private TemperatureLevel temperatureLevel;  // Actual temperature category at this location.
+    private LocalDateTime creationDateTime;     // Date when the room was created
+    private LocalDateTime changeDateTime;       // Date when the room was changed
+    private String createdBy;                    // User who created the location.
+    private String updatedBy;                    // User who last updated the location.
+
 
     /**
      * Creates an empty location for restoring stored data.
@@ -29,13 +42,17 @@ public class Location {
      * @param spotName the specific spot within the room
      * @param lightLevel the manually selected light category at the spot
      * @param temperatureLevel the manually selected temperature category at the spot
+     * @param userName the user who has created the location
+     * CreationDate and ModificationDate are set at creation of the location.
      * @return the newly created location with a generated identifier
      */
+
     public static Location createNew(
             String roomName,
             String spotName,
             LightLevel lightLevel,
-            TemperatureLevel temperatureLevel
+            TemperatureLevel temperatureLevel,
+            String userName
     ) {
         Location location = new Location();
         location.id = UUID.randomUUID().toString();
@@ -43,6 +60,10 @@ public class Location {
         location.spotName = spotName;
         location.lightLevel = lightLevel;
         location.temperatureLevel = temperatureLevel;
+        location.creationDateTime = LocalDateTime.now();
+        location.changeDateTime = LocalDateTime.now();
+        location.createdBy = userName;
+        location.updatedBy = userName;
         return location;
     }
 
@@ -52,7 +73,7 @@ public class Location {
 
     /**
      * Restores the identifier from stored data.
-     * New locations should be created with {@link #createNew(String, String, LightLevel, TemperatureLevel)}.
+     * New locations should be created with {@link #createNew(String, String, LightLevel, TemperatureLevel, String)}.
      *
      * @param id the identifier read from stored data
      */
@@ -92,6 +113,38 @@ public class Location {
         this.temperatureLevel = temperatureLevel;
     }
 
+    public LocalDateTime getCreationDateTime() {
+        return creationDateTime;
+    }
+
+    public void setCreationDateTime(LocalDateTime creationDateTime) {
+        this.creationDateTime = creationDateTime;
+    }
+
+    public LocalDateTime getChangeDateTime() {
+        return changeDateTime;
+    }
+
+    public void setChangeDateTime(LocalDateTime changeDateTime) {
+        this.changeDateTime = changeDateTime;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public String getUpdatedBy() {
+        return updatedBy;
+    }
+
+    public void setUpdatedBy(String updatedBy) {
+        this.updatedBy = updatedBy;
+    }
+
     @Override
     public String toString() {
         return "Location{" +
@@ -100,6 +153,10 @@ public class Location {
                 ", spotName='" + spotName + '\'' +
                 ", lightLevel=" + lightLevel +
                 ", temperatureLevel=" + temperatureLevel +
+                ", creationDateTime=" + creationDateTime +
+                ", changeDateTime=" + changeDateTime +
+                ", createdBy='" + createdBy + '\'' +
+                ", updatedBy='" + updatedBy + '\'' +
                 '}';
     }
 }

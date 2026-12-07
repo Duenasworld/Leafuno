@@ -1,6 +1,7 @@
 package com.duenasworld.leafuno.domain.model;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 /**
@@ -11,12 +12,16 @@ import java.util.UUID;
  */
 public class Plant {
 
-    private String id;                  // Stable identifier for this individual plant.
-    private String personalName;        // Name chosen by the user for this plant.
-    private String plantSpeciesId;      // Identifier of the plant species in the species catalogue.
-    private String locationId;          // Identifier of the location where this plant is placed.
-    private LocalDate lastWateredDate;  // Date when this plant was last watered.
-    private String ownNotes;            // Optional notes entered by the user.
+    private String id;                          // Stable identifier for this individual plant.
+    private String personalName;                // Name chosen by the user for this plant.
+    private String plantSpeciesId;              // Identifier of the plant species in the species catalogue.
+    private String locationId;                  // Identifier of the location where this plant is placed.
+    private LocalDate lastWateredDate;          // Date when this plant was last watered.
+    private String ownNotes;                    // Optional notes entered by the user.
+    private LocalDateTime creationDateTime;     // Date when the room was created
+    private LocalDateTime changeDateTime;       // Date when the room was changed
+    private String createdBy;                   // User who created the plant.
+    private String updatedBy;                   // User who last updated the plant.
 
     /**
      * Creates an empty plant for restoring stored data.
@@ -32,6 +37,7 @@ public class Plant {
      * @param locationId the identifier of the location
      * @param lastWateredDate the last watering date; defaults to today if {@code null}
      * @param ownNotes optional notes entered by the user
+     * @param userName the user who has created the plant
      * @return the newly created plant with a generated identifier
      */
     public static Plant createNew(
@@ -39,7 +45,8 @@ public class Plant {
             String plantSpeciesId,
             String locationId,
             LocalDate lastWateredDate,
-            String ownNotes
+            String ownNotes,
+            String userName
     ) {
         Plant plant = new Plant();
         plant.id = UUID.randomUUID().toString();
@@ -48,6 +55,10 @@ public class Plant {
         plant.locationId = locationId;
         plant.lastWateredDate = lastWateredDate != null ? lastWateredDate : LocalDate.now();
         plant.ownNotes = ownNotes;
+        plant.creationDateTime = LocalDateTime.now();
+        plant.changeDateTime = LocalDateTime.now();
+        plant.createdBy = userName;
+        plant.updatedBy = userName;
         return plant;
     }
 
@@ -57,7 +68,7 @@ public class Plant {
 
     /**
      * Restores the identifier from stored data.
-     * New plants should be created with {@link #createNew(String, String, String, LocalDate, String)}.
+     * New plants should be created with {@link #createNew(String, String, String, LocalDate, String, String)}.
      *
      * @param id the identifier read from stored data
      */
@@ -105,6 +116,38 @@ public class Plant {
         this.ownNotes = ownNotes;
     }
 
+    public LocalDateTime getCreationDateTime() {
+        return creationDateTime;
+    }
+
+    public void setCreationDateTime(LocalDateTime creationDateTime) {
+        this.creationDateTime = creationDateTime;
+    }
+
+    public LocalDateTime getChangeDateTime() {
+        return changeDateTime;
+    }
+
+    public void setChangeDateTime(LocalDateTime changeDateTime) {
+        this.changeDateTime = changeDateTime;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public String getUpdatedBy() {
+        return updatedBy;
+    }
+
+    public void setUpdatedBy(String updatedBy) {
+        this.updatedBy = updatedBy;
+    }
+
     @Override
     public String toString() {
         return "Plant{" +
@@ -112,8 +155,12 @@ public class Plant {
                 ", personalName='" + personalName + '\'' +
                 ", plantSpeciesId='" + plantSpeciesId + '\'' +
                 ", locationId='" + locationId + '\'' +
-                ", lastWateredDate= '" + lastWateredDate + '\'' +
+                ", lastWateredDate=" + lastWateredDate +
                 ", ownNotes='" + ownNotes + '\'' +
+                ", creationDateTime=" + creationDateTime +
+                ", changeDateTime=" + changeDateTime +
+                ", createdBy='" + createdBy + '\'' +
+                ", updatedBy='" + updatedBy + '\'' +
                 '}';
     }
 }

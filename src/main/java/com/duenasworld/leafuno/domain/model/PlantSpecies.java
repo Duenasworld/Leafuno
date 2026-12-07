@@ -1,5 +1,8 @@
 package com.duenasworld.leafuno.domain.model;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 /**
  * Represents a reusable profile for a plant species.
  * The profile contains general botanical information and care guidance.
@@ -22,7 +25,11 @@ public class PlantSpecies {
     private String wateringCheckAlternative;    // Alternative signs or checks that can indicate watering needs.
     private String description;                 // Short description of the species.
     private String careNote;                    // Additional care information or cautions.
-    private String sources;                     // Sources used for the catalogue information.
+    private LocalDateTime creationDateTime;     // Local date and time when the catalogue entry was created.
+    private LocalDateTime modificationDateTime; // Local date and time when the catalogue entry was last modified.
+    private String createdBy;                    // User or process that created the catalogue entry.
+    private String updatedBy;                    // User or process that last updated the catalogue entry.
+    private List<PlantSource> sources;          // Sources used for the catalogue information.
 
     /**
      * Creates an empty species profile for loading catalogue data.
@@ -142,11 +149,43 @@ public class PlantSpecies {
         this.careNote = careNote;
     }
 
-    public String getSources() {
+    public LocalDateTime getCreationDateTime() {
+        return creationDateTime;
+    }
+
+    public void setCreationDateTime(LocalDateTime creationDateTime) {
+        this.creationDateTime = creationDateTime;
+    }
+
+    public LocalDateTime getModificationDateTime() {
+        return modificationDateTime;
+    }
+
+    public void setModificationDateTime(LocalDateTime modificationDateTime) {
+        this.modificationDateTime = modificationDateTime;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public String getUpdatedBy() {
+        return updatedBy;
+    }
+
+    public void setUpdatedBy(String updatedBy) {
+        this.updatedBy = updatedBy;
+    }
+
+    public List<PlantSource> getSources() {
         return sources;
     }
 
-    public void setSources(String sources) {
+    public void setSources(List<PlantSource> sources) {
         this.sources = sources;
     }
 
@@ -167,7 +206,11 @@ public class PlantSpecies {
                 ", wateringCheckAlternative='" + wateringCheckAlternative + '\'' +
                 ", description='" + description + '\'' +
                 ", careNote='" + careNote + '\'' +
-                ", sources='" + sources + '\'' +
+                ", creationDateTime=" + creationDateTime +
+                ", modificationDateTime=" + modificationDateTime +
+                ", createdBy='" + createdBy + '\'' +
+                ", updatedBy='" + updatedBy + '\'' +
+                ", sources=" + sources +
                 '}';
     }
 }

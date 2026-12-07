@@ -1,8 +1,7 @@
 package com.duenasworld.leafuno.infrastructure.web;
 
 import com.duenasworld.leafuno.application.InventoryService;
-import com.duenasworld.leafuno.application.dto.LocationCreateInput;
-import com.duenasworld.leafuno.application.dto.PlantCreateInput;
+import com.duenasworld.leafuno.application.dto.*;
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.*;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,6 +19,8 @@ import java.util.List;
  */
 @RestController
 public class PlantReadController {
+    private List<Plant> plants;
+    private List<Location> locations;
 
     private final InventoryService inventoryService;
 
@@ -28,8 +29,8 @@ public class PlantReadController {
     }
 
     @GetMapping("/")
-    public String status() {
-        return "Leafuno-Server läuft!";
+    public LoadAllDataResult getAllData() {
+        return inventoryService.loadAllDataAtStart();
     }
 
 
@@ -40,7 +41,7 @@ public class PlantReadController {
     }
 
     @PostMapping("/location")
-    public Location addLocation(@RequestBody LocationCreateInput input) {
+    public LocationCreateResult addLocation(@RequestBody LocationCreateInput input) {
         return inventoryService.createLocation(input);
     }
 
@@ -50,7 +51,7 @@ public class PlantReadController {
     }
 
     @PostMapping("/plant")
-    public Plant addPlant(@RequestBody PlantCreateInput input) {
+    public PlantCreateResult addPlant(@RequestBody PlantCreateInput input) {
         return inventoryService.createPlant(input);
     }
 

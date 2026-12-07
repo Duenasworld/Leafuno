@@ -1,8 +1,10 @@
 package com.duenasworld.leafuno.infrastructure.persistence;
 
+import com.duenasworld.leafuno.domain.errorHandling.OccuredAt;
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.model.PlantSpecies;
+
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -34,7 +36,7 @@ public class JsonPlantRepository {
      * @param catalogResourceLocation absolute classpath resource name, for example {@code /data/plant-species-seed.json}
      */
     public JsonPlantRepository(
-            @Value("${leafuno.catalog.classpath-location}") String catalogResourceLocation
+            @Value("${leafuno.plant-catalog.initial-data}") String catalogResourceLocation
     ) {
         List<PlantSpecies> loadedSpecies = new ArrayList<>();
         List<UserMessage> loadedMessages = new ArrayList<>();
@@ -46,7 +48,10 @@ public class JsonPlantRepository {
                 if (input == null) {
                     loadedMessages.add(new UserMessage(
                             UserMessage.Type.ERROR,
-                            UserCode.CATALOG_NOT_FOUND
+                            UserCode.CATALOG_NOT_FOUND,
+                            OccuredAt.READ_FILE_FROM_START_CATALOG,
+                            "Systemuser"
+
                     ));
                 } else {
 
@@ -58,7 +63,9 @@ public class JsonPlantRepository {
                     if (!speciesNodes.isArray()) {
                         loadedMessages.add(new UserMessage(
                                 UserMessage.Type.ERROR,
-                                UserCode.CATALOG_STRUCTURE_INVALID
+                                UserCode.CATALOG_STRUCTURE_INVALID,
+                                OccuredAt.READ_FILE_FROM_START_CATALOG,
+                                "Systemuser"
                         ));
                     } else {
                         for (JsonNode speciesNode : speciesNodes) {
@@ -73,6 +80,8 @@ public class JsonPlantRepository {
                                 loadedMessages.add(new UserMessage(
                                         UserMessage.Type.WARNING,
                                         UserCode.SPECIES_ENTRY_INVALID,
+                                        OccuredAt.READ_FILE_FROM_START_CATALOG,
+                                        "Systemuser",
                                         speciesId
                                 ));
                             }
@@ -82,14 +91,18 @@ public class JsonPlantRepository {
             } catch (IOException e) {
                 loadedMessages.add(new UserMessage(
                         UserMessage.Type.ERROR,
-                        UserCode.CATALOG_READ_FAILED
+                        UserCode.CATALOG_READ_FAILED,
+                        OccuredAt.READ_FILE_FROM_START_CATALOG,
+                        "Systemuser"
                 ));
             }
         }
         catch (JacksonException e) {
             loadedMessages.add(new UserMessage(
                     UserMessage.Type.ERROR,
-                    UserCode.CATALOG_JSON_INVALID
+                    UserCode.CATALOG_JSON_INVALID,
+                    OccuredAt.READ_FILE_FROM_START_CATALOG,
+                    "Systemuser"
             ));
         }
         this.species = List.copyOf(loadedSpecies);

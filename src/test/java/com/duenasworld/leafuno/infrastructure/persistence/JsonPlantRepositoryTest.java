@@ -3,8 +3,10 @@ package com.duenasworld.leafuno.infrastructure.persistence;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.PlantSpecies;
+import com.duenasworld.leafuno.domain.model.PlantSource;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -14,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Verifies that catalogue loading keeps valid species and reports non-fatal catalogue problems.
  *
- * @author Patricia Lüthi
+ * @author Patricia Lüthi ( ChatGPT )
  */
 class JsonPlantRepositoryTest {
 
@@ -26,6 +28,20 @@ class JsonPlantRepositoryTest {
 
         assertEquals(1, species.size());
         assertEquals("test_species", species.getFirst().getId());
+        assertEquals(
+                LocalDateTime.parse("2026-12-01T12:00:00"),
+                species.getFirst().getCreationDateTime()
+        );
+        assertEquals(
+                LocalDateTime.parse("2026-12-01T12:00:00"),
+                species.getFirst().getModificationDateTime()
+        );
+        assertEquals("System", species.getFirst().getCreatedBy());
+        assertEquals("", species.getFirst().getUpdatedBy());
+        List<PlantSource> sources = species.getFirst().getSources();
+        assertEquals(1, sources.size());
+        assertEquals("Testquelle", sources.getFirst().getName());
+        assertEquals("https://example.org/plants", sources.getFirst().getUrl());
         assertTrue(repository.getMessages().isEmpty());
     }
 
@@ -58,6 +74,7 @@ class JsonPlantRepositoryTest {
 
         assertEquals(1, species.size());
         assertEquals("valid_species", species.getFirst().getId());
+        assertEquals("Testquelle", species.getFirst().getSources().getFirst().getName());
         assertEquals(1, messages.size());
         assertEquals(UserMessage.Type.WARNING, messages.getFirst().getType());
         assertEquals(UserCode.SPECIES_ENTRY_INVALID, messages.getFirst().getErrorCode());

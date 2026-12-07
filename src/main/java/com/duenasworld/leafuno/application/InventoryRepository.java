@@ -1,5 +1,7 @@
 package com.duenasworld.leafuno.application;
 
+import com.duenasworld.leafuno.application.dto.LoadResult;
+import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.Location;
 import com.duenasworld.leafuno.domain.model.Plant;
 
@@ -16,11 +18,13 @@ public interface InventoryRepository {
 
     Optional<Location> findLocationById(String id);
 
-    void addLocation(Location location);
+    List<UserMessage> addLocation(Location location);
 
     List<Plant> findAllPlants();
 
     Optional<Plant> findPlantById(String id);
 
-    void addPlant(Plant plant);
+    List<UserMessage> addPlant(Plant plant);
+
+    List<UserMessage> loadAll();           // neu
 }
