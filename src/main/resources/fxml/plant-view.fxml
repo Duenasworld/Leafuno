@@ -6,7 +6,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.control.Button?>
 <?import javafx.geometry.Insets?>
-
+<?import javafx.scene.control.TreeView?>
 
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
@@ -23,6 +23,10 @@
             <Label text="Leafuno"/>
             <Button text="Standort hinzufügen" onAction="#openLocationDialog"/>
             <Button text="Pflanze hinzufügen" onAction="#openPlantDialog"/>
+            <Button text="Pflanze bearbeiten" onAction="#editSelectedPlant"/>
+            <Button fx:id="wateredButton" text="Gegossen" disable="true"/>
+            <Button text="Standort bearbeiten" onAction="#editSelectedLocation"/>
+
 
         </HBox>
     </top>
@@ -36,6 +40,9 @@
             <ListView fx:id="speciesListView" VBox.vgrow="ALWAYS"/>
             <Label text="Standort"/>
             <ListView fx:id="locationListView" VBox.vgrow="ALWAYS"/>
+            <Label text="Meine Pflanzen"/>
+            <TreeView fx:id="plantTreeView" showRoot="false" VBox.vgrow="ALWAYS"/>
+            <Label fx:id="wateringDetailsLabel" text="Wähle eine Pflanze, um das letzte Giessdatum zu sehen."/>
 
         </VBox>
 

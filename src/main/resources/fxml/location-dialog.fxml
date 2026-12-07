@@ -35,7 +35,7 @@
     <HBox spacing="12" alignment="CENTER_RIGHT">
 
         <Button text="Abbrechen" onAction="#cancel"/>
-        <Button text="Hinzufügen" onAction="#addLocation"/>
+        <Button fx:id="saveLocationButton" text="Hinzufügen" onAction="#addLocation"/>
 
     </HBox>
 
