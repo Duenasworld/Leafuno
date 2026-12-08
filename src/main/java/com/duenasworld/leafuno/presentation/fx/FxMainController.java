@@ -342,4 +342,4 @@ private void deleteSelectedPlant() {
     new Alert(Alert.AlertType.INFORMATION,
             "Das Löschen ist noch nicht verfügbar. Die Pflanze bleibt im Bestand.").showAndWait();
 }
-}
+}
