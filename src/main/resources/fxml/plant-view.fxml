@@ -2,22 +2,53 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.control.Button?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.TreeView?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.duenasworld.leafuno.presentation.fx.FxMainController">
 
 
-<!--<VBox alignment="CENTER" spacing="20"-->
-<!--      xmlns="http://javafx.com/javafx"-->
-<!--      xmlns:fx="http://javafx.com/fxml"-->
-<!--      fx:controller="com.duenasworld.leafuno.presentation.fx.FxMainController">-->
-<!--    <Label fx:id="welcomeLabel" text="Dies kommt aus der FXML-Datei 🌿"/>-->
-<!--</VBox>-->
+    <top>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+
+            <padding>
+                <Insets top="10" right="10" bottom="10" left="10"/>
+            </padding>
+
+            <Label text="Leafuno"/>
+            <Button text="Standort hinzufügen" onAction="#openLocationDialog"/>
+            <Button text="Pflanze hinzufügen" onAction="#openPlantDialog"/>
+            <Button text="Pflanze bearbeiten" onAction="#editSelectedPlant"/>
+            <Button fx:id="wateredButton" text="Gegossen" disable="true"/>
+            <Button text="Standort bearbeiten" onAction="#editSelectedLocation"/>
 
 
-<VBox alignment="CENTER" spacing="12"
-      prefWidth="640" prefHeight="400"
-      xmlns="http://javafx.com/javafx"
-      xmlns:fx="http://javafx.com/fxml"
-      fx:controller="com.duenasworld.leafuno.presentation.fx.FxMainController">
+        </HBox>
+    </top>
 
-<Label text="Pflanzenarten im Katalog"/>
-<ListView fx:id="speciesListView" VBox.vgrow="ALWAYS"/>
-</VBox>
+    <center>
+
+        <VBox alignment="CENTER" spacing="12">
+
+            <Label text="Pflanzenarten im Katalog"/>
+            <Label fx:id="speciesSelectionLabel" text="Wähle eine Pflanzenart."/>
+            <ListView fx:id="speciesListView" VBox.vgrow="ALWAYS"/>
+            <Label text="Standort"/>
+            <ListView fx:id="locationListView" VBox.vgrow="ALWAYS"/>
+            <Label text="Meine Pflanzen"/>
+            <TreeView fx:id="plantTreeView" showRoot="false" VBox.vgrow="ALWAYS"/>
+            <Label fx:id="wateringDetailsLabel" text="Wähle eine Pflanze, um das letzte Giessdatum zu sehen."/>
+
+        </VBox>
+
+    </center>
+</BorderPane>
+
+
+
+
