@@ -1,6 +1,10 @@
 package com.duenasworld.leafuno.infrastructure.web;
 
-import com.duenasworld.leafuno.application.InventoryService;
+import com.duenasworld.leafuno.application.DataAssessment;
+import com.duenasworld.leafuno.application.LocationService;
+import com.duenasworld.leafuno.application.PlantService;
+import com.duenasworld.leafuno.application.PlantSpeciesService;
+import com.duenasworld.leafuno.application.dto.CRUDResult;
 import com.duenasworld.leafuno.application.dto.LocationCreateInput;
 import com.duenasworld.leafuno.application.dto.PlantCreateInput;
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
@@ -21,10 +25,19 @@ import java.util.List;
 @RestController
 public class PlantReadController {
 
-    private final InventoryService inventoryService;
+    private final PlantService plantService;
+    private final LocationService locationService;
+    private final PlantSpeciesService plantSpeciesService;
+    private final DataAssessment dataAssessment;
 
-    public PlantReadController(InventoryService inventoryService) {
-        this.inventoryService = inventoryService;
+    public PlantReadController(PlantService plantService,
+                               LocationService locationService,
+                               PlantSpeciesService plantSpeciesService,
+                               DataAssessment dataAssessment) {
+        this.plantService = plantService;
+        this.locationService = locationService;
+        this.plantSpeciesService = plantSpeciesService;
+        this.dataAssessment = dataAssessment;
     }
 
     @GetMapping("/")
@@ -36,46 +49,46 @@ public class PlantReadController {
     /** Returns the current locations for the read-only web view and API checks. */
     @GetMapping("/location")
     public List<Location> getLocations() {
-        return inventoryService.getAllLocations();
+        return locationService.getAllLocations();
     }
 
     @PostMapping("/location")
-    public Location addLocation(@RequestBody LocationCreateInput input) {
-        return inventoryService.createLocation(input);
+    public CRUDResult<Location> addLocation(@RequestBody LocationCreateInput input) {
+        return locationService.createLocation(input);
     }
 
     @GetMapping("/plant")
     public List<Plant> getPlants() {
-        return inventoryService.getAllPlants();
+        return plantService.getAllPlants();
     }
 
     @PostMapping("/plant")
-    public Plant addPlant(@RequestBody PlantCreateInput input) {
-        return inventoryService.createPlant(input);
+    public CRUDResult<Plant> addPlant(@RequestBody PlantCreateInput input) {
+        return plantService.createPlant(input);
     }
 
     @GetMapping("/plant/temperature-requirement/{id}")
     public String getTemperatureRequirement(@PathVariable String id) {
-        return inventoryService.getTemperatureRequirementForPlant(id).name();
+        return dataAssessment.getTemperatureRequirementForPlant(id).name();
     }
     @GetMapping("/plant/assess-temperature-requirement/{id}")
     public AssessmentResult getTemperatureAssessment(@PathVariable String id) {
-        return inventoryService.getTemperatureAssessmentForPlant(id);
+        return dataAssessment.getTemperatureAssessmentForPlant(id);
     }
 
     @GetMapping("/plant/light-requirement/{id}")
     public String getLightRequirement(@PathVariable String id) {
-        return inventoryService.getLightRequirementForPlant(id).name();
+        return dataAssessment.getLightRequirementForPlant(id).name();
     }
     @GetMapping("/plant/assess-light-requirement/{id}")
     public AssessmentResult getLightAssessment(@PathVariable String id) {
-        return inventoryService.getLightAssessmentForPlant(id);
+        return dataAssessment.getLightAssessmentForPlant(id);
     }
 
     /** Returns messages collected while the species catalogue was loaded. */
     @GetMapping("/catalog/messages")
     public List<UserMessage> getCatalogMessages() {
-        return inventoryService.getCatalogLoadMessages();
+        return plantSpeciesService.getMessages();
     }
     /* end testing */
 

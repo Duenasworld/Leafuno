@@ -1,6 +1,9 @@
 package com.duenasworld.leafuno.presentation.fx;
 
-import com.duenasworld.leafuno.application.InventoryService;
+import com.duenasworld.leafuno.application.LocationService;
+import com.duenasworld.leafuno.application.PlantService;
+import com.duenasworld.leafuno.application.PlantSpeciesService;
+import com.duenasworld.leafuno.application.dto.CRUDResult;
 import com.duenasworld.leafuno.application.dto.PlantCreateInput;
 import com.duenasworld.leafuno.domain.model.Location;
 import com.duenasworld.leafuno.domain.model.Plant;
@@ -33,15 +36,25 @@ public class PlantDialogController {
     @FXML
     private Button savePlantButton;
 
-    private InventoryService inventoryService;
+    // Backend-Services, die der Dialog braucht (werden vom FxMainController übergeben).
+    private PlantService plantService;
+    private PlantSpeciesService plantSpeciesService;
+    private LocationService locationService;
+    private String userName;
 
     @FXML
     private void initialize() {
         lastWateredDatePicker.setValue(LocalDate.now());
     }
 
-    void setInventoryService(InventoryService inventoryService) {
-        this.inventoryService = inventoryService;
+    void setServices(PlantService plantService,
+                     PlantSpeciesService plantSpeciesService,
+                     LocationService locationService,
+                     String userName) {
+        this.plantService = plantService;
+        this.plantSpeciesService = plantSpeciesService;
+        this.locationService = locationService;
+        this.userName = userName;
         speciesBox.setConverter(new StringConverter<PlantSpecies>() {
             public String toString(PlantSpecies species) {
                 return species == null ? "" : species.getName();
@@ -51,7 +64,7 @@ public class PlantDialogController {
                 throw new UnsupportedOperationException();
             }
         });
-        speciesBox.getItems().setAll(inventoryService.getAllPlantSpecies());
+        speciesBox.getItems().setAll(plantSpeciesService.getAllSpecies());
         locationBox.setConverter(new StringConverter<Location>() {
             public String toString(Location location) {
                 if (location == null) {
@@ -67,7 +80,7 @@ public class PlantDialogController {
                 throw new UnsupportedOperationException();
             }
         });
-        locationBox.getItems().setAll(inventoryService.getAllLocations());
+        locationBox.getItems().setAll(locationService.getAllLocations());
 
     }
 
@@ -80,10 +93,10 @@ public class PlantDialogController {
         personalNameField.setText(plant.getPersonalName());
         lastWateredDatePicker.setValue(plant.getLastWateredDate());
 
-        ownNotesArea.setText(plant.getOwnNotes());
-        inventoryService.findPlantSpeciesById(plant.getPlantSpeciesId())
+        ownNotesArea.setText(plant.getPlantNotes());
+        plantSpeciesService.findSpeciesById(plant.getPlantSpeciesId())
                 .ifPresent(speciesBox::setValue);
-        inventoryService.findLocationById(plant.getLocationId())
+        locationService.findLocationById(plant.getLocationId())
                 .ifPresent(locationBox::setValue);
     }
 
@@ -128,14 +141,26 @@ public class PlantDialogController {
             return;
         }
         PlantCreateInput input = new PlantCreateInput(
-                name, species.getId(), location.getId(), lastWateredDate, ownNotes
+                name, species.getId(), location.getId(), lastWateredDate, ownNotes, userName
         );
 
+        CRUDResult<Plant> result;
         try {
-            inventoryService.createPlant(input);
+            result = plantService.createPlant(input);
         } catch (RuntimeException exception) {
+            // Unerwarteter Fehler: Details nur ins Log, allgemeine Meldung für die Person.
             System.getLogger(PlantDialogController.class.getName())
                     .log(System.Logger.Level.ERROR, "Pflanze konnte nicht gespeichert werden.", exception);
+            new Alert(Alert.AlertType.ERROR,
+                    "Die Pflanze konnte nicht gespeichert werden.").showAndWait();
+            return;
+        }
+
+        // Das Backend meldet Probleme (z. B. Name schon vergeben, Speicherfehler) als Liste von Meldungen.
+        // Leere Liste = gespeichert. Sonst bleibt der Dialog offen.
+        if (!result.userMessages().isEmpty()) {
+            System.getLogger(PlantDialogController.class.getName())
+                    .log(System.Logger.Level.WARNING, "Pflanze nicht gespeichert: " + result.userMessages());
             new Alert(Alert.AlertType.ERROR,
                     "Die Pflanze konnte nicht gespeichert werden.").showAndWait();
             return;

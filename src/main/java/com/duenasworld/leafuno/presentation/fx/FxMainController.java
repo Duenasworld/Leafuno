@@ -1,10 +1,16 @@
 package com.duenasworld.leafuno.presentation.fx;
 
-import com.duenasworld.leafuno.application.InventoryService;
+import com.duenasworld.leafuno.application.DataAssessment;
+import com.duenasworld.leafuno.application.LocationService;
+import com.duenasworld.leafuno.application.PlantService;
+import com.duenasworld.leafuno.application.PlantSpeciesService;
+import com.duenasworld.leafuno.application.StartupService;
+import com.duenasworld.leafuno.application.dto.LoadAllDataResult;
 import com.duenasworld.leafuno.domain.model.Location;
 import com.duenasworld.leafuno.domain.model.Plant;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import javafx.scene.control.ListCell;
 
@@ -42,10 +48,29 @@ public class FxMainController {
 //        welcomeLabel.setText(helloService.greet());
 //    }
 
-    private final InventoryService inventoryService;
+    // Die Services aus dem Backend (application-Paket). Spring übergibt sie automatisch über den Konstruktor.
+    private final PlantService plantService;
+    private final LocationService locationService;
+    private final PlantSpeciesService plantSpeciesService;
+    private final DataAssessment dataAssessment;
+    private final StartupService startupService;
 
-    public FxMainController(InventoryService inventoryService) {
-        this.inventoryService = inventoryService;
+    // Name der Person, die die App benutzt (app.user.name in application.properties).
+    // Wird beim Erfassen als "createdBy" mitgegeben.
+    private final String userName;
+
+    public FxMainController(PlantService plantService,
+                            LocationService locationService,
+                            PlantSpeciesService plantSpeciesService,
+                            DataAssessment dataAssessment,
+                            StartupService startupService,
+                            @Value("${app.user.name:System}") String userName) {
+        this.plantService = plantService;
+        this.locationService = locationService;
+        this.plantSpeciesService = plantSpeciesService;
+        this.dataAssessment = dataAssessment;
+        this.startupService = startupService;
+        this.userName = userName;
     }
 
     @FXML
@@ -71,15 +96,21 @@ public class FxMainController {
 
     @FXML
     public void initialize() {
+        // Gespeicherte Standorte und Pflanzen aus den JSON-Dateien laden, bevor etwas angezeigt wird.
+        LoadAllDataResult loadResult = startupService.loadAllDataAtStart();
+
         speciesListView.getItems().setAll(
-                inventoryService.getAllPlantSpecies().stream()
+                plantSpeciesService.getAllSpecies().stream()
                         .map(species -> species.getName()
                                 + " (" + species.getBotanicalName() + ")")
                         .toList()
         );
 
-        if (!inventoryService.getCatalogLoadMessages().isEmpty()) {
-            speciesSelectionLabel.setText("Beim Laden des Pflanzenartenkatalogs sind Fehler aufgetreten.");
+        // Meldungen beim Laden (Katalog oder Bestandsdateien): Details ins Log, verständlicher Hinweis in der Oberfläche.
+        if (!loadResult.userMessages().isEmpty()) {
+            System.getLogger(FxMainController.class.getName())
+                    .log(System.Logger.Level.WARNING, "Meldungen beim Laden: " + loadResult.userMessages());
+            speciesSelectionLabel.setText("Beim Laden der Daten sind Probleme aufgetreten.");
         }
 
         locationListView.setCellFactory(list -> new ListCell<Location>() {
@@ -114,22 +145,22 @@ public class FxMainController {
         root.setExpanded(true);
         Map<String, TreeItem<String>> locationNodes = new HashMap<>();
 
-        for (Location location : inventoryService.getAllLocations()) {
+        for (Location location : locationService.getAllLocations()) {
             TreeItem<String> locationNode = new TreeItem<>(formatLocation(location));
             locationNode.setExpanded(true);
             root.getChildren().add(locationNode);
             locationNodes.put(location.getId(), locationNode);
         }
 
-        for (Plant plant : inventoryService.getAllPlants()) {
+        for (Plant plant : plantService.getAllPlants()) {
             String name = plant.getPersonalName();
-            String label = inventoryService.findPlantSpeciesById(plant.getPlantSpeciesId())
+            String label = plantSpeciesService.findSpeciesById(plant.getPlantSpeciesId())
                     .map(species -> name + " (" + species.getName() + ")")
                     .orElse(name);
 
             TreeItem<String> locationNode = locationNodes.get(plant.getLocationId());
             if (locationNode != null) {
-                var assessment = inventoryService.getLightAssessmentForPlant(plant.getId());
+                var assessment = dataAssessment.getLightAssessmentForPlant(plant.getId());
                 String lightStatus = switch (assessment.suitability()) {
                     case SUITABLE -> "passt";
                     case PARTIALLY_SUITABLE -> "bedingt";
@@ -146,7 +177,7 @@ public class FxMainController {
                     default -> "Die Lichtbewertung ist nicht verfügbar";
                 };
 
-                var temperatureAssessment = inventoryService.getTemperatureAssessmentForPlant(plant.getId());
+                var temperatureAssessment = dataAssessment.getTemperatureAssessmentForPlant(plant.getId());
                 String temperatureStatus = switch (temperatureAssessment.suitability()) {
                     case SUITABLE -> "passt";
                     case PARTIALLY_SUITABLE -> "bedingt";
@@ -184,7 +215,7 @@ public class FxMainController {
     }
 
     private void refreshLocations() {
-        locationListView.getItems().setAll(inventoryService.getAllLocations());
+        locationListView.getItems().setAll(locationService.getAllLocations());
     }
 
     private String formatLocation(Location location) {
@@ -209,7 +240,7 @@ public class FxMainController {
         window.setTitle(location == null ? "Standort hinzufügen" : "Standort bearbeiten");
         window.setScene(new Scene(loader.load())); //setScene erstellt eine Szene und legt es in einer fenster fest.
         LocationDialogController locationDialogController = loader.getController();
-        locationDialogController.setInventoryService(inventoryService);
+        locationDialogController.setServices(locationService, userName);
 
         if (location != null) {
             locationDialogController.fillForm(location);
@@ -225,14 +256,14 @@ public class FxMainController {
     @FXML
     private void openPlantDialog() throws IOException {
 
-        if (inventoryService.getAllLocations().isEmpty()) {
+        if (locationService.getAllLocations().isEmpty()) {
             new Alert(Alert.AlertType.INFORMATION,
                     "Lege zuerst über „Standort hinzufügen“ einen Standort an.")
                     .showAndWait();
             return;
         }
 
-        if (inventoryService.getAllPlantSpecies().isEmpty()) {
+        if (plantSpeciesService.getAllSpecies().isEmpty()) {
             new Alert(Alert.AlertType.WARNING,
                     "Der Pflanzenartenkatalog enthält keine Arten.").showAndWait();
             return;
@@ -249,7 +280,7 @@ public class FxMainController {
         window.setTitle(plant == null ? "Pflanze hinzufügen" : "Pflanze bearbeiten");
         window.setScene(new Scene(loader.load()));
         PlantDialogController dialogController = loader.getController();
-        dialogController.setInventoryService(inventoryService);
+        dialogController.setServices(plantService, plantSpeciesService, locationService, userName);
 
         if (plant != null) {
             dialogController.fillForm(plant);
@@ -311,4 +342,4 @@ private void deleteSelectedPlant() {
     new Alert(Alert.AlertType.INFORMATION,
             "Das Löschen ist noch nicht verfügbar. Die Pflanze bleibt im Bestand.").showAndWait();
 }
-}
+}
