@@ -35,6 +35,11 @@ public class PlantDialogController {
 
     private InventoryService inventoryService;
 
+    @FXML
+    private void initialize() {
+        lastWateredDatePicker.setValue(LocalDate.now());
+    }
+
     void setInventoryService(InventoryService inventoryService) {
         this.inventoryService = inventoryService;
         speciesBox.setConverter(new StringConverter<PlantSpecies>() {
@@ -125,7 +130,17 @@ public class PlantDialogController {
         PlantCreateInput input = new PlantCreateInput(
                 name, species.getId(), location.getId(), lastWateredDate, ownNotes
         );
-        inventoryService.createPlant(input);
+
+        try {
+            inventoryService.createPlant(input);
+        } catch (RuntimeException exception) {
+            System.getLogger(PlantDialogController.class.getName())
+                    .log(System.Logger.Level.ERROR, "Pflanze konnte nicht gespeichert werden.", exception);
+            new Alert(Alert.AlertType.ERROR,
+                    "Die Pflanze konnte nicht gespeichert werden.").showAndWait();
+            return;
+        }
+
         cancel();
     }
 }
