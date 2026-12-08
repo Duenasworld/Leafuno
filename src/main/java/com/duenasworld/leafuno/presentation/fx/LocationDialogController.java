@@ -1,6 +1,7 @@
 package com.duenasworld.leafuno.presentation.fx;
 
 import com.duenasworld.leafuno.application.LocationService;
+import com.duenasworld.leafuno.application.dto.CRUDResult;
 import com.duenasworld.leafuno.application.dto.LocationCreateInput;
 import com.duenasworld.leafuno.domain.model.LightLevel;
 import com.duenasworld.leafuno.domain.model.Location;
@@ -13,11 +14,17 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 
-/** Handles location creation in the JavaFX dialog using LocationService. */
 public class LocationDialogController {
 
+    // Backend-Service für Standorte (wird vom FxMainController übergeben).
     private LocationService locationService;
-    private String createdBy;
+    private String userName;
+
+    void setServices(LocationService locationService, String userName) {
+        this.locationService = locationService;
+        this.userName = userName;
+    }
+
 
     @FXML
     private TextField locationNameField;
@@ -36,18 +43,18 @@ public class LocationDialogController {
 
     @FXML
     private void initialize() {
-        lightLevelBox.setConverter(new StringConverter<>() {
+        lightLevelBox.setConverter(new StringConverter<LightLevel>() {
             @Override
             public String toString(LightLevel level) {
                 return level == null ? "" : formatLightLevel(level);
             }
 
-            @Override
             public LightLevel fromString(String text) {
                 throw new UnsupportedOperationException();
             }
         });
-        temperatureLevelBox.setConverter(new StringConverter<>() {
+
+        temperatureLevelBox.setConverter(new StringConverter<TemperatureLevel>() {
             @Override
             public String toString(TemperatureLevel level) {
                 return level == null ? "" : formatTemperatureLevel(level);
@@ -58,17 +65,16 @@ public class LocationDialogController {
                 throw new UnsupportedOperationException();
             }
         });
-        lightLevelBox.getItems().setAll(LightLevel.values());
-        temperatureLevelBox.getItems().setAll(TemperatureLevel.values());
+        lightLevelBox.getItems().
+
+                addAll(LightLevel.values());
+        temperatureLevelBox.getItems().
+
+                addAll(TemperatureLevel.values());
     }
 
-    void setLocationService(LocationService locationService, String createdBy) {
-        this.locationService = locationService;
-        this.createdBy = createdBy;
-    }
-
-    private String formatLightLevel(LightLevel level) {
-        return switch (level) {
+    private String formatLightLevel(LightLevel lightLevel) {
+        return switch (lightLevel) {
             case SHADE -> "schattig";
             case PARTIAL_SHADE -> "halbschattig";
             case BRIGHT -> "hell";
@@ -84,50 +90,77 @@ public class LocationDialogController {
         };
     }
 
+    @FXML
+    private void handleButtonAction() {
+    }
+
     void fillForm(Location location) {
+
         saveLocationButton.setText("Speichern");
-        saveLocationButton.setDisable(true); // Updating locations is not implemented in LocationService yet.
+        saveLocationButton.setDisable(true);
+
         locationNameField.setText(location.getRoomName());
         spotNameField.setText(location.getSpotName());
         lightLevelBox.setValue(location.getLightLevel());
         temperatureLevelBox.setValue(location.getTemperatureLevel());
+
     }
 
     @FXML
     private void cancel() {
+
         Stage window = (Stage) locationNameField.getScene().getWindow();
         window.close();
     }
 
     @FXML
     private void addLocation() {
-        String name = locationNameField.getText().strip();
+        String name = locationNameField.getText();
         if (name.isBlank()) {
-            showWarning("Bitte gib einen Standortnamen ein.");
+            new Alert(Alert.AlertType.WARNING,
+                    "Bitte gib einen Standortnamen ein.").showAndWait();
             return;
         }
         if (name.length() > 40) {
-            showWarning("Der Standortname darf höchstens 40 Zeichen lang sein.");
+            new Alert(Alert.AlertType.WARNING,
+                    "Der Standortname darf höchstens 40 Zeichen lang sein.").showAndWait();
             return;
         }
 
+        String spotName = spotNameField.getText();
         LightLevel lightLevel = lightLevelBox.getValue();
         TemperatureLevel temperatureLevel = temperatureLevelBox.getValue();
+
         if (lightLevel == null || temperatureLevel == null) {
-            showWarning("Bitte wähle eine Lichtstufe und eine Temperaturstufe.");
+            new Alert(Alert.AlertType.WARNING,
+                    "Bitte wähle eine Lichtstufe und eine Temperaturstufe.").showAndWait();
+            return;
+        }
+        // Notizen zum Standort gibt es im Dialog (noch) nicht, darum null.
+        LocationCreateInput input = new LocationCreateInput(
+                name, spotName, lightLevel, temperatureLevel, null, userName);
+
+        CRUDResult<Location> result;
+        try {
+            result = locationService.createLocation(input);
+        } catch (RuntimeException exception) {
+            // Unerwarteter Fehler: Details nur ins Log, allgemeine Meldung für die Person.
+            System.getLogger(LocationDialogController.class.getName())
+                    .log(System.Logger.Level.ERROR, "Standort konnte nicht gespeichert werden.", exception);
+            new Alert(Alert.AlertType.ERROR,
+                    "Der Standort konnte nicht gespeichert werden.").showAndWait();
             return;
         }
 
-        LocationCreateInput input = new LocationCreateInput(name, spotNameField.getText(),
-                lightLevel, temperatureLevel, "", createdBy);
-        var result = locationService.createLocation(input);
+        // Leere Meldungsliste = gespeichert. Sonst (z. B. Standort existiert schon) bleibt der Dialog offen.
         if (!result.userMessages().isEmpty()) {
-            new Alert(Alert.AlertType.WARNING, result.userMessages().toString()).showAndWait();
+            System.getLogger(LocationDialogController.class.getName())
+                    .log(System.Logger.Level.WARNING, "Standort nicht gespeichert: " + result.userMessages());
+            new Alert(Alert.AlertType.ERROR,
+                    "Der Standort konnte nicht gespeichert werden.").showAndWait();
+            return;
         }
-        cancel();
-    }
 
-    private void showWarning(String message) {
-        new Alert(Alert.AlertType.WARNING, message).showAndWait();
+        cancel();
     }
 }

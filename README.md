@@ -40,12 +40,12 @@ The browser endpoint currently returns initial data as JSON. It is not yet the c
 
 ## Data files and configuration
 
-The bundled, read-only starter catalogue is part of the application at `src/main/resources/data/plant-species-seed.json`. User data is stored outside the packaged application. The folder and archive folder are configured through `application-user.properties` using:
+The bundled, read-only starter catalogue is part of the application at `src/main/resources/data/plant-species-seed.json`. User data is stored outside the packaged application. The default folder and archive folder are under the current user's home directory. Machine-specific settings can be supplied in an optional, local `application-user.properties` file using:
 
 - `app.user.data-storage-location`
 - `app.user.data-storage-location-archive`
 
-Do not put private user data in `src/main/resources/static`; files there are served by the web server. The checked-in `application-user.properties` is a local development example. Set machine-specific paths in your local configuration and do not commit personal or sensitive values.
+Do not put private user data in `src/main/resources/static`; files there are served by the web server. The optional `application-user.properties` file is not included in the repository. If you create it locally, do not commit personal or sensitive values.
 
 Plant and location data use separate JSON files, currently named `plant.json` and `location.json` by their repositories. These names are implementation details and can change with the source code.
 

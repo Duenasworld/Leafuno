@@ -3,27 +3,23 @@ package com.duenasworld.leafuno.presentation.fx;
 import com.duenasworld.leafuno.application.LocationService;
 import com.duenasworld.leafuno.application.PlantService;
 import com.duenasworld.leafuno.application.PlantSpeciesService;
+import com.duenasworld.leafuno.application.dto.CRUDResult;
 import com.duenasworld.leafuno.application.dto.PlantCreateInput;
 import com.duenasworld.leafuno.domain.model.Location;
 import com.duenasworld.leafuno.domain.model.Plant;
 import com.duenasworld.leafuno.domain.model.PlantSpecies;
-import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.DatePicker;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
-import javafx.stage.Stage;
+import javafx.scene.control.*;
 import javafx.util.StringConverter;
+import javafx.fxml.FXML;
+import javafx.stage.Stage;
 
 import java.time.LocalDate;
 
-/** Handles plant creation in the JavaFX dialog using the split application services. */
+
 public class PlantDialogController {
 
     @FXML
-    private TextField personalNameField;
+    TextField personalNameField;
 
     @FXML
     private ComboBox<PlantSpecies> speciesBox;
@@ -40,33 +36,36 @@ public class PlantDialogController {
     @FXML
     private Button savePlantButton;
 
+    // Backend-Services, die der Dialog braucht (werden vom FxMainController übergeben).
     private PlantService plantService;
     private PlantSpeciesService plantSpeciesService;
     private LocationService locationService;
-    private String createdBy;
+    private String userName;
 
-    void setServices(PlantService plantService, PlantSpeciesService plantSpeciesService,
-                     LocationService locationService, String createdBy) {
+    @FXML
+    private void initialize() {
+        lastWateredDatePicker.setValue(LocalDate.now());
+    }
+
+    void setServices(PlantService plantService,
+                     PlantSpeciesService plantSpeciesService,
+                     LocationService locationService,
+                     String userName) {
         this.plantService = plantService;
         this.plantSpeciesService = plantSpeciesService;
         this.locationService = locationService;
-        this.createdBy = createdBy;
-
-        speciesBox.setConverter(new StringConverter<>() {
-            @Override
+        this.userName = userName;
+        speciesBox.setConverter(new StringConverter<PlantSpecies>() {
             public String toString(PlantSpecies species) {
                 return species == null ? "" : species.getName();
             }
 
-            @Override
             public PlantSpecies fromString(String text) {
                 throw new UnsupportedOperationException();
             }
         });
         speciesBox.getItems().setAll(plantSpeciesService.getAllSpecies());
-
-        locationBox.setConverter(new StringConverter<>() {
-            @Override
+        locationBox.setConverter(new StringConverter<Location>() {
             public String toString(Location location) {
                 if (location == null) {
                     return "";
@@ -74,25 +73,31 @@ public class PlantDialogController {
                 String spot = location.getSpotName();
                 return spot == null || spot.isBlank()
                         ? location.getRoomName()
-                        : location.getRoomName() + " – " + spot;
+                        : location.getRoomName() + " - " + spot;
             }
 
-            @Override
             public Location fromString(String text) {
                 throw new UnsupportedOperationException();
             }
         });
         locationBox.getItems().setAll(locationService.getAllLocations());
+
     }
 
     void fillForm(Plant plant) {
+
         savePlantButton.setText("Speichern");
-        savePlantButton.setDisable(true); // Updating plants is not implemented in PlantService yet.
+        savePlantButton.setDisable(true);
+
+
         personalNameField.setText(plant.getPersonalName());
         lastWateredDatePicker.setValue(plant.getLastWateredDate());
+
         ownNotesArea.setText(plant.getPlantNotes());
-        plantSpeciesService.findSpeciesById(plant.getPlantSpeciesId()).ifPresent(speciesBox::setValue);
-        locationService.findLocationById(plant.getLocationId()).ifPresent(locationBox::setValue);
+        plantSpeciesService.findSpeciesById(plant.getPlantSpeciesId())
+                .ifPresent(speciesBox::setValue);
+        locationService.findLocationById(plant.getLocationId())
+                .ifPresent(locationBox::setValue);
     }
 
     @FXML
@@ -104,37 +109,63 @@ public class PlantDialogController {
     @FXML
     private void addPlant() {
         String name = personalNameField.getText().strip();
+
         if (name.isBlank()) {
-            showWarning("Bitte gib einen Pflanzennamen ein.");
+            new Alert(Alert.AlertType.WARNING,
+                    "Bitte gib einen Pflanzennamen ein").showAndWait();
             return;
+
         }
+
         if (name.length() > 40) {
-            showWarning("Der Pflanzenname darf höchstens 40 Zeichen lang sein.");
+            new Alert(Alert.AlertType.WARNING,
+                    "Der Pflanzenname darf höchstens 40 Zeichen lang sein.").showAndWait();
             return;
         }
 
         PlantSpecies species = speciesBox.getValue();
         Location location = locationBox.getValue();
         LocalDate lastWateredDate = lastWateredDatePicker.getValue();
+
         if (lastWateredDate != null && lastWateredDate.isAfter(LocalDate.now())) {
-            showWarning("Das letzte Giessdatum darf nicht in der Zukunft liegen.");
+            new Alert(Alert.AlertType.WARNING,
+                    "Das letzte Giessdatum darf nicht in der Zukunft liegen.").showAndWait();
             return;
         }
+
+        String ownNotes = ownNotesArea.getText();
+
         if (species == null || location == null) {
-            showWarning("Bitte wähle eine Pflanzenart und einen Standort.");
+            new Alert(Alert.AlertType.WARNING,
+                    "Bitte wähle eine Pflanzenart und einen Standort.").showAndWait();
+            return;
+        }
+        PlantCreateInput input = new PlantCreateInput(
+                name, species.getId(), location.getId(), lastWateredDate, ownNotes, userName
+        );
+
+        CRUDResult<Plant> result;
+        try {
+            result = plantService.createPlant(input);
+        } catch (RuntimeException exception) {
+            // Unerwarteter Fehler: Details nur ins Log, allgemeine Meldung für die Person.
+            System.getLogger(PlantDialogController.class.getName())
+                    .log(System.Logger.Level.ERROR, "Pflanze konnte nicht gespeichert werden.", exception);
+            new Alert(Alert.AlertType.ERROR,
+                    "Die Pflanze konnte nicht gespeichert werden.").showAndWait();
             return;
         }
 
-        PlantCreateInput input = new PlantCreateInput(name, species.getId(), location.getId(),
-                lastWateredDate, ownNotesArea.getText(), createdBy);
-        var result = plantService.createPlant(input);
+        // Das Backend meldet Probleme (z. B. Name schon vergeben, Speicherfehler) als Liste von Meldungen.
+        // Leere Liste = gespeichert. Sonst bleibt der Dialog offen.
         if (!result.userMessages().isEmpty()) {
-            new Alert(Alert.AlertType.WARNING, result.userMessages().toString()).showAndWait();
+            System.getLogger(PlantDialogController.class.getName())
+                    .log(System.Logger.Level.WARNING, "Pflanze nicht gespeichert: " + result.userMessages());
+            new Alert(Alert.AlertType.ERROR,
+                    "Die Pflanze konnte nicht gespeichert werden.").showAndWait();
+            return;
         }
-        cancel();
-    }
 
-    private void showWarning(String message) {
-        new Alert(Alert.AlertType.WARNING, message).showAndWait();
+        cancel();
     }
 }
