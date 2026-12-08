@@ -8,7 +8,7 @@ import com.duenasworld.leafuno.domain.model.PlantSpecies;
 import java.util.List;
 
 /**
- * Contains all the initial lists after starting the application.
+ * Holds the startup catalogue, locations, plants, and messages in one return value.
  */
 public record LoadAllDataResult(
         List<PlantSpecies> species,

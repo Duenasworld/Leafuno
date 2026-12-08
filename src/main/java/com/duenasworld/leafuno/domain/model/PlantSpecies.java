@@ -27,9 +27,11 @@ public class PlantSpecies {
     private String careNote;                    // Additional care information or cautions.
     private LocalDateTime creationDateTime;     // Local date and time when the catalogue entry was created.
     private LocalDateTime modificationDateTime; // Local date and time when the catalogue entry was last modified.
-    private String createdBy;                    // User or process that created the catalogue entry.
-    private String updatedBy;                    // User or process that last updated the catalogue entry.
-    private List<PlantSource> sources;          // Sources used for the catalogue information.
+    private String createdBy;                   // User or process that created the catalogue entry.
+    private String updatedBy;                   // User or process that last updated the catalogue entry.
+    private List<PlantSpeciesSource> sources;          // Sources used for the catalogue information.
+    private String origin;                      // is it from default or user added
+    private Boolean active;                     // 1 is active / 0 not active
 
     /**
      * Creates an empty species profile for loading catalogue data.
@@ -181,12 +183,28 @@ public class PlantSpecies {
         this.updatedBy = updatedBy;
     }
 
-    public List<PlantSource> getSources() {
+    public List<PlantSpeciesSource> getSources() {
         return sources;
     }
 
-    public void setSources(List<PlantSource> sources) {
+    public void setSources(List<PlantSpeciesSource> sources) {
         this.sources = sources;
+    }
+
+    public String getOrigin() {
+        return origin;
+    }
+
+    public void setOrigin(String origin) {
+        this.origin = origin;
+    }
+
+    public Boolean getActive() {
+        return active;
+    }
+
+    public void setActive(Boolean active) {
+        this.active = active;
     }
 
     @Override
@@ -211,6 +229,8 @@ public class PlantSpecies {
                 ", createdBy='" + createdBy + '\'' +
                 ", updatedBy='" + updatedBy + '\'' +
                 ", sources=" + sources +
+                ", origin='" + origin + '\'' +
+                ", active=" + active +
                 '}';
     }
 }

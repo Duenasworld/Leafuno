@@ -3,13 +3,12 @@ package com.duenasworld.leafuno.application.dto;
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.Plant;
 
-import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Contains the values needed to create a plant from an application request.
+ * Returns the affected plant together with any user-facing messages from the operation.
  */
-public record PlantCreateResult(
+public record PlantCRUDResult(
         Plant plant,
         List<UserMessage> userMessages
 ) {

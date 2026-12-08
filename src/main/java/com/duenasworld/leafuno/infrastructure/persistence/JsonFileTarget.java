@@ -5,8 +5,8 @@ import tools.jackson.databind.ObjectMapper;
 import java.io.File;
 
 /**
- * Describes where one kind of entry is stored (file name, folders, mapper);
- * shared by {@link JsonFileStore} and {@link JsonFileLoad} so both use the same file.
+ * Describes the base name, data folders, and JSON mapper for one persisted entity type.
+ * Both {@link JsonFileStore} and {@link JsonFileLoad} use it to resolve the same files.
  */
 public record JsonFileTarget(String baseName, File folder, File archiveFolder, ObjectMapper mapper) {
 

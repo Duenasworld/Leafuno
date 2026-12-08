@@ -1,0 +1,15 @@
+package com.duenasworld.leafuno.application.dto;
+
+import com.duenasworld.leafuno.domain.model.LightLevel;
+import com.duenasworld.leafuno.domain.model.TemperatureLevel;
+
+/** Carries the identifier and editable location values for update or delete requests. */
+public record LocationUpdateDeleteInput(
+        String id,
+        String roomName,
+        String spotName,
+        LightLevel lightLevel,
+        TemperatureLevel temperatureLevel,
+        String updatedBy
+) {
+}

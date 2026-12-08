@@ -4,7 +4,6 @@ import com.duenasworld.leafuno.application.dto.LoadResult;
 import com.duenasworld.leafuno.domain.errorHandling.OccuredAt;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
-import com.duenasworld.leafuno.infrastructure.persistence.JsonFileTarget;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 
@@ -13,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 
+/** Reads a JSON array into typed entries and returns recoverable issues alongside valid data. */
 public class JsonFileLoad<T> {
 
     private static final String SYSTEM_USER = "Systemuser";
@@ -38,6 +38,11 @@ public class JsonFileLoad<T> {
         }
         try {
             JsonNode root = target.mapper().readTree(json);          // generic tree
+            if (root == null || root.isMissingNode()) {
+                problems.add(message(UserMessage.Type.ERROR, UserCode.FILE_LOAD_ERROR,
+                        json.getAbsolutePath() + " - empty JSON document"));
+                return new LoadResult<>(items, problems);
+            }
             if (!root.isArray()) {
                 problems.add(message(UserMessage.Type.ERROR, UserCode.FILE_STRUCTURE_INVALID,
                         json.getAbsolutePath()));
@@ -52,7 +57,7 @@ public class JsonFileLoad<T> {
                 }
             }
         } catch (JacksonException e) {
-            problems.add(message(UserMessage.Type.ERROR, UserCode.FILE_LOAD_FAILED,
+            problems.add(message(UserMessage.Type.ERROR, UserCode.FILE_LOAD_ERROR,
                     json.getAbsolutePath() + " - " + e.getMessage()));
         }
         return new LoadResult<>(items, problems);

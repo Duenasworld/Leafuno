@@ -1,16 +1,14 @@
 package com.duenasworld.leafuno.application.dto;
 
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
-import com.duenasworld.leafuno.domain.model.LightLevel;
 import com.duenasworld.leafuno.domain.model.Location;
-import com.duenasworld.leafuno.domain.model.TemperatureLevel;
 
 import java.util.List;
 
 /**
- * Contains the values needed to create a location from an application request.
+ * Returns the affected location together with any user-facing messages from the operation.
  */
-public record LocationCreateResult(
+public record LocationCRUDResult(
         Location location,
         List<UserMessage> userMessages
 ) {

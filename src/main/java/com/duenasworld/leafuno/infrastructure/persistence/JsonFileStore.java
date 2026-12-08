@@ -13,7 +13,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Safely stores a list of domain objects as a JSON file.
@@ -22,7 +21,7 @@ import java.util.Objects;
  * valid file untouched.
  * <p>
  * This class does not know any domain classes; plants and locations differ only in
- * file name and context which is hosted in the JsonFileTarget record for common usage.
+ * file name and operation context supplied through {@link JsonFileTarget}.
  *
  * @param <T> type of the stored entries
  */
@@ -30,10 +29,10 @@ public class JsonFileStore<T> {
 
     private static final String SYSTEM_USER = "Systemuser";
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmssSSS");
-    private static final FileOp MOVE = new FileOp(UserCode.FILE_MOVE_FAILED_SOURCE_NOT_FOUND,
-            UserCode.FILE_MOVE_FAILED_TARGET_IS_PRESENT, UserCode.FILE_MOVE_FAILED);
-    private static final FileOp RENAME = new FileOp(UserCode.FILE_RENAME_FAILED_SOURCE_NOT_FOUND,
-            UserCode.FILE_RENAME_FAILED_TARGET_IS_PRESENT, UserCode.FILE_RENAME_FAILED);
+    private static final FileOp MOVE = new FileOp(UserCode.FILE_MOVE_ERROR_SOURCE_NOT_FOUND,
+            UserCode.FILE_MOVE_ERROR_TARGET_IS_PRESENT, UserCode.FILE_MOVE_ERROR);
+    private static final FileOp RENAME = new FileOp(UserCode.FILE_RENAME_ERROR_SOURCE_NOT_FOUND,
+            UserCode.FILE_RENAME_ERROR_TARGET_IS_PRESENT, UserCode.FILE_RENAME_ERROR);
 
     private final JsonFileTarget target;
     private final OccuredAt occuredAt;
@@ -97,7 +96,7 @@ public class JsonFileStore<T> {
                 writer.write(text);
             }
         } catch (IOException | JacksonException e) {
-            throw new StoreFailure(UserCode.FILE_SAVE_FAILED, file.getAbsolutePath() + " - " + e.getMessage());
+            throw new StoreFailure(UserCode.FILE_SAVE_ERROR, file.getAbsolutePath() + " - " + e.getMessage());
         }
     }
 

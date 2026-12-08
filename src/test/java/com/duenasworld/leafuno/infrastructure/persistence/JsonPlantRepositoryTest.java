@@ -1,94 +1,110 @@
 package com.duenasworld.leafuno.infrastructure.persistence;
 
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
-import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
-import com.duenasworld.leafuno.domain.model.PlantSpecies;
-import com.duenasworld.leafuno.domain.model.PlantSource;
+import com.duenasworld.leafuno.domain.model.Plant;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import tools.jackson.databind.ObjectMapper;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Verifies that catalogue loading keeps valid species and reports non-fatal catalogue problems.
- *
- * @author Patricia Lüthi ( ChatGPT )
- */
+/** Checks JSON persistence and lookup behavior for individual plants. */
 class JsonPlantRepositoryTest {
 
+    @TempDir
+    File tempDirectory;
+
     @Test
-    void loadsAllSpeciesFromValidCatalogue() {
-        JsonPlantRepository repository = new JsonPlantRepository("/catalog-tests/catalog-valid.json");
+    void savesAndReloadsEveryPlantFieldFromPlantFile() {
+        File dataFolder = new File(tempDirectory, "data");
+        File archiveFolder = new File(tempDirectory, "archive");
+        JsonPlantRepository repository = repository(dataFolder, archiveFolder);
+        Plant expected = completePlant("plant-1", "Moni");
 
-        List<PlantSpecies> species = repository.findAllSpecies();
+        assertTrue(repository.addPlant(expected).isEmpty());
+        assertTrue(new File(dataFolder, "plant.json").isFile());
+        assertFalse(new File(dataFolder, "location.json").exists());
 
-        assertEquals(1, species.size());
-        assertEquals("test_species", species.getFirst().getId());
-        assertEquals(
-                LocalDateTime.parse("2026-12-01T12:00:00"),
-                species.getFirst().getCreationDateTime()
-        );
-        assertEquals(
-                LocalDateTime.parse("2026-12-01T12:00:00"),
-                species.getFirst().getModificationDateTime()
-        );
-        assertEquals("System", species.getFirst().getCreatedBy());
-        assertEquals("", species.getFirst().getUpdatedBy());
-        List<PlantSource> sources = species.getFirst().getSources();
-        assertEquals(1, sources.size());
-        assertEquals("Testquelle", sources.getFirst().getName());
-        assertEquals("https://example.org/plants", sources.getFirst().getUrl());
-        assertTrue(repository.getMessages().isEmpty());
+        JsonPlantRepository restarted = repository(dataFolder, archiveFolder);
+        assertTrue(restarted.load().isEmpty());
+        Plant actual = restarted.findPlantById("plant-1").orElseThrow();
+
+        assertEquals(expected.getId(), actual.getId());
+        assertEquals(expected.getPersonalName(), actual.getPersonalName());
+        assertEquals(expected.getPlantSpeciesId(), actual.getPlantSpeciesId());
+        assertEquals(expected.getLocationId(), actual.getLocationId());
+        assertEquals(expected.getLastWateredDate(), actual.getLastWateredDate());
+        assertEquals(expected.getPlantNotes(), actual.getPlantNotes());
+        assertEquals(expected.getCreationDateTime(), actual.getCreationDateTime());
+        assertEquals(expected.getChangeDateTime(), actual.getChangeDateTime());
+        assertEquals(expected.getCreatedBy(), actual.getCreatedBy());
+        assertEquals(expected.getUpdatedBy(), actual.getUpdatedBy());
+        assertTrue(restarted.findPlantById("unknown").isEmpty());
     }
 
     @Test
-    void reportsMissingCatalogueWithoutThrowing() {
-        JsonPlantRepository repository = new JsonPlantRepository("/catalog-tests/catalog-missing.json");
+    void preservesLoadedPlantsWhenAddingAfterRestart() {
+        File dataFolder = new File(tempDirectory, "data");
+        File archiveFolder = new File(tempDirectory, "archive");
+        assertTrue(repository(dataFolder, archiveFolder).addPlant(plant("plant-1", "Moni")).isEmpty());
 
-        assertTrue(repository.findAllSpecies().isEmpty());
-        assertEquals(1, repository.getMessages().size());
-        assertEquals(UserCode.CATALOG_NOT_FOUND, repository.getMessages().getFirst().getErrorCode());
+        JsonPlantRepository restarted = repository(dataFolder, archiveFolder);
+        assertTrue(restarted.load().isEmpty());
+        assertTrue(restarted.addPlant(plant("plant-2", "Pilea")).isEmpty());
+
+        JsonPlantRepository reloaded = repository(dataFolder, archiveFolder);
+        assertTrue(reloaded.load().isEmpty());
+        assertEquals(2, reloaded.findAllPlants().size());
+        assertEquals("Moni", reloaded.findPlantById("plant-1").orElseThrow().getPersonalName());
+        assertEquals("Pilea", reloaded.findPlantById("plant-2").orElseThrow().getPersonalName());
+        assertTrue(reloaded.load().isEmpty());
+        assertEquals(2, reloaded.findAllPlants().size());
     }
 
     @Test
-    void reportsMalformedJsonWithoutThrowing() {
-        JsonPlantRepository repository = new JsonPlantRepository("/catalog-tests/catalog-invalid-json.json");
+    void reportsSaveFailureWithoutAddingPlantToMemory() throws Exception {
+        File dataPathThatIsAFile = new File(tempDirectory, "occupied-path");
+        try (FileWriter writer = new FileWriter(dataPathThatIsAFile, StandardCharsets.UTF_8)) {
+            writer.write("occupied");
+        }
+        JsonPlantRepository repository = repository(dataPathThatIsAFile, new File(tempDirectory, "archive"));
 
-        assertTrue(repository.findAllSpecies().isEmpty());
-        assertEquals(1, repository.getMessages().size());
-        assertEquals(UserCode.CATALOG_JSON_INVALID, repository.getMessages().getFirst().getErrorCode());
-    }
+        var messages = repository.addPlant(plant("plant-3", "Pilea"));
 
-    @Test
-    void skipsInvalidSpeciesAndKeepsValidSpecies() {
-        JsonPlantRepository repository = new JsonPlantRepository(
-                "/catalog-tests/catalog-one-invalid-species.json"
-        );
-
-        List<PlantSpecies> species = repository.findAllSpecies();
-        List<UserMessage> messages = repository.getMessages();
-
-        assertEquals(1, species.size());
-        assertEquals("valid_species", species.getFirst().getId());
-        assertEquals("Testquelle", species.getFirst().getSources().getFirst().getName());
         assertEquals(1, messages.size());
-        assertEquals(UserMessage.Type.WARNING, messages.getFirst().getType());
-        assertEquals(UserCode.SPECIES_ENTRY_INVALID, messages.getFirst().getErrorCode());
-        assertEquals("invalid_species", messages.getFirst().getAdditionalInformation());
+        assertEquals(UserCode.FOLDER_IS_FILE, messages.getFirst().getErrorCode());
+        assertTrue(repository.findAllPlants().isEmpty());
     }
 
-    @Test
-    void reportsInvalidCatalogueStructureWithoutThrowing() {
-        JsonPlantRepository repository = new JsonPlantRepository(
-                "/catalog-tests/catalog-invalid-structure.json"
-        );
+    private JsonPlantRepository repository(File dataFolder, File archiveFolder) {
+        return new JsonPlantRepository(dataFolder, archiveFolder, new ObjectMapper());
+    }
 
-        assertTrue(repository.findAllSpecies().isEmpty());
-        assertFalse(repository.getMessages().isEmpty());
-        assertEquals(UserCode.CATALOG_STRUCTURE_INVALID, repository.getMessages().getFirst().getErrorCode());
+    private Plant plant(String id, String name) {
+        Plant plant = new Plant();
+        plant.setId(id);
+        plant.setPersonalName(name);
+        return plant;
+    }
+
+    private Plant completePlant(String id, String name) {
+        Plant plant = plant(id, name);
+        plant.setPlantSpeciesId("monstera_deliciosa");
+        plant.setLocationId("location-1");
+        plant.setLastWateredDate(LocalDate.of(2026, 11, 25));
+        plant.setPlantNotes("Blätter beobachten – bei Bedarf giessen.");
+        plant.setCreationDateTime(LocalDateTime.of(2026, 11, 20, 10, 15));
+        plant.setChangeDateTime(LocalDateTime.of(2026, 11, 21, 11, 30));
+        plant.setCreatedBy("Patricia");
+        plant.setUpdatedBy("Kollege");
+        return plant;
     }
 }

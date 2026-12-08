@@ -1,12 +1,8 @@
 package com.duenasworld.leafuno.domain.model;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -15,7 +11,6 @@ import java.util.UUID;
  *
  * @author Patricia Lüthi
  */
-@Service
 public class Location {
 
     private String id;                          // Stable identifier used by plants to refer to this location.
@@ -23,10 +18,11 @@ public class Location {
     private String spotName;                    // Specific spot within the room, for example "Left windowsill".
     private LightLevel lightLevel;              // Actual light category at this location.
     private TemperatureLevel temperatureLevel;  // Actual temperature category at this location.
-    private LocalDateTime creationDateTime;     // Date when the room was created
-    private LocalDateTime changeDateTime;       // Date when the room was changed
-    private String createdBy;                    // User who created the location.
-    private String updatedBy;                    // User who last updated the location.
+    private String locationNotes;               // Optional notes entered by the user.
+    private LocalDateTime creationDateTime;     // Local date and time when the location record was created.
+    private LocalDateTime changeDateTime;       // Local date and time when the location record was last changed.
+    private String createdBy;                   // User who created the location.
+    private String updatedBy;                   // User who last updated the location.
 
 
     /**
@@ -42,8 +38,9 @@ public class Location {
      * @param spotName the specific spot within the room
      * @param lightLevel the manually selected light category at the spot
      * @param temperatureLevel the manually selected temperature category at the spot
-     * @param userName the user who has created the location
-     * CreationDate and ModificationDate are set at creation of the location.
+     * @param locationNotes optional notes about the location
+     * @param userName the user who created the location
+     * Creation and change timestamps are set when the location is created.
      * @return the newly created location with a generated identifier
      */
 
@@ -52,6 +49,7 @@ public class Location {
             String spotName,
             LightLevel lightLevel,
             TemperatureLevel temperatureLevel,
+            String locationNotes,
             String userName
     ) {
         Location location = new Location();
@@ -60,6 +58,7 @@ public class Location {
         location.spotName = spotName;
         location.lightLevel = lightLevel;
         location.temperatureLevel = temperatureLevel;
+        location.locationNotes = locationNotes;
         location.creationDateTime = LocalDateTime.now();
         location.changeDateTime = LocalDateTime.now();
         location.createdBy = userName;
@@ -73,7 +72,7 @@ public class Location {
 
     /**
      * Restores the identifier from stored data.
-     * New locations should be created with {@link #createNew(String, String, LightLevel, TemperatureLevel, String)}.
+     * New locations should be created with {@link #createNew(String, String, LightLevel, TemperatureLevel, String, String)}.
      *
      * @param id the identifier read from stored data
      */
@@ -145,6 +144,14 @@ public class Location {
         this.updatedBy = updatedBy;
     }
 
+    public String getLocationNotes() {
+        return locationNotes;
+    }
+
+    public void setLocationNotes(String locationNotes) {
+        this.locationNotes = locationNotes;
+    }
+
     @Override
     public String toString() {
         return "Location{" +
@@ -153,10 +160,23 @@ public class Location {
                 ", spotName='" + spotName + '\'' +
                 ", lightLevel=" + lightLevel +
                 ", temperatureLevel=" + temperatureLevel +
+                ", locationNotes='" + locationNotes + '\'' +
                 ", creationDateTime=" + creationDateTime +
                 ", changeDateTime=" + changeDateTime +
                 ", createdBy='" + createdBy + '\'' +
                 ", updatedBy='" + updatedBy + '\'' +
                 '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Location location = (Location) o;
+        return Objects.equals(getId(), location.getId()) && Objects.equals(getRoomName(), location.getRoomName()) && Objects.equals(getSpotName(), location.getSpotName()) && getLightLevel() == location.getLightLevel() && getTemperatureLevel() == location.getTemperatureLevel();
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId(), getRoomName(), getSpotName(), getLightLevel(), getTemperatureLevel());
     }
 }

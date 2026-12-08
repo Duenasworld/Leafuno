@@ -1,15 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- JavaFX view that displays the bundled and user-defined plant species list. -->
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.control.ListView?>
-
-
-<!--<VBox alignment="CENTER" spacing="20"-->
-<!--      xmlns="http://javafx.com/javafx"-->
-<!--      xmlns:fx="http://javafx.com/fxml"-->
-<!--      fx:controller="com.duenasworld.leafuno.presentation.fx.FxMainController">-->
-<!--    <Label fx:id="welcomeLabel" text="Dies kommt aus der FXML-Datei 🌿"/>-->
-<!--</VBox>-->
 
 
 <VBox alignment="CENTER" spacing="12"

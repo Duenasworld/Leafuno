@@ -1,36 +1,21 @@
 package com.duenasworld.leafuno.presentation.fx;
 
-import com.duenasworld.leafuno.application.InventoryService;
+import com.duenasworld.leafuno.application.StartupService;
 import javafx.fxml.FXML;
 import javafx.scene.control.ListView;
 import org.springframework.stereotype.Component;
 
 /**
- * FxMainController – der Fernbedienung der Oberfläche
- * Gehört zur FXML-Datei: Alle Buttons, Labels und Eingabefelder aus plant-view.fxml steuert man über ihn.
- * Wegen @Component ist auch er eine Spring-Bean – deshalb kannst du ihm Services übergeben.
+ * Connects the JavaFX plant view to application services.
+ * Spring creates this controller so its services can be injected while the FXML view is loaded.
  */
 @Component
 public class FxMainController {
 
-//    private final HelloService helloService;
-//
-//    public FxMainController(HelloService helloService) {
-//        this.helloService = helloService;
-//    }
-//
-//    @FXML
-//    private Label welcomeLabel;
+    private final StartupService startupService;
 
-//    @FXML
-//    public void initialize() {
-//        welcomeLabel.setText(helloService.greet());
-//    }
-
-    private final InventoryService inventoryService;
-
-    public FxMainController(InventoryService inventoryService) {
-        this.inventoryService = inventoryService;
+    public FxMainController(StartupService startupService) {
+        this.startupService = startupService;
     }
 
     @FXML
@@ -38,8 +23,10 @@ public class FxMainController {
 
     @FXML
     public void initialize() {
+        var result = startupService.loadAllDataAtStart();
+
         speciesListView.getItems().setAll(
-                inventoryService.getAllPlantSpecies().stream()
+                result.species().stream()
                         .map(species -> species.getName()
                                 + " (" + species.getBotanicalName() + ")")
                         .toList()

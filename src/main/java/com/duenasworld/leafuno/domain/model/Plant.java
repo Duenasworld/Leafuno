@@ -2,6 +2,7 @@ package com.duenasworld.leafuno.domain.model;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -17,9 +18,9 @@ public class Plant {
     private String plantSpeciesId;              // Identifier of the plant species in the species catalogue.
     private String locationId;                  // Identifier of the location where this plant is placed.
     private LocalDate lastWateredDate;          // Date when this plant was last watered.
-    private String ownNotes;                    // Optional notes entered by the user.
-    private LocalDateTime creationDateTime;     // Date when the room was created
-    private LocalDateTime changeDateTime;       // Date when the room was changed
+    private String plantNotes;                  // Optional notes entered by the user.
+    private LocalDateTime creationDateTime;     // Local date and time when the plant record was created.
+    private LocalDateTime changeDateTime;       // Local date and time when the plant record was last changed.
     private String createdBy;                   // User who created the plant.
     private String updatedBy;                   // User who last updated the plant.
 
@@ -37,7 +38,7 @@ public class Plant {
      * @param locationId the identifier of the location
      * @param lastWateredDate the last watering date; defaults to today if {@code null}
      * @param ownNotes optional notes entered by the user
-     * @param userName the user who has created the plant
+     * @param userName the user who created the plant
      * @return the newly created plant with a generated identifier
      */
     public static Plant createNew(
@@ -54,7 +55,7 @@ public class Plant {
         plant.plantSpeciesId = plantSpeciesId;
         plant.locationId = locationId;
         plant.lastWateredDate = lastWateredDate != null ? lastWateredDate : LocalDate.now();
-        plant.ownNotes = ownNotes;
+        plant.plantNotes = ownNotes;
         plant.creationDateTime = LocalDateTime.now();
         plant.changeDateTime = LocalDateTime.now();
         plant.createdBy = userName;
@@ -108,12 +109,12 @@ public class Plant {
         this.lastWateredDate = lastWateredDate;
     }
 
-    public String getOwnNotes() {
-        return ownNotes;
+    public String getPlantNotes() {
+        return plantNotes;
     }
 
-    public void setOwnNotes(String ownNotes) {
-        this.ownNotes = ownNotes;
+    public void setPlantNotes(String plantNotes) {
+        this.plantNotes = plantNotes;
     }
 
     public LocalDateTime getCreationDateTime() {
@@ -156,11 +157,23 @@ public class Plant {
                 ", plantSpeciesId='" + plantSpeciesId + '\'' +
                 ", locationId='" + locationId + '\'' +
                 ", lastWateredDate=" + lastWateredDate +
-                ", ownNotes='" + ownNotes + '\'' +
+                ", plantNotes='" + plantNotes + '\'' +
                 ", creationDateTime=" + creationDateTime +
                 ", changeDateTime=" + changeDateTime +
                 ", createdBy='" + createdBy + '\'' +
                 ", updatedBy='" + updatedBy + '\'' +
                 '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Plant plant = (Plant) o;
+        return Objects.equals(getId(), plant.getId()) && Objects.equals(getPersonalName(), plant.getPersonalName()) && Objects.equals(getPlantSpeciesId(), plant.getPlantSpeciesId()) && Objects.equals(getLocationId(), plant.getLocationId()) && Objects.equals(getLastWateredDate(), plant.getLastWateredDate());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId(), getPersonalName(), getPlantSpeciesId(), getLocationId(), getLastWateredDate());
     }
 }

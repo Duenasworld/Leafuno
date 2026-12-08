@@ -1,15 +1,14 @@
 package com.duenasworld.leafuno.domain.model;
 
 /**
- * holds the external source references from where we got the basic / initial information
- * for the plant species catalogue
+ * Stores the name and URL of an external reference used to prepare a plant species entry.
  * @author Patricia Lüthi
  */
-public class PlantSource {
+public class PlantSpeciesSource {
     private String name;
     private String url;
 
-    public PlantSource() {
+    public PlantSpeciesSource() {
     }
 
     public String getName() {
@@ -30,7 +29,7 @@ public class PlantSource {
 
     @Override
     public String toString() {
-        return "PlantSource{" +
+        return "PlantSpeciesSource{" +
                 "name='" + name + '\'' +
                 ", url='" + url + '\'' +
                 '}';
