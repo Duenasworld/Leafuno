@@ -16,7 +16,14 @@
       "wateringCheckAlternative": "Fingerprobe: Sind die obersten 2 – 3 cm Erde trocken, giessen",
       "description": "Kletternde Tropenpflanze mit grossen, glänzenden Blättern, die mit dem Alter Schlitze und Löcher bekommen.",
       "careNote": "Luftwurzeln nicht abschneiden, sondern in den Topf leiten oder an einen Moosstab binden. Mag hohe Luftfeuchtigkeit.",
-      "sources": "RHS, Univ. Connecticut Extension, Hauenstein AG, feey AG"
+      "creationDateTime": "2026-12-01T12:00:00",
+      "modificationDateTime": "2026-12-01T12:00:00",
+      "createdBy": "System",
+      "updatedBy": "",
+      "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"},
+                  {"name": "Univ. Connecticut Extension", "url":  "https://mastergardener.uconn.edu/"},
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" },
+                  {"name": "feey AG", "url": "https://feey.ch/" }]
     },
     {
       "id": "dracaena_trifasciata",
@@ -33,7 +40,13 @@
       "wateringCheckAlternative": "Holzstäbchen bis zum Topfboden stecken: Kommt es trocken heraus, giessen",
       "description": "Extrem robuste Sukkulente mit aufrecht wachsenden, schwertförmigen, dunkelgrün marmorierten Blättern.",
       "careNote": "Sehr sparsam giessen und Staunässe vermeiden. Kein Wasser in die Blattrosette giessen.",
-      "sources": "RHS, Hauenstein AG, feey AG"
+      "creationDateTime": "2026-12-01T12:00:00",
+      "modificationDateTime": "2026-12-01T12:00:00",
+      "createdBy": "System",
+      "updatedBy": "",
+      "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"},
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" },
+                  {"name": "feey AG", "url": "https://feey.ch/" }]
     },
     {
       "id": "zamioculcas_zamiifolia",
@@ -50,7 +63,13 @@
       "wateringCheckAlternative": "Topf anheben: Ist er sehr leicht, giessen. Oder Fingerprobe: Bis 5 cm tief trocken, giessen",
       "description": "Pflegeleichte Zimmerpflanze mit fleischigen Stielen und tiefgrünen, stark glänzenden Blättern.",
       "careNote": "Speichert Wasser in den Knollen unter der Erde. Lieber zu wenig als zu viel giessen.",
-      "sources": "RHS, Hauenstein AG, feey AG"
+      "creationDateTime": "2026-12-01T12:00:00",
+      "modificationDateTime": "2026-12-01T12:00:00",
+      "createdBy": "System",
+      "updatedBy": "",
+      "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"},
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" },
+                  {"name": "feey AG", "url": "https://feey.ch/" }]
     },
     {
       "id": "spathiphyllum_wallisii",
@@ -67,7 +86,13 @@
       "wateringCheckAlternative": "Blätter anschauen: Hängen sie schlaff herunter, giessen. Danach richten sie sich schnell wieder auf",
       "description": "Buschige Pflanze mit dunkelgrünen, spitzen Blättern und auffälligen weissen Blüten.",
       "careNote": "Erde leicht feucht halten, aber nicht nass. Kalkarmes Wasser verwenden und die Blätter regelmässig besprühen.",
-      "sources": "RHS, Hauenstein AG, feey AG"
+      "creationDateTime": "2026-12-01T12:00:00",
+      "modificationDateTime": "2026-12-01T12:00:00",
+      "createdBy": "System",
+      "updatedBy": "",
+      "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"},
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" },
+                  {"name": "feey AG", "url": "https://feey.ch/" }]
     },
     {
       "id": "ficus_lyrata",
@@ -84,7 +109,12 @@
       "wateringCheckAlternative": "Fingerprobe: Sind die obersten 4 – 5 cm Erde trocken, giessen",
       "description": "Baumartig wachsende Pflanze mit grossen, ledrigen, gewellten Blättern in Form einer Geige.",
       "careNote": "Mag keine Standortwechsel und keine Zugluft, sonst wirft sie Blätter ab. Blätter regelmässig abstauben. Der Milchsaft kann die Haut reizen.",
-      "sources": "NC State Extension, Hauenstein AG"
+      "creationDateTime": "2026-12-01T12:00:00",
+      "modificationDateTime": "2026-12-01T12:00:00",
+      "createdBy": "System",
+      "updatedBy": "",
+      "sources": [{"name": "NC State Extension", "url":  "https://gardening.ces.ncsu.edu/"},
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" }]
     },
     {
       "id": "pilea_peperomioides",
@@ -101,7 +131,12 @@
       "wateringCheckAlternative": "Blätter anfühlen: Werden sie weich und hängen, giessen",
       "description": "Kompakte Pflanze mit langen Blattstielen und runden, schildförmigen, frischgrünen Blättern.",
       "careNote": "Topf jede Woche etwas drehen, weil die Pflanze stark zum Licht wächst.",
-      "sources": "RHS, Hauenstein AG"
+      "creationDateTime": "2026-12-01T12:00:00",
+      "modificationDateTime": "2026-12-01T12:00:00",
+      "createdBy": "System",
+      "updatedBy": "",
+       "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"},
+                   {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" }]
     },
     {
       "id": "strelitzia_nicolai",
@@ -118,7 +153,12 @@
       "wateringCheckAlternative": "Fingerprobe: Sind die obersten 3 – 4 cm Erde trocken, giessen. Auch eingerollte Blattränder zeigen Durst",
       "description": "Imposante, palmenähnliche Pflanze (2 – 4 m im Zimmer) mit riesigen, bananenähnlichen Blättern.",
       "careNote": "Braucht viel Platz. Eingerissene Blätter sind normal und kein Pflegefehler.",
-      "sources": "NC State Extension, Hauenstein AG"
+      "creationDateTime": "2026-12-01T12:00:00",
+      "modificationDateTime": "2026-12-01T12:00:00",
+      "createdBy": "System",
+      "updatedBy": "",
+      "sources": [{"name": "NC State Extension", "url":  "https://gardening.ces.ncsu.edu/"},
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" }]
     },
     {
       "id": "philodendron_scandens",
@@ -135,7 +175,12 @@
       "wateringCheckAlternative": "Fingerprobe: Sind die obersten 2 – 3 cm Erde trocken, giessen. Auch eingerollte, matte Blätter zeigen Durst",
       "description": "Schnellwachsende Kletter- oder Hängepflanze mit samtigen, herzförmigen, dunkelgrünen Blättern.",
       "careNote": "Wächst hängend in einer Ampel oder kletternd an einem Moosstab.",
-      "sources": "NC State Extension, Hauenstein AG"
+      "creationDateTime": "2026-12-01T12:00:00",
+      "modificationDateTime": "2026-12-01T12:00:00",
+      "createdBy": "System",
+      "updatedBy": "",
+      "sources": [{"name": "NC State Extension", "url":  "https://gardening.ces.ncsu.edu/"},
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" }]
     },
     {
       "id": "ficus_elastica",
@@ -152,7 +197,12 @@
       "wateringCheckAlternative": "Fingerprobe: Sind die obersten 3 – 5 cm Erde trocken, giessen",
       "description": "Aufrecht wachsender Zimmerbaum mit grossen, ovalen, dick-ledrigen und stark glänzenden Blättern.",
       "careNote": "Zu viel Wasser führt zu gelben, abfallenden Blättern. Blätter ab und zu feucht abwischen. Der Milchsaft kann die Haut reizen.",
-      "sources": "RHS, Hauenstein AG"
+      "creationDateTime": "2026-12-01T12:00:00",
+      "modificationDateTime": "2026-12-01T12:00:00",
+      "createdBy": "System",
+      "updatedBy": "",
+      "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"},
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" }]
     },
     {
       "id": "epipremnum_aureum",
@@ -169,7 +219,12 @@
       "wateringCheckAlternative": "Blätter anschauen: Werden sie schlaff und hängen, giessen",
       "description": "Sehr robuste, schnellwachsende Hänge- oder Kletterpflanze mit herzförmigen, oft gelb-grün gemusterten Blättern.",
       "careNote": "Sehr pflegeleicht. Von Kindern und Haustieren fernhalten.",
-      "sources": "RHS, Hauenstein AG"
+      "creationDateTime": "2026-12-01T12:00:00",
+      "modificationDateTime": "2026-12-01T12:00:00",
+      "createdBy": "System",
+      "updatedBy": "",
+      "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"},
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" }]
     },
     {
       "id": "chlorophytum_comosum",
@@ -186,7 +241,12 @@
       "wateringCheckAlternative": "Blätter anschauen: Werden sie blass und knicken leicht ab, giessen",
       "description": "Buschige Pflanze mit schmalen, grasartigen, überhängenden Blättern und langen Ausläufern mit Ablegern.",
       "careNote": "Speichert Wasser in den Wurzeln und verzeiht Giessfehler. Braune Blattspitzen kommen von trockener Heizungsluft.",
-      "sources": "RHS, Hauenstein AG"
+      "creationDateTime": "2026-12-01T12:00:00",
+      "modificationDateTime": "2026-12-01T12:00:00",
+      "createdBy": "System",
+      "updatedBy": "",
+      "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"},
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" }]
     },
     {
       "id": "beaucarnea_recurvata",
@@ -203,7 +263,13 @@
       "wateringCheckAlternative": "Holzstäbchen bis zum Topfboden stecken: Kommt es trocken heraus, giessen. Eine schrumpelige Stammrinde zeigt starken Durst",
       "description": "Langsam wachsende Sukkulente mit dickem Stamm, der Wasser speichert, und einem Schopf aus langen, lockigen Blättern.",
       "careNote": "Der dicke Stamm speichert Wasser für Wochen. Sehr sparsam giessen und Staunässe vermeiden.",
-      "sources": "Univ. Wisconsin–Madison Extension, Hauenstein AG, feey AG"
+      "creationDateTime": "2026-12-01T12:00:00",
+      "modificationDateTime": "2026-12-01T12:00:00",
+      "createdBy": "System",
+      "updatedBy": "",
+      "sources": [{"name":"Univ. Wisconsin–Madison Extension", "url": "https://hort.extension.wisc.edu/"},
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" },
+                  {"name": "feey AG", "url": "https://feey.ch/" }]
     },
     {
       "id": "aloe_vera",
@@ -220,7 +286,12 @@
       "wateringCheckAlternative": "Blätter anfühlen: Werden sie dünner und weich, giessen",
       "description": "Sukkulente mit einer Rosette aus dicken, grau-grünen Blättern mit gezähntem Rand. In den Blättern steckt ein Gel.",
       "careNote": "Kakteenerde verwenden. Kein Wasser in die Mitte der Rosette giessen.",
-      "sources": "South Dakota State University Extension, Hauenstein AG"
+      "creationDateTime": "2026-12-01T12:00:00",
+      "modificationDateTime": "2026-12-01T12:00:00",
+      "createdBy": "System",
+      "updatedBy": "",
+      "sources": [{"name": "South Dakota State University Extension", "url": "https://extension.sdstate.edu/garden-yard"},
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" }]
     },
     {
       "id": "crassula_ovata",
@@ -237,7 +308,11 @@
       "wateringCheckAlternative": "Blätter anfühlen: Werden sie leicht schrumpelig und biegsam, giessen",
       "description": "Bäumchenartige Sukkulente mit holzigem Stamm und dicken, ovalen, glänzend grünen Blättern.",
       "careNote": "Staunässe vermeiden. Im Sommer darf er geschützt auf den Balkon.",
-      "sources": "RHS"
+      "creationDateTime": "2026-12-01T12:00:00",
+      "modificationDateTime": "2026-12-01T12:00:00",
+      "createdBy": "System",
+      "updatedBy": "",
+      "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"}]
     },
     {
       "id": "howea_forsteriana",
@@ -254,7 +329,12 @@
       "wateringCheckAlternative": "Fingerprobe: Sind die obersten 3 – 5 cm Erde trocken, giessen",
       "description": "Elegante, langsam wachsende Palme mit schlanken Stielen und dunkelgrünen, bogig überhängenden Blättern.",
       "careNote": "Robuste Palme, die auch trockene Heizungsluft gut verträgt. Ab und zu besprühen, das beugt Spinnmilben vor.",
-      "sources": "RHS, Hauenstein AG"
+      "creationDateTime": "2026-12-01T12:00:00",
+      "modificationDateTime": "2026-12-01T12:00:00",
+      "createdBy": "System",
+      "updatedBy": "",
+      "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"},
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" }]
     }
   ]
 }

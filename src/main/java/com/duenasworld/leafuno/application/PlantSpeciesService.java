@@ -1,0 +1,44 @@
+package com.duenasworld.leafuno.application;
+
+import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
+import com.duenasworld.leafuno.domain.model.PlantSpecies;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/** Combines the bundled read-only species catalogue with the user's catalogue. */
+@Service
+public class PlantSpeciesService {
+
+    private final PlantSpeciesRepository defaultCatalog;   // read-only, delivered with the app
+    private final PlantSpeciesUserRepository userCatalog;    // user data
+
+    public PlantSpeciesService(@Qualifier("jsonPlantSpeciesDefaultRepository")
+                               PlantSpeciesRepository defaultCatalog,
+                               PlantSpeciesUserRepository userCatalog) {
+        this.defaultCatalog = defaultCatalog;
+        this.userCatalog = userCatalog;
+    }
+
+    /** All species: the delivered ones first, then the user's own. */
+    public List<PlantSpecies> getAllSpecies() {
+        List<PlantSpecies> all = new ArrayList<>(defaultCatalog.findAllSpecies());
+        all.addAll(userCatalog.findAllSpecies());
+        return List.copyOf(all);
+    }
+
+    /** Looks in both catalogues; ids are unique across them (see creation rule). */
+    public Optional<PlantSpecies> findSpeciesById(String id) {
+        return defaultCatalog.findSpeciesById(id).or(() -> userCatalog.findSpeciesById(id));
+    }
+
+    public List<UserMessage> getMessages() {
+        List<UserMessage> messages = new ArrayList<>(defaultCatalog.getMessages());
+        messages.addAll(userCatalog.getMessages());
+        return messages;
+    }
+
+}
