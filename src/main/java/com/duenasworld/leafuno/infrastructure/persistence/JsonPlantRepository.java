@@ -1,116 +1,105 @@
 package com.duenasworld.leafuno.infrastructure.persistence;
 
-import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
+import com.duenasworld.leafuno.application.PlantRepository;
+import com.duenasworld.leafuno.application.dto.CRUDResult;
+import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
+import com.duenasworld.leafuno.domain.errorHandling.OccuredAt;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
-import com.duenasworld.leafuno.domain.model.PlantSpecies;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
+import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
+import com.duenasworld.leafuno.domain.model.Plant;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
+import tools.jackson.databind.ObjectMapper;
 
-/**
- * Loads plant species from a configured classpath resource and provides read-only catalogue lookups.
- * Non-fatal loading problems are collected as {@link UserMessage} entries so the application can continue.
- *
- * @author Patricia Lüthi
- */
+import java.io.File;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+
+/** Implements plant inventory operations using an in-memory list backed by a JSON file. */
 @Repository
-public class JsonPlantRepository {
-    private final List<PlantSpecies> species;
-    private final List<UserMessage> messages;
+public class JsonPlantRepository implements PlantRepository {
 
-    /**
-     * Loads and validates the catalogue resource when Spring creates this repository.
-     * Invalid individual entries are skipped; catalogue-level problems leave the species list empty.
-     *
-     * @param catalogResourceLocation absolute classpath resource name, for example {@code /data/plant-species-seed.json}
-     */
-    public JsonPlantRepository(
-            @Value("${leafuno.catalog.classpath-location}") String catalogResourceLocation
-    ) {
-        List<PlantSpecies> loadedSpecies = new ArrayList<>();
-        List<UserMessage> loadedMessages = new ArrayList<>();
-        try {
+    private final JsonEntityList<Plant> plants;
 
-            try (InputStream input = getClass()
-                    .getResourceAsStream(catalogResourceLocation)) {
+    public JsonPlantRepository(@Value("${app.user.data-storage-location}") File folder,
+                                  @Value("${app.user.data-storage-location-archive}") File archiveFolder,
+                                  ObjectMapper mapper) {
+        JsonFileTarget target = new JsonFileTarget("plant", folder, archiveFolder, mapper);
+        this.plants = new JsonEntityList<>(
+                new JsonFileStore<>(target, OccuredAt.SAVE_STORE_NEW_PLANT_ENTRY),
+                new JsonFileLoad<>(target, Plant.class, OccuredAt.LOAD_PLANTS),
+                Plant::getId, PlantKey::of);
+    }
 
-                if (input == null) {
-                    loadedMessages.add(new UserMessage(
-                            UserMessage.Type.ERROR,
-                            UserCode.CATALOG_NOT_FOUND
-                    ));
-                } else {
+    @Override public List<UserMessage> load() { return plants.load(); }
+    @Override public List<Plant> findAllPlants() { return plants.findAll(); }
+    @Override public Optional<Plant> findPlantById(String id) { return plants.findById(id); }
 
-                    ObjectMapper mapper = new ObjectMapper();
+    @Override
+    public List<UserMessage> addPlant(Plant plant) {
+        ChangeResult r = plants.add(plant);
+        return switch (r.outcome()) {
+            case DONE -> List.of();
+            case DUPLICATE -> List.of(new UserMessage(
+                    UserMessage.Type.ERROR, UserCode.PLANT_NAME_ALREADY_USED,
+                    OccuredAt.PLANT_CREATE_PROCESS, plant.getCreatedBy(),
+                    "Name: " + plant.getPersonalName() + " - Location: " + plant.getLocationId()));
+            case SAVE_FAILED -> r.messages();
+            case NOT_FOUND -> throw new IllegalStateException("add cannot return NOT_FOUND");
+        };
+    }
 
-                    JsonNode root = mapper.readTree(input);
-                    JsonNode speciesNodes = root.path("species");
+    @Override
+    public CRUDResult<Plant> updatePlant(Plant plant, PlantUpdateDeleteInput input) {
+        Plant plantToUpdate = new Plant();
 
-                    if (!speciesNodes.isArray()) {
-                        loadedMessages.add(new UserMessage(
-                                UserMessage.Type.ERROR,
-                                UserCode.CATALOG_STRUCTURE_INVALID
-                        ));
-                    } else {
-                        for (JsonNode speciesNode : speciesNodes) {
-                            String speciesId = speciesNode.path("id").asString("unbekannt");
+        // Take data from record
+        plantToUpdate.setId(plant.getId());
+        plantToUpdate.setPersonalName(input.personalName());
+        plantToUpdate.setPlantSpeciesId(input.plantSpeciesId());
+        plantToUpdate.setLocationId(input.locationId());
+        plantToUpdate.setLastWateredDate(input.lastWateredDate());
+        plantToUpdate.setPlantNotes(input.plantNotes());
+        plantToUpdate.setUpdatedBy(input.updatedBy());
+        plantToUpdate.setChangeDateTime(LocalDateTime.now());
 
-                            try {
-                                PlantSpecies plantSpecies =
-                                        mapper.treeToValue(speciesNode, PlantSpecies.class);
+        // Take data from existing plant as they don't change
+        plantToUpdate.setCreationDateTime(plant.getCreationDateTime());
+        plantToUpdate.setCreatedBy(plant.getCreatedBy());
 
-                                loadedSpecies.add(plantSpecies);
-                            } catch (JacksonException e) {
-                                loadedMessages.add(new UserMessage(
-                                        UserMessage.Type.WARNING,
-                                        UserCode.SPECIES_ENTRY_INVALID,
-                                        speciesId
-                                ));
-                            }
-                        }
-                    }
-                }
-            } catch (IOException e) {
-                loadedMessages.add(new UserMessage(
-                        UserMessage.Type.ERROR,
-                        UserCode.CATALOG_READ_FAILED
-                ));
-            }
+        ChangeResult r = plants.replace(plantToUpdate);
+        return switch (r.outcome()) {
+            case DONE -> new CRUDResult<>(plantToUpdate, List.of());
+            case NOT_FOUND -> new CRUDResult<>(null, List.of(new UserMessage(
+                    UserMessage.Type.ERROR, UserCode.PLANT_NOT_FOUND,
+                    OccuredAt.PLANT_UPDATE_PROCESS, input.updatedBy(), "Id: " + plant.getId())));
+            case DUPLICATE -> new CRUDResult<>(plant, List.of(new UserMessage(
+                    UserMessage.Type.ERROR, UserCode.PLANT_NAME_ALREADY_USED,
+                    OccuredAt.PLANT_UPDATE_PROCESS, input.updatedBy(),
+                    "Name: " + input.personalName() + " - Location: " + input.locationId())));
+            case SAVE_FAILED -> new CRUDResult<>(plant, r.messages());
+        };
+    }
+    @Override
+    public CRUDResult<Plant> deletePlant(Plant plant, String modifiedBy) {
+        ChangeResult r = plants.delete(plant);
+        return switch (r.outcome()) {
+            case DONE -> new CRUDResult<>(null, List.of());
+            case NOT_FOUND -> new CRUDResult<>(null, List.of(new UserMessage(
+                    UserMessage.Type.ERROR, UserCode.PLANT_NOT_FOUND,
+                    OccuredAt.PLANT_DELETE_PROCESS, modifiedBy, "Id: " + plant.getId())));
+            case SAVE_FAILED -> new CRUDResult<>(plant, r.messages());
+            case DUPLICATE -> throw new IllegalStateException("delete cannot return DUPLICATE");
+        };
+    }
+    private record PlantKey(String name, String speciesId, String locationId) {
+        static PlantKey of(Plant p) {
+            String name = p.getPersonalName() == null ? ""
+                    : p.getPersonalName().trim().toLowerCase(Locale.ROOT);
+            return new PlantKey(name, p.getPlantSpeciesId(), p.getLocationId());
         }
-        catch (JacksonException e) {
-            loadedMessages.add(new UserMessage(
-                    UserMessage.Type.ERROR,
-                    UserCode.CATALOG_JSON_INVALID
-            ));
-        }
-        this.species = List.copyOf(loadedSpecies);
-        this.messages = List.copyOf(loadedMessages);
-    }
-
-    /** Returns all successfully loaded species. */
-    public List<PlantSpecies> findAllSpecies() {
-        return species;
-    }
-
-    /** Finds a species by its stable catalogue identifier. */
-    public Optional<PlantSpecies> findSpeciesById(String id) {
-        return species.stream()
-                .filter(item -> item.getId().equals(id))
-                .findFirst();
-    }
-
-    /** Returns non-fatal messages collected while loading the catalogue. */
-    public List<UserMessage> getMessages() {
-        return messages;
     }
 
 }
