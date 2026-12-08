@@ -1,6 +1,9 @@
 package com.duenasworld.leafuno.application;
 
 import com.duenasworld.leafuno.application.dto.LoadAllDataResult;
+import com.duenasworld.leafuno.application.dto.CRUDResult;
+import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
+import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
 import com.duenasworld.leafuno.domain.errorHandling.OccuredAt;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
@@ -34,7 +37,7 @@ class StartupServiceTest {
 
         PlantSpeciesRepository defaultSpecies = new FakeSpeciesRepository(List.of(species), List.of(catalogMessage));
         PlantSpeciesUserRepository userSpecies = new FakeUserSpeciesRepository();
-        CatalogService catalog = new CatalogService(defaultSpecies, userSpecies);
+        PlantSpeciesService catalog = new PlantSpeciesService(defaultSpecies, userSpecies);
         LocationRepository locations = new FakeLocationRepository(location, locationMessage, calls);
         PlantRepository plants = new FakePlantRepository(plant, plantMessage, calls);
 
@@ -87,6 +90,12 @@ class StartupServiceTest {
         @Override public List<Location> findAllLocations() { return List.of(location); }
         @Override public Optional<Location> findLocationById(String id) { return Optional.empty(); }
         @Override public List<UserMessage> addLocation(Location item) { return List.of(); }
+        @Override public CRUDResult<Location> updateLocation(Location item, LocationUpdateDeleteInput input) {
+            return new CRUDResult<>(item, List.of());
+        }
+        @Override public CRUDResult<Location> deleteLocation(Location item, String modifiedBy) {
+            return new CRUDResult<>(null, List.of());
+        }
     }
 
     private static final class FakePlantRepository implements PlantRepository {
@@ -102,5 +111,11 @@ class StartupServiceTest {
         @Override public List<Plant> findAllPlants() { return List.of(plant); }
         @Override public Optional<Plant> findPlantById(String id) { return Optional.empty(); }
         @Override public List<UserMessage> addPlant(Plant item) { return List.of(); }
+        @Override public CRUDResult<Plant> updatePlant(Plant item, PlantUpdateDeleteInput input) {
+            return new CRUDResult<>(item, List.of());
+        }
+        @Override public CRUDResult<Plant> deletePlant(Plant item, String modifiedBy) {
+            return new CRUDResult<>(null, List.of());
+        }
     }
 }

@@ -13,7 +13,4 @@ public interface PlantSpeciesUserRepository extends PlantSpeciesRepository {
     List<UserMessage> updatePlantSpecies(PlantSpecies species);
 
     List<UserMessage> deletePlantSpecies(PlantSpecies species);
-
-
-
 }

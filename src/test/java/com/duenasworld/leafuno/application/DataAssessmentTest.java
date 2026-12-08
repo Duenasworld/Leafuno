@@ -1,6 +1,9 @@
 package com.duenasworld.leafuno.application;
 
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
+import com.duenasworld.leafuno.application.dto.CRUDResult;
+import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
+import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
 import com.duenasworld.leafuno.domain.errorHandling.SystemException;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.model.*;
@@ -68,6 +71,12 @@ class DataAssessmentTest {
                 return "plant-1".equals(id) ? Optional.of(plant) : Optional.empty();
             }
             @Override public List<UserMessage> addPlant(Plant item) { return List.of(); }
+            @Override public CRUDResult<Plant> updatePlant(Plant item, PlantUpdateDeleteInput input) {
+                return new CRUDResult<>(item, List.of());
+            }
+            @Override public CRUDResult<Plant> deletePlant(Plant item, String modifiedBy) {
+                return new CRUDResult<>(null, List.of());
+            }
         };
         LocationRepository locations = new LocationRepository() {
             @Override public List<UserMessage> load() { return List.of(); }
@@ -79,6 +88,12 @@ class DataAssessmentTest {
                         ? Optional.of(location) : Optional.empty();
             }
             @Override public List<UserMessage> addLocation(Location item) { return List.of(); }
+            @Override public CRUDResult<Location> updateLocation(Location item, LocationUpdateDeleteInput input) {
+                return new CRUDResult<>(item, List.of());
+            }
+            @Override public CRUDResult<Location> deleteLocation(Location item, String modifiedBy) {
+                return new CRUDResult<>(null, List.of());
+            }
         };
         PlantSpeciesRepository defaults = new PlantSpeciesRepository() {
             @Override public List<PlantSpecies> findAllSpecies() {
@@ -98,7 +113,7 @@ class DataAssessmentTest {
             @Override public List<UserMessage> updatePlantSpecies(PlantSpecies item) { return List.of(); }
             @Override public List<UserMessage> deletePlantSpecies(PlantSpecies item) { return List.of(); }
         };
-        return new DataAssessment(new CatalogService(defaults, userSpecies), locations, plants);
+        return new DataAssessment(new PlantSpeciesService(defaults, userSpecies), locations, plants);
     }
 
     private static Plant plant(String speciesId, String locationId) {

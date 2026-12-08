@@ -5,6 +5,7 @@ import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.PlantSpecies;
 import com.duenasworld.leafuno.domain.model.PlantSpeciesSource;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -22,7 +23,7 @@ class JsonPlantSpeciesRepositoryTest {
 
     @Test
     void loadsAllSpeciesFromValidCatalogue() {
-        JsonPlantSpeciesDefaultRepository repository = new JsonPlantSpeciesDefaultRepository("/catalog-tests/catalog-valid.json");
+        JsonPlantSpeciesDefaultRepository repository = repository("/catalog-tests/catalog-valid.json");
 
         List<PlantSpecies> species = repository.findAllSpecies();
 
@@ -47,7 +48,7 @@ class JsonPlantSpeciesRepositoryTest {
 
     @Test
     void reportsMissingCatalogueWithoutThrowing() {
-        JsonPlantSpeciesDefaultRepository repository = new JsonPlantSpeciesDefaultRepository("/catalog-tests/catalog-missing.json");
+        JsonPlantSpeciesDefaultRepository repository = repository("/catalog-tests/catalog-missing.json");
 
         assertTrue(repository.findAllSpecies().isEmpty());
         assertEquals(1, repository.getMessages().size());
@@ -56,7 +57,7 @@ class JsonPlantSpeciesRepositoryTest {
 
     @Test
     void reportsMalformedJsonWithoutThrowing() {
-        JsonPlantSpeciesDefaultRepository repository = new JsonPlantSpeciesDefaultRepository("/catalog-tests/catalog-invalid-json.json");
+        JsonPlantSpeciesDefaultRepository repository = repository("/catalog-tests/catalog-invalid-json.json");
 
         assertTrue(repository.findAllSpecies().isEmpty());
         assertEquals(1, repository.getMessages().size());
@@ -65,7 +66,7 @@ class JsonPlantSpeciesRepositoryTest {
 
     @Test
     void skipsInvalidSpeciesAndKeepsValidSpecies() {
-        JsonPlantSpeciesDefaultRepository repository = new JsonPlantSpeciesDefaultRepository(
+        JsonPlantSpeciesDefaultRepository repository = repository(
                 "/catalog-tests/catalog-one-invalid-species.json"
         );
 
@@ -83,12 +84,16 @@ class JsonPlantSpeciesRepositoryTest {
 
     @Test
     void reportsInvalidCatalogueStructureWithoutThrowing() {
-        JsonPlantSpeciesDefaultRepository repository = new JsonPlantSpeciesDefaultRepository(
+        JsonPlantSpeciesDefaultRepository repository = repository(
                 "/catalog-tests/catalog-invalid-structure.json"
         );
 
         assertTrue(repository.findAllSpecies().isEmpty());
         assertFalse(repository.getMessages().isEmpty());
         assertEquals(UserCode.CATALOG_STRUCTURE_INVALID, repository.getMessages().getFirst().getErrorCode());
+    }
+
+    private JsonPlantSpeciesDefaultRepository repository(String resourceLocation) {
+        return new JsonPlantSpeciesDefaultRepository(resourceLocation, new ObjectMapper());
     }
 }

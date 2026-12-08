@@ -2,7 +2,6 @@ package com.duenasworld.leafuno.domain.model;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -165,15 +164,4 @@ public class Plant {
                 '}';
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        Plant plant = (Plant) o;
-        return Objects.equals(getId(), plant.getId()) && Objects.equals(getPersonalName(), plant.getPersonalName()) && Objects.equals(getPlantSpeciesId(), plant.getPlantSpeciesId()) && Objects.equals(getLocationId(), plant.getLocationId()) && Objects.equals(getLastWateredDate(), plant.getLastWateredDate());
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(getId(), getPersonalName(), getPlantSpeciesId(), getLocationId(), getLastWateredDate());
-    }
 }

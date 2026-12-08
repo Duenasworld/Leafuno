@@ -6,7 +6,7 @@ import com.duenasworld.leafuno.domain.model.PlantSpecies;
 import java.util.List;
 import java.util.Optional;
 
-/** Read-only access to the plant species catalogue that is delivered with the application. */
+/** Read access to a plant species source: the bundled catalogue or the user's own species. */
 public interface PlantSpeciesRepository {
 
     /** Returns all species available from this catalogue source. */

@@ -1,5 +1,7 @@
 package com.duenasworld.leafuno.application;
 
+import com.duenasworld.leafuno.application.dto.CRUDResult;
+import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.Plant;
 
@@ -20,5 +22,11 @@ public interface PlantRepository {
 
     /** Persists a new plant and returns any messages produced during storage. */
     List<UserMessage> addPlant(Plant plant);
+
+    /** update an existing plant */
+    CRUDResult<Plant> updatePlant(Plant plant, PlantUpdateDeleteInput input) ;
+
+    /** delete an existing plant */
+    CRUDResult<Plant> deletePlant(Plant plant, String modifiedBy) ;
 
 }

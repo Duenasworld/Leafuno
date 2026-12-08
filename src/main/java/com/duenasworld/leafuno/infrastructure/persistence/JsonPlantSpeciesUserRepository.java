@@ -13,19 +13,18 @@ import java.util.Optional;
 public class JsonPlantSpeciesUserRepository implements PlantSpeciesUserRepository {
     @Override
     public List<UserMessage> addPlantSpecies(PlantSpecies species) {
-        return List.of();
+        throw new UnsupportedOperationException("User species are not implemented yet");
     }
 
     @Override
     public List<UserMessage> updatePlantSpecies(PlantSpecies species) {
-        return List.of();
+        throw new UnsupportedOperationException("User species are not implemented yet");
     }
 
     @Override
     public List<UserMessage> deletePlantSpecies(PlantSpecies species) {
-        return List.of();
+        throw new UnsupportedOperationException("User species are not implemented yet");
     }
-
     @Override
     public List<PlantSpecies> findAllSpecies() {
         return List.of();

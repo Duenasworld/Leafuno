@@ -11,13 +11,14 @@ import java.util.Optional;
 
 /** Combines the bundled read-only species catalogue with the user's catalogue. */
 @Service
-public class CatalogService {
+public class PlantSpeciesService {
 
     private final PlantSpeciesRepository defaultCatalog;   // read-only, delivered with the app
     private final PlantSpeciesUserRepository userCatalog;    // user data
 
-    public CatalogService(@Qualifier("jsonPlantSpeciesDefaultRepository") PlantSpeciesRepository defaultCatalog,
-                          PlantSpeciesUserRepository userCatalog) {
+    public PlantSpeciesService(@Qualifier("jsonPlantSpeciesDefaultRepository")
+                               PlantSpeciesRepository defaultCatalog,
+                               PlantSpeciesUserRepository userCatalog) {
         this.defaultCatalog = defaultCatalog;
         this.userCatalog = userCatalog;
     }
@@ -39,4 +40,5 @@ public class CatalogService {
         messages.addAll(userCatalog.getMessages());
         return messages;
     }
+
 }

@@ -10,13 +10,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Tests catalogue merging and lookups across the bundled and user-defined catalogues. */
-class CatalogServiceTest {
+class PlantSpeciesServiceTest {
 
     @Test
     void returnsBundledSpeciesBeforeUserSpeciesAndFindsBoth() {
         PlantSpecies bundled = species("bundled");
         PlantSpecies userDefined = species("custom");
-        CatalogService service = new CatalogService(
+        PlantSpeciesService service = new PlantSpeciesService(
                 new FakeSpeciesRepository(List.of(bundled)),
                 new FakeUserSpeciesRepository(List.of(userDefined))
         );

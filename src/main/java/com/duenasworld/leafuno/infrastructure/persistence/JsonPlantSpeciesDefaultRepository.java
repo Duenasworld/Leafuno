@@ -5,7 +5,6 @@ import com.duenasworld.leafuno.domain.errorHandling.OccuredAt;
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.model.PlantSpecies;
-
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -37,72 +36,68 @@ public class JsonPlantSpeciesDefaultRepository implements PlantSpeciesRepository
      * @param catalogResourceLocation absolute classpath resource name, for example {@code /data/plant-species-seed.json}
      */
     public JsonPlantSpeciesDefaultRepository(
-            @Value("${leafuno.plant-catalog.initial-data}") String catalogResourceLocation
+            @Value("${leafuno.plant-catalog.initial-data}") String catalogResourceLocation,
+            ObjectMapper mapper
     ) {
         List<PlantSpecies> loadedSpecies = new ArrayList<>();
         List<UserMessage> loadedMessages = new ArrayList<>();
-        try {
 
-            try (InputStream input = getClass()
-                    .getResourceAsStream(catalogResourceLocation)) {
+        try (InputStream input = getClass()
+                .getResourceAsStream(catalogResourceLocation)) {
 
-                if (input == null) {
+            if (input == null) {
+                loadedMessages.add(new UserMessage(
+                        UserMessage.Type.ERROR,
+                        UserCode.CATALOG_NOT_FOUND,
+                        OccuredAt.READ_DEFAULT_CATALOG,
+                        "Systemuser"
+
+                ));
+            } else {
+
+                JsonNode root = mapper.readTree(input);
+                JsonNode speciesNodes = root.path("species");
+
+                if (!speciesNodes.isArray()) {
                     loadedMessages.add(new UserMessage(
                             UserMessage.Type.ERROR,
-                            UserCode.CATALOG_NOT_FOUND,
-                            OccuredAt.READ_FILE_FROM_START_CATALOG,
+                            UserCode.CATALOG_STRUCTURE_INVALID,
+                            OccuredAt.READ_DEFAULT_CATALOG,
                             "Systemuser"
-
                     ));
                 } else {
+                    for (JsonNode speciesNode : speciesNodes) {
+                        String speciesId = speciesNode.path("id").asString("unbekannt");
 
-                    ObjectMapper mapper = new ObjectMapper();
+                        try {
+                            PlantSpecies plantSpecies =
+                                    mapper.treeToValue(speciesNode, PlantSpecies.class);
 
-                    JsonNode root = mapper.readTree(input);
-                    JsonNode speciesNodes = root.path("species");
-
-                    if (!speciesNodes.isArray()) {
-                        loadedMessages.add(new UserMessage(
-                                UserMessage.Type.ERROR,
-                                UserCode.CATALOG_STRUCTURE_INVALID,
-                                OccuredAt.READ_FILE_FROM_START_CATALOG,
-                                "Systemuser"
-                        ));
-                    } else {
-                        for (JsonNode speciesNode : speciesNodes) {
-                            String speciesId = speciesNode.path("id").asString("unbekannt");
-
-                            try {
-                                PlantSpecies plantSpecies =
-                                        mapper.treeToValue(speciesNode, PlantSpecies.class);
-
-                                loadedSpecies.add(plantSpecies);
-                            } catch (JacksonException e) {
-                                loadedMessages.add(new UserMessage(
-                                        UserMessage.Type.WARNING,
-                                        UserCode.SPECIES_ENTRY_INVALID,
-                                        OccuredAt.READ_FILE_FROM_START_CATALOG,
-                                        "Systemuser",
-                                        speciesId
-                                ));
-                            }
+                            loadedSpecies.add(plantSpecies);
+                        } catch (JacksonException e) {
+                            loadedMessages.add(new UserMessage(
+                                    UserMessage.Type.WARNING,
+                                    UserCode.SPECIES_ENTRY_INVALID,
+                                    OccuredAt.READ_DEFAULT_CATALOG,
+                                    "Systemuser",
+                                    speciesId
+                            ));
                         }
                     }
                 }
-            } catch (IOException e) {
-                loadedMessages.add(new UserMessage(
-                        UserMessage.Type.ERROR,
-                        UserCode.CATALOG_READ_FAILED,
-                        OccuredAt.READ_FILE_FROM_START_CATALOG,
-                        "Systemuser"
-                ));
             }
-        }
-        catch (JacksonException e) {
+        } catch (IOException e) {
+            loadedMessages.add(new UserMessage(
+                    UserMessage.Type.ERROR,
+                    UserCode.CATALOG_READ_FAILED,
+                    OccuredAt.READ_DEFAULT_CATALOG,
+                    "Systemuser"
+            ));
+        } catch (JacksonException e) {
             loadedMessages.add(new UserMessage(
                     UserMessage.Type.ERROR,
                     UserCode.CATALOG_JSON_INVALID,
-                    OccuredAt.READ_FILE_FROM_START_CATALOG,
+                    OccuredAt.READ_DEFAULT_CATALOG,
                     "Systemuser"
             ));
         }
@@ -110,19 +105,28 @@ public class JsonPlantSpeciesDefaultRepository implements PlantSpeciesRepository
         this.messages = List.copyOf(loadedMessages);
     }
 
-    /** Returns all successfully loaded species. */
+    /**
+     * Returns all successfully loaded species.
+     */
+    @Override
     public List<PlantSpecies> findAllSpecies() {
         return species;
     }
 
-    /** Finds a species by its stable catalogue identifier. */
+    /**
+     * Finds a species by its stable catalogue identifier.
+     */
+    @Override
     public Optional<PlantSpecies> findSpeciesById(String id) {
         return species.stream()
                 .filter(item -> item.getId().equals(id))
                 .findFirst();
     }
 
-    /** Returns non-fatal messages collected while loading the catalogue. */
+    /**
+     * Returns non-fatal messages collected while loading the catalogue.
+     */
+    @Override
     public List<UserMessage> getMessages() {
         return messages;
     }

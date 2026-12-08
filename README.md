@@ -6,9 +6,12 @@ Leafuno is a local desktop application for keeping track of houseplants. The cur
 
 - JavaFX and Spring Boot start and stop together through the JavaFX application lifecycle.
 - The bundled species catalogue is read from `src/main/resources/data/plant-species-seed.json`. Invalid catalogue entries are reported as user messages; valid entries can still be loaded.
-- The application layer currently has separate services for catalogue access, plants, locations, startup loading, and light/temperature assessment. Plant/location operations and assessments are not yet connected to the JavaFX view or dedicated HTTP endpoints.
-- Plant and location repositories hold data in memory and persist changes to JSON files, using a temporary file and backup rotation.
-- The JavaFX view currently displays species names. `GET /` returns the current initial-data result as JSON; dedicated read endpoints and the complete browser view are still to be implemented.
+- The application layer has separate services for catalogue access, plants, locations, startup loading, and light/temperature assessment. Plant and location services support create, update, and delete operations.
+- Plant and location repositories hold data in memory and persist changes to JSON files, using a temporary file and backup rotation. In-memory data is changed only after a successful save.
+- Duplicate plants are identified by normalized personal name, species ID, and location ID. Duplicate locations are identified by normalized room name and spot name. Updating an entry to a key already used by another entry is rejected.
+- A location cannot be deleted while plants refer to it; the service returns the names of the assigned plants in the message context.
+- The JavaFX view displays the species catalogue, locations, and plants with light and temperature assessments. It currently supports creating plants and locations; update and delete are not yet available through the GUI.
+- `GET /` returns the current initial-data result as JSON. Dedicated read endpoints and the completed browser view are still to be implemented.
 - The browser `index.html`, JavaScript, and CSS files are empty placeholders at this stage.
 - User-defined species storage is currently a placeholder. Plant and location update/delete flows are also not yet implemented.
 
@@ -80,7 +83,7 @@ mvnw.cmd test      # Windows
 ./mvnw test        # macOS / Linux
 ```
 
-The tests cover JSON loading and storage, catalogue parsing, plant/location repository persistence, catalogue/startup services, plant/location creation, and the light/temperature assessment rules. Update/delete tests are not included because those operations are not implemented yet.
+The tests cover JSON loading and storage, catalogue parsing, plant/location repository persistence, duplicate detection, update and delete persistence, rollback of in-memory state after save failures, the rule that locations with assigned plants cannot be deleted, catalogue/startup services, and light/temperature assessments. JavaFX view interactions and browser endpoints do not yet have dedicated tests.
 
 ## Technologies
 

@@ -1,15 +1,15 @@
 package com.duenasworld.leafuno.application.dto;
 
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
-import com.duenasworld.leafuno.domain.model.Plant;
+import com.duenasworld.leafuno.domain.model.Location;
 
 import java.util.List;
 
 /**
- * Returns the affected plant together with any user-facing messages from the operation.
+ * Returns the affected location together with any user-facing messages from the operation.
  */
-public record PlantCRUDResult(
-        Plant plant,
+public record CRUDResult<T>(
+        T entity,
         List<UserMessage> userMessages
 ) {
 }

@@ -13,14 +13,14 @@ import java.util.Optional;
 @Service
 public class DataAssessment {
 
-    private final CatalogService catalog;
+    private final PlantSpeciesService catalog;
     private final LocationRepository locationRepository;
     private final PlantRepository plantRepository;
     private final TemperatureAssessment temperatureAssessment = new TemperatureAssessment();
     private final LightAssessment lightAssessment = new LightAssessment();
 
     /** Creates the coordinator with the data sources required for assessment lookups. */
-    public DataAssessment(CatalogService catalog, LocationRepository locationRepository, PlantRepository plantRepository) {
+    public DataAssessment(PlantSpeciesService catalog, LocationRepository locationRepository, PlantRepository plantRepository) {
         this.catalog = catalog;
         this.locationRepository = locationRepository;
         this.plantRepository = plantRepository;

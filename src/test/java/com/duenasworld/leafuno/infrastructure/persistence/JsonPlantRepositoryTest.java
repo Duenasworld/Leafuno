@@ -1,5 +1,7 @@
 package com.duenasworld.leafuno.infrastructure.persistence;
 
+import com.duenasworld.leafuno.application.dto.CRUDResult;
+import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.model.Plant;
 import org.junit.jupiter.api.Test;
@@ -11,9 +13,13 @@ import java.io.FileWriter;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Checks JSON persistence and lookup behavior for individual plants. */
@@ -82,6 +88,154 @@ class JsonPlantRepositoryTest {
         assertEquals(1, messages.size());
         assertEquals(UserCode.FOLDER_IS_FILE, messages.getFirst().getErrorCode());
         assertTrue(repository.findAllPlants().isEmpty());
+    }
+
+    @Test
+    void rejectsDuplicatePlantKeyIgnoringNameCaseAndOuterWhitespace() {
+        File dataFolder = new File(tempDirectory, "data");
+        File archiveFolder = new File(tempDirectory, "archive");
+        JsonPlantRepository repository = repository(dataFolder, archiveFolder);
+        Plant first = completePlant("duplicate-1", "Moni");
+        Plant duplicate = completePlant("duplicate-2", "  moni  ");
+
+        assertTrue(repository.addPlant(first).isEmpty());
+        var messages = repository.addPlant(duplicate);
+
+        assertEquals(1, messages.size());
+        assertEquals(UserCode.PLANT_NAME_ALREADY_USED, messages.getFirst().getErrorCode());
+        assertEquals(List.of(first), repository.findAllPlants());
+    }
+
+    @Test
+    void updatesPlantAndPersistsUpdatedFieldsAndOriginalMetadata() {
+        File dataFolder = new File(tempDirectory, "data");
+        File archiveFolder = new File(tempDirectory, "archive");
+        JsonPlantRepository repository = repository(dataFolder, archiveFolder);
+        Plant original = completePlant("plant-update", "Old name");
+        assertTrue(repository.addPlant(original).isEmpty());
+        PlantUpdateDeleteInput input = new PlantUpdateDeleteInput(
+                "plant-update", "New name", "pothos", "location-2",
+                LocalDate.of(2026, 12, 3), "Updated note", "Patricia");
+
+        CRUDResult<Plant> result = repository.updatePlant(original, input);
+
+        assertTrue(result.userMessages().isEmpty());
+        assertNotSame(original, result.entity());
+        assertEquals("Old name", original.getPersonalName());
+        assertEquals("New name", result.entity().getPersonalName());
+        assertEquals("pothos", result.entity().getPlantSpeciesId());
+        assertEquals("location-2", result.entity().getLocationId());
+        assertEquals(input.lastWateredDate(), result.entity().getLastWateredDate());
+        assertEquals("Updated note", result.entity().getPlantNotes());
+        assertEquals(original.getCreationDateTime(), result.entity().getCreationDateTime());
+        assertEquals(original.getCreatedBy(), result.entity().getCreatedBy());
+        assertEquals(input.updatedBy(), result.entity().getUpdatedBy());
+        assertTrue(result.entity().getChangeDateTime().isAfter(original.getChangeDateTime()));
+
+        JsonPlantRepository restarted = repository(dataFolder, archiveFolder);
+        assertTrue(restarted.load().isEmpty());
+        Plant reloaded = restarted.findPlantById("plant-update").orElseThrow();
+        assertEquals("New name", reloaded.getPersonalName());
+        assertEquals("pothos", reloaded.getPlantSpeciesId());
+        assertEquals("location-2", reloaded.getLocationId());
+        assertEquals(input.lastWateredDate(), reloaded.getLastWateredDate());
+        assertEquals("Updated note", reloaded.getPlantNotes());
+        assertEquals(original.getCreationDateTime(), reloaded.getCreationDateTime());
+        assertEquals(original.getCreatedBy(), reloaded.getCreatedBy());
+        assertEquals(input.updatedBy(), reloaded.getUpdatedBy());
+    }
+
+    @Test
+    void keepsPlantInMemoryAndOnDiskWhenUpdateSaveFails() throws Exception {
+        File dataFolder = new File(tempDirectory, "data");
+        File archivePath = new File(tempDirectory, "archive");
+        JsonPlantRepository repository = repository(dataFolder, archivePath);
+        Plant original = completePlant("plant-update-failure", "Original name");
+        assertTrue(repository.addPlant(original).isEmpty());
+
+        assertTrue(archivePath.delete());
+        try (FileWriter writer = new FileWriter(archivePath, StandardCharsets.UTF_8)) {
+            writer.write("archive path is a file");
+        }
+        PlantUpdateDeleteInput input = new PlantUpdateDeleteInput(
+                "plant-update-failure", "Changed name", "pothos", "location-2",
+                LocalDate.of(2026, 12, 3), "Changed note", "Patricia");
+
+        CRUDResult<Plant> result = repository.updatePlant(original, input);
+
+        assertEquals(1, result.userMessages().size());
+        assertEquals(UserCode.FOLDER_IS_FILE, result.userMessages().getFirst().getErrorCode());
+        assertSame(original, result.entity());
+        assertEquals("Original name", repository.findPlantById("plant-update-failure")
+                .orElseThrow().getPersonalName());
+
+        JsonPlantRepository restarted = repository(dataFolder, archivePath);
+        assertTrue(restarted.load().isEmpty());
+        assertEquals("Original name", restarted.findPlantById("plant-update-failure")
+                .orElseThrow().getPersonalName());
+    }
+
+    @Test
+    void rejectsUpdateThatWouldDuplicateAnotherPlant() {
+        File dataFolder = new File(tempDirectory, "data");
+        File archiveFolder = new File(tempDirectory, "archive");
+        JsonPlantRepository repository = repository(dataFolder, archiveFolder);
+        Plant first = completePlant("duplicate-update-1", "Moni");
+        Plant second = completePlant("duplicate-update-2", "Pilea");
+        assertTrue(repository.addPlant(first).isEmpty());
+        assertTrue(repository.addPlant(second).isEmpty());
+        PlantUpdateDeleteInput input = new PlantUpdateDeleteInput(
+                second.getId(), " moni ", first.getPlantSpeciesId(), first.getLocationId(),
+                second.getLastWateredDate(), second.getPlantNotes(), "Patricia");
+
+        CRUDResult<Plant> result = repository.updatePlant(second, input);
+
+        assertEquals(1, result.userMessages().size());
+        assertEquals(UserCode.PLANT_NAME_ALREADY_USED, result.userMessages().getFirst().getErrorCode());
+        assertEquals("Moni", repository.findPlantById(first.getId()).orElseThrow().getPersonalName());
+        assertEquals("Pilea", repository.findPlantById(second.getId()).orElseThrow().getPersonalName());
+    }
+
+    @Test
+    void deletesPlantAndPersistsDeletion() {
+        File dataFolder = new File(tempDirectory, "data");
+        File archiveFolder = new File(tempDirectory, "archive");
+        JsonPlantRepository repository = repository(dataFolder, archiveFolder);
+        Plant plant = completePlant("plant-delete", "Moni");
+        assertTrue(repository.addPlant(plant).isEmpty());
+
+        CRUDResult<Plant> result = repository.deletePlant(plant, "Patricia");
+
+        assertTrue(result.userMessages().isEmpty());
+        assertNull(result.entity());
+        assertTrue(repository.findAllPlants().isEmpty());
+        JsonPlantRepository restarted = repository(dataFolder, archiveFolder);
+        assertTrue(restarted.load().isEmpty());
+        assertTrue(restarted.findAllPlants().isEmpty());
+    }
+
+    @Test
+    void keepsPlantInMemoryAndOnDiskWhenDeleteSaveFails() throws Exception {
+        File dataFolder = new File(tempDirectory, "data");
+        File archivePath = new File(tempDirectory, "archive");
+        JsonPlantRepository repository = repository(dataFolder, archivePath);
+        Plant plant = completePlant("plant-delete-failure", "Moni");
+        assertTrue(repository.addPlant(plant).isEmpty());
+
+        assertTrue(archivePath.delete());
+        try (FileWriter writer = new FileWriter(archivePath, StandardCharsets.UTF_8)) {
+            writer.write("archive path is a file");
+        }
+
+        CRUDResult<Plant> result = repository.deletePlant(plant, "Patricia");
+
+        assertEquals(1, result.userMessages().size());
+        assertEquals(UserCode.FOLDER_IS_FILE, result.userMessages().getFirst().getErrorCode());
+        assertEquals(1, repository.findAllPlants().size());
+        assertEquals("Moni", repository.findPlantById(plant.getId()).orElseThrow().getPersonalName());
+        JsonPlantRepository restarted = repository(dataFolder, archivePath);
+        assertTrue(restarted.load().isEmpty());
+        assertEquals("Moni", restarted.findPlantById(plant.getId()).orElseThrow().getPersonalName());
     }
 
     private JsonPlantRepository repository(File dataFolder, File archiveFolder) {

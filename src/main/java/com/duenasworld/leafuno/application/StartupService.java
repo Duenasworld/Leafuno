@@ -11,11 +11,11 @@ import java.util.List;
 @Service
 public class StartupService {
 
-    private final CatalogService catalog;
+    private final PlantSpeciesService catalog;
     private final LocationRepository locationRepository;
     private final PlantRepository plantRepository;
 
-    public StartupService(CatalogService catalog, LocationRepository locationRepository,
+    public StartupService(PlantSpeciesService catalog, LocationRepository locationRepository,
                           PlantRepository plantRepository) {
         this.catalog = catalog;
         this.locationRepository = locationRepository;

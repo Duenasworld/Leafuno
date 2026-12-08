@@ -29,7 +29,7 @@ public class PlantSpecies {
     private LocalDateTime modificationDateTime; // Local date and time when the catalogue entry was last modified.
     private String createdBy;                   // User or process that created the catalogue entry.
     private String updatedBy;                   // User or process that last updated the catalogue entry.
-    private List<PlantSpeciesSource> sources;          // Sources used for the catalogue information.
+    private List<PlantSpeciesSource> sources;   // Sources used for the catalogue information.
     private String origin;                      // is it from default or user added
     private Boolean active;                     // 1 is active / 0 not active
 
