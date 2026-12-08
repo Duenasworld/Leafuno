@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.control.Button?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.duenasworld.leafuno.presentation.fx.PlantDialogController">
+
+    <Label text="Pflanzenname"/>
+    <TextField fx:id="personalNameField" promptText=" z.B. Monsti"/>
+    <Label text="Pflanzenart"/>
+    <ComboBox fx:id="speciesBox" promptText="Pflanzenart wählen"/>
+    <Label text="Standort"/>
+    <ComboBox fx:id="locationBox" promptText="Standort wählen"/>
+    <Label text="Zuletzt gegossen"/>
+    <DatePicker fx:id="lastWateredDatePicker" promptText="Datum wählen"/>
+    <Label text="Eigene Notizen"/>
+    <TextArea fx:id="ownNotesArea" promptText="Notizen zur Pflanze" prefRowCount="3"/>
+
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <Button text="Abbrechen" onAction="#cancel"/>
+        <Button fx:id="savePlantButton" text="Hinzufügen" onAction="#addPlant"/>
+    </HBox>
+
+</VBox>

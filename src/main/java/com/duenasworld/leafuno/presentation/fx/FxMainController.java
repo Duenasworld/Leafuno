@@ -1,35 +1,286 @@
 package com.duenasworld.leafuno.presentation.fx;
 
-import com.duenasworld.leafuno.application.StartupService;
+import com.duenasworld.leafuno.application.InventoryService;
+import com.duenasworld.leafuno.domain.model.Location;
+import com.duenasworld.leafuno.domain.model.Plant;
 import javafx.fxml.FXML;
-import javafx.scene.control.ListView;
+import javafx.scene.control.*;
 import org.springframework.stereotype.Component;
+import javafx.scene.control.ListCell;
+
+import java.io.IOException;
+
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
- * Connects the JavaFX plant view to application services.
- * Spring creates this controller so its services can be injected while the FXML view is loaded.
+ * FxMainController – der Fernbedienung der Oberfläche
+ * Gehört zur FXML-Datei: Alle Buttons, Labels und Eingabefelder aus plant-view.fxml steuert man über ihn.
+ * Wegen @Component ist auch er eine Spring-Bean – deshalb kannst du ihm Services übergeben.
  */
+
+
 @Component
 public class FxMainController {
 
-    private final StartupService startupService;
+//    private final HelloService helloService;
+//
+//    public FxMainController(HelloService helloService) {
+//        this.helloService = helloService;
+//    }
+//
+//    @FXML
+//    private Label welcomeLabel;
 
-    public FxMainController(StartupService startupService) {
-        this.startupService = startupService;
+//    @FXML
+//    public void initialize() {
+//        welcomeLabel.setText(helloService.greet());
+//    }
+
+    private final InventoryService inventoryService;
+
+    public FxMainController(InventoryService inventoryService) {
+        this.inventoryService = inventoryService;
     }
 
     @FXML
     private ListView<String> speciesListView;
 
     @FXML
-    public void initialize() {
-        var result = startupService.loadAllDataAtStart();
+    private Label speciesSelectionLabel;
 
+    @FXML
+    private ListView<Location> locationListView;
+
+    @FXML
+    private TreeView<String> plantTreeView;
+
+    @FXML
+    Button wateredButton;
+
+    @FXML
+    private Label wateringDetailsLabel;
+
+    private final Map<TreeItem<String>, Plant> plantsbyNode = new HashMap<>();
+
+
+    @FXML
+    public void initialize() {
         speciesListView.getItems().setAll(
-                result.species().stream()
+                inventoryService.getAllPlantSpecies().stream()
                         .map(species -> species.getName()
                                 + " (" + species.getBotanicalName() + ")")
                         .toList()
         );
+
+        if (!inventoryService.getCatalogLoadMessages().isEmpty()) {
+            speciesSelectionLabel.setText("Beim Laden des Pflanzenartenkatalogs sind Fehler aufgetreten.");
+        }
+
+        locationListView.setCellFactory(list -> new ListCell<Location>() {
+            protected void updateItem(Location item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : formatLocation(item));
+            }
+        });
+        refreshLocations();
+        refreshPlants();
+        plantTreeView.getSelectionModel().selectedItemProperty().addListener((observable, oldNode, newNode) -> {
+                    Plant plant = getSelectedPlant();
+                    if (plant == null) {
+                        wateringDetailsLabel.setText("Wähle eine Pflanze, um das letzte Giessdatum zu sehen.");
+                    } else {
+                        var date = plant.getLastWateredDate();
+                        wateringDetailsLabel.setText(
+                                date == null
+                                        ? "Kein Giessdatum erfasst."
+                                        : "Zuletzt gegossen: " + date.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
+
+                        );
+                    }
+                }
+
+        );
+    }
+
+    private void refreshPlants() {
+        plantsbyNode.clear();
+        TreeItem<String> root = new TreeItem<>("Meine Pflanzen");
+        root.setExpanded(true);
+        Map<String, TreeItem<String>> locationNodes = new HashMap<>();
+
+        for (Location location : inventoryService.getAllLocations()) {
+            TreeItem<String> locationNode = new TreeItem<>(formatLocation(location));
+            locationNode.setExpanded(true);
+            root.getChildren().add(locationNode);
+            locationNodes.put(location.getId(), locationNode);
+        }
+
+        for (Plant plant : inventoryService.getAllPlants()) {
+            String name = plant.getPersonalName();
+            String label = inventoryService.findPlantSpeciesById(plant.getPlantSpeciesId())
+                    .map(species -> name + " (" + species.getName() + ")")
+                    .orElse(name);
+
+            TreeItem<String> locationNode = locationNodes.get(plant.getLocationId());
+            if (locationNode != null) {
+                var assessment = inventoryService.getLightAssessmentForPlant(plant.getId());
+                String lightStatus = switch (assessment.suitability()) {
+                    case SUITABLE -> "passt";
+                    case PARTIALLY_SUITABLE -> "bedingt";
+                    case NOT_SUITABLE -> "passt nicht";
+                    case NOT_ASSESSED -> "nicht bewertet";
+                };
+
+                String lightReason = switch (assessment.reason()) {
+                    case LIGHT_LEVEL_MATCH -> "Das licht passt zum Bedarf";
+                    case LIGHT_ONE_LEVEL_TOO_DARK, LIGHT_LEVEL_TOO_DARK -> "Der Standort ist dunkler als benötigt";
+                    case LIGHT_ONE_LEVEL_TOO_BRIGHT, LIGHT_LEVEL_TOO_BRIGHT -> "Der Standort ist heller als benötigt";
+                    case NO_LIGHT_REQUIREMENT -> "Der Lichtbedarf der Art fehlt";
+                    case NO_LOCATION_LIGHT_REQUIREMENT -> "Die Lichtstufe am Standort fehlt";
+                    default -> "Die Lichtbewertung ist nicht verfügbar";
+                };
+
+                var temperatureAssessment = inventoryService.getTemperatureAssessmentForPlant(plant.getId());
+                String temperatureStatus = switch (temperatureAssessment.suitability()) {
+                    case SUITABLE -> "passt";
+                    case PARTIALLY_SUITABLE -> "bedingt";
+                    case NOT_SUITABLE -> "passt nicht";
+                    case NOT_ASSESSED -> "nicht bewertet";
+                };
+
+                String temperatureReason = switch (temperatureAssessment.reason()) {
+                    case TEMPERATURE_LEVEL_MATCH -> "Die Temperatur passt zum Bedarf";
+                    case TEMPERATURE_ONE_LEVEL_TOO_COLD, TEMPERATURE_LEVEL_TOO_COLD ->
+                            "Der Standort ist kühler als benötigt";
+                    case TEMPERATURE_ONE_LEVEL_TOO_WARM, TEMPERATURE_LEVEL_TOO_WARM ->
+                            "Der Standort ist wärmer als benötigt";
+                    case NO_TEMPERATURE_REQUIREMENT -> "Der Temperaturbedarf der Art fehlt";
+                    case NO_LOCATION_TEMPERATURE_LEVEL -> "Die Temperaturbewertung ist nicht verfügbar";
+                    default -> "Die Temperaturbewertung ist nicht verfügbar";
+                };
+                TreeItem<String> plantNode = new TreeItem<>(
+                        label + ". Licht: " + lightStatus + " _ " + lightReason
+                                + " . Temperatur: " + temperatureStatus + " _" + temperatureReason
+                );
+                locationNode.getChildren().add(plantNode);
+                plantsbyNode.put(plantNode, plant);
+
+            }
+
+        }
+        plantTreeView.setRoot(root);
+
+    }
+
+    private Plant getSelectedPlant() {
+        TreeItem<String> selectedNode = plantTreeView.getSelectionModel().getSelectedItem();
+        return plantsbyNode.get(selectedNode);
+    }
+
+    private void refreshLocations() {
+        locationListView.getItems().setAll(inventoryService.getAllLocations());
+    }
+
+    private String formatLocation(Location location) {
+        String spot = location.getSpotName();
+        return spot == null || spot.isBlank()
+                ? location.getRoomName()
+                : location.getRoomName() + " – " + spot;
+    }
+
+
+    @FXML
+    private void openLocationDialog() throws IOException {
+
+        showLocationDialog(null);
+    }
+
+    private void showLocationDialog(Location location) throws IOException {
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/location-dialog.fxml"));
+
+        Stage window = new Stage(); //Neues JavaFX-Fenster wird erzeugt
+        window.setTitle(location == null ? "Standort hinzufügen" : "Standort bearbeiten");
+        window.setScene(new Scene(loader.load())); //setScene erstellt eine Szene und legt es in einer fenster fest.
+        LocationDialogController locationDialogController = loader.getController();
+        locationDialogController.setInventoryService(inventoryService);
+
+        if (location != null) {
+            locationDialogController.fillForm(location);
+        }
+
+        window.setOnHidden(event -> {
+            refreshLocations();
+            refreshPlants();
+        });
+        window.show(); // mach das vorbereitete Fenster sichtbar sobald openLocationDialog aufgerufen wird.
+    }
+
+    @FXML
+    private void openPlantDialog() throws IOException {
+
+        if (inventoryService.getAllLocations().isEmpty()) {
+            new Alert(Alert.AlertType.INFORMATION,
+                    "Lege zuerst über „Standort hinzufügen“ einen Standort an.")
+                    .showAndWait();
+            return;
+        }
+
+        if (inventoryService.getAllPlantSpecies().isEmpty()) {
+            new Alert(Alert.AlertType.WARNING,
+                    "Der Pflanzenartenkatalog enthält keine Arten.").showAndWait();
+            return;
+        }
+
+        showPlantDialog(null);
+    }
+
+    private void showPlantDialog(Plant plant) throws IOException {
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/plant-dialog.fxml"));
+
+        Stage window = new Stage();
+        window.setTitle(plant == null ? "Pflanze hinzufügen" : "Pflanze bearbeiten");
+        window.setScene(new Scene(loader.load()));
+        PlantDialogController dialogController = loader.getController();
+        dialogController.setInventoryService(inventoryService);
+
+        if (plant != null) {
+            dialogController.fillForm(plant);
+        }
+
+        window.setOnHidden(event -> refreshPlants());
+        window.show();
+    }
+
+    @FXML
+    private void editSelectedPlant() throws IOException {
+        Plant plant = getSelectedPlant();
+
+        if (plant == null) {
+            new Alert(Alert.AlertType.INFORMATION,
+                    "Wähle unter „Meine Pflanzen“ eine Pflanze aus.").showAndWait();
+            return;
+        }
+        showPlantDialog(plant);
+    }
+
+    @FXML
+    private void editSelectedLocation() throws IOException {
+
+        Location location = locationListView.getSelectionModel().getSelectedItem();
+
+        if (location == null) {
+            new Alert(Alert.AlertType.INFORMATION,
+                    "Wähle zuerst einen Standort aus.").showAndWait();
+            return;
+        }
+        showLocationDialog(location);
     }
 }
