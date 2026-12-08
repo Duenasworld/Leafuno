@@ -283,4 +283,32 @@ public class FxMainController {
         }
         showLocationDialog(location);
     }
+    private boolean confirmPlantDeletion(Plant plant) {
+        Alert confirmation = new Alert(
+                Alert.AlertType.CONFIRMATION,
+                "Möchtest du „" + plant.getPersonalName() + "“ wirklich löschen?",
+                ButtonType.OK,
+                ButtonType.CANCEL
+        );
+        confirmation.setTitle("Pflanze löschen");
+        confirmation.setHeaderText(null);
+        return confirmation.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
+    }
+
+@FXML
+private void deleteSelectedPlant() {
+    Plant plant = getSelectedPlant();
+    if (plant == null) {
+        new Alert(Alert.AlertType.INFORMATION,
+                "Wähle unter „Meine Pflanzen“ eine Pflanze aus.").showAndWait();
+        return;
+    }
+
+    if (!confirmPlantDeletion(plant)) {
+        return;
+    }
+
+    new Alert(Alert.AlertType.INFORMATION,
+            "Das Löschen ist noch nicht verfügbar. Die Pflanze bleibt im Bestand.").showAndWait();
+}
 }

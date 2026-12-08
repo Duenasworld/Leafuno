@@ -133,7 +133,17 @@ public class LocationDialogController {
             return;
         }
         LocationCreateInput input = new LocationCreateInput(name, spotName, lightLevel, temperatureLevel);
-        inventoryService.createLocation(input);
+
+        try {
+            inventoryService.createLocation(input);
+        } catch (RuntimeException exception) {
+            System.getLogger(LocationDialogController.class.getName())
+                    .log(System.Logger.Level.ERROR, "Standort konnte nicht gespeichert werden.", exception);
+            new Alert(Alert.AlertType.ERROR,
+                    "Der Standort konnte nicht gespeichert werden.").showAndWait();
+            return;
+        }
+
         cancel();
     }
 }
