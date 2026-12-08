@@ -4,7 +4,9 @@ import com.duenasworld.leafuno.application.DataAssessment;
 import com.duenasworld.leafuno.application.LocationService;
 import com.duenasworld.leafuno.application.PlantService;
 import com.duenasworld.leafuno.application.PlantSpeciesService;
+import com.duenasworld.leafuno.application.StartupService;
 import com.duenasworld.leafuno.application.dto.CRUDResult;
+import com.duenasworld.leafuno.application.dto.LoadAllDataResult;
 import com.duenasworld.leafuno.application.dto.LocationCreateInput;
 import com.duenasworld.leafuno.application.dto.PlantCreateInput;
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
@@ -29,20 +31,24 @@ public class PlantReadController {
     private final LocationService locationService;
     private final PlantSpeciesService plantSpeciesService;
     private final DataAssessment dataAssessment;
+    private final StartupService startupService;
 
     public PlantReadController(PlantService plantService,
                                LocationService locationService,
                                PlantSpeciesService plantSpeciesService,
-                               DataAssessment dataAssessment) {
+                               DataAssessment dataAssessment,
+                               StartupService startupService) {
         this.plantService = plantService;
         this.locationService = locationService;
         this.plantSpeciesService = plantSpeciesService;
         this.dataAssessment = dataAssessment;
+        this.startupService = startupService;
     }
 
+    /** Returns the startup data (catalogue, locations, plants and loading messages) as JSON. */
     @GetMapping("/")
-    public String status() {
-        return "Leafuno-Server läuft!";
+    public LoadAllDataResult status() {
+        return startupService.loadAllDataAtStart();
     }
 
 
