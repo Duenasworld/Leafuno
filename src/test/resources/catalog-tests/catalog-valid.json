@@ -7,7 +7,17 @@
       "botanicalName": "Planta testata",
       "lightRequirement": "BRIGHT",
       "temperatureRequirement": "NORMAL",
-      "baseIntervalDays": 7
+      "baseIntervalDays": 7,
+      "creationDateTime": "2026-12-01T12:00:00",
+      "modificationDateTime": "2026-12-01T12:00:00",
+      "createdBy": "System",
+      "updatedBy": "",
+      "sources": [
+        {
+          "name": "Testquelle",
+          "url": "https://example.org/plants"
+        }
+      ]
     }
   ]
 }

@@ -1,6 +1,6 @@
 package com.duenasworld.leafuno.app;
 
-import com.duenasworld.leafuno.application.InventoryService;
+import com.duenasworld.leafuno.application.PlantSpeciesService;
 import javafx.application.Application;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -20,9 +20,9 @@ public class LeafunoApplication {
 	}
 
 	@Bean
-    CommandLineRunner printPlantSpecies(InventoryService inventoryService) {
+    CommandLineRunner printPlantSpecies(PlantSpeciesService plantSpeciesService) {
 		return args -> {
-			inventoryService.getAllPlantSpecies().forEach(species ->
+			plantSpeciesService.getAllSpecies().forEach(species ->
 					System.out.println(
 							species.getName() + " (" + species.getBotanicalName() + ")"
 					)

@@ -24,9 +24,10 @@
             <Button text="Standort hinzufügen" onAction="#openLocationDialog"/>
             <Button text="Pflanze hinzufügen" onAction="#openPlantDialog"/>
             <Button text="Pflanze bearbeiten" onAction="#editSelectedPlant"/>
+            <Button text="Pflanze löschen" onAction="#deleteSelectedPlant"/>
             <Button fx:id="wateredButton" text="Gegossen" disable="true"/>
             <Button text="Standort bearbeiten" onAction="#editSelectedLocation"/>
-
+            <Button text="Standort löschen" disable="true"/>
 
         </HBox>
     </top>

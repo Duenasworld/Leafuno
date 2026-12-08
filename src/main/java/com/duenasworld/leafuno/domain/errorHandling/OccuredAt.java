@@ -1,0 +1,29 @@
+package com.duenasworld.leafuno.domain.errorHandling;
+
+/** Identifies the operation or application flow where a user message originated. */
+public enum OccuredAt
+{
+
+    READ_DEFAULT_CATALOG,
+
+    SAVE_STORE_OWN_CATALOG_ENTRY,
+    SAVE_STORE_NEW_PLANT_ENTRY,
+    SAVE_STORE_NEW_LOCATION_ENTRY,
+
+    LOAD_PLANTS,
+    LOAD_LOCATIONS,
+    LOAD_CATALOG,
+
+    PLANT_CREATE_PROCESS,
+    LOCATION_CREATE_PROCESS,
+    PLANT_SPECIES_CREATE_PROCESS,
+
+    PLANT_UPDATE_PROCESS,
+    LOCATION_UPDATE_PROCESS,
+    PLANT_SPECIES_UPDATE_PROCESS,
+
+    PLANT_DELETE_PROCESS,
+    LOCATION_DELETE_PROCESS,
+    PLANT_SPECIES_DELETE_PROCESS,
+
+}

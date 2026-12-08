@@ -1,6 +1,7 @@
 package com.duenasworld.leafuno.presentation.fx;
 
-import com.duenasworld.leafuno.application.InventoryService;
+import com.duenasworld.leafuno.application.LocationService;
+import com.duenasworld.leafuno.application.dto.CRUDResult;
 import com.duenasworld.leafuno.application.dto.LocationCreateInput;
 import com.duenasworld.leafuno.domain.model.LightLevel;
 import com.duenasworld.leafuno.domain.model.Location;
@@ -15,10 +16,13 @@ import javafx.util.StringConverter;
 
 public class LocationDialogController {
 
-    private InventoryService inventoryService;
+    // Backend-Service für Standorte (wird vom FxMainController übergeben).
+    private LocationService locationService;
+    private String userName;
 
-    void setInventoryService(InventoryService inventoryService) {
-        this.inventoryService = inventoryService;
+    void setServices(LocationService locationService, String userName) {
+        this.locationService = locationService;
+        this.userName = userName;
     }
 
 
@@ -132,8 +136,31 @@ public class LocationDialogController {
                     "Bitte wähle eine Lichtstufe und eine Temperaturstufe.").showAndWait();
             return;
         }
-        LocationCreateInput input = new LocationCreateInput(name, spotName, lightLevel, temperatureLevel);
-        inventoryService.createLocation(input);
+        // Notizen zum Standort gibt es im Dialog (noch) nicht, darum null.
+        LocationCreateInput input = new LocationCreateInput(
+                name, spotName, lightLevel, temperatureLevel, null, userName);
+
+        CRUDResult<Location> result;
+        try {
+            result = locationService.createLocation(input);
+        } catch (RuntimeException exception) {
+            // Unerwarteter Fehler: Details nur ins Log, allgemeine Meldung für die Person.
+            System.getLogger(LocationDialogController.class.getName())
+                    .log(System.Logger.Level.ERROR, "Standort konnte nicht gespeichert werden.", exception);
+            new Alert(Alert.AlertType.ERROR,
+                    "Der Standort konnte nicht gespeichert werden.").showAndWait();
+            return;
+        }
+
+        // Leere Meldungsliste = gespeichert. Sonst (z. B. Standort existiert schon) bleibt der Dialog offen.
+        if (!result.userMessages().isEmpty()) {
+            System.getLogger(LocationDialogController.class.getName())
+                    .log(System.Logger.Level.WARNING, "Standort nicht gespeichert: " + result.userMessages());
+            new Alert(Alert.AlertType.ERROR,
+                    "Der Standort konnte nicht gespeichert werden.").showAndWait();
+            return;
+        }
+
         cancel();
     }
 }
