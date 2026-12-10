@@ -4,11 +4,13 @@ import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.application.dto.CRUDResult;
 import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
 import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
+import com.duenasworld.leafuno.application.dto.PlantWateringConfirmationInput;
 import com.duenasworld.leafuno.domain.errorHandling.SystemException;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.model.*;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -63,6 +65,33 @@ class DataAssessmentTest {
         assertEquals(UserCode.PLANT_NOT_FOUND, exception.getErrorCode());
     }
 
+    @Test
+    void returnsWateringStateForPlantWithKnownSpecies() {
+        DataAssessment service = service(plant("species-1", "location-1"), species("species-1"),
+                location("location-1"));
+
+        var result = service.getPlantWateringStateForAllPlants();
+
+        assertEquals(1, result.results().size());
+        assertEquals(WateringStateReason.DUE_TODAY, result.results().getFirst().reason());
+        assertEquals(LocalDate.now(), result.results().getFirst().nextWateringDate());
+        assertEquals(List.of(), result.userMessages());
+    }
+
+    @Test
+    void returnsUnknownWateringStateAndWarningWhenSpeciesIsMissing() {
+        DataAssessment service = service(plant("missing-species", "location-1"), null,
+                location("location-1"));
+
+        var result = service.getPlantWateringStateForAllPlants();
+
+        assertEquals(1, result.results().size());
+        assertEquals(WateringStateReason.UNKNOWN, result.results().getFirst().reason());
+        assertEquals(1, result.userMessages().size());
+        assertEquals(UserCode.WATERING_STATE_SPECIES_NOT_FOUND,
+                result.userMessages().getFirst().getErrorCode());
+    }
+
     private DataAssessment service(Plant plant, PlantSpecies species, Location location) {
         PlantRepository plants = new PlantRepository() {
             @Override public List<UserMessage> load() { return List.of(); }
@@ -76,6 +105,10 @@ class DataAssessmentTest {
             }
             @Override public CRUDResult<Plant> deletePlant(Plant item, String modifiedBy) {
                 return new CRUDResult<>(null, List.of());
+            }
+            @Override public CRUDResult<Plant> updatePlantWateringDate(
+                    Plant item, PlantWateringConfirmationInput input) {
+                return new CRUDResult<>(item, List.of());
             }
         };
         LocationRepository locations = new LocationRepository() {
@@ -121,6 +154,7 @@ class DataAssessmentTest {
         plant.setId("plant-1");
         plant.setPlantSpeciesId(speciesId);
         plant.setLocationId(locationId);
+        plant.setLastWateredDate(LocalDate.now().minusDays(7));
         return plant;
     }
 
@@ -129,6 +163,7 @@ class DataAssessmentTest {
         species.setId(id);
         species.setLightRequirement(LightLevel.BRIGHT);
         species.setTemperatureRequirement(TemperatureLevel.COOL);
+        species.setBaseIntervalDays(7);
         return species;
     }
 

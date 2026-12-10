@@ -20,12 +20,12 @@ public class WateringStateAssessment {
 
         if (nextWateringDate.isBefore(today)) {
             state = WateringStateReason.OVERDUE;
-        } else if (nextWateringDate.isAfter(today)) {
-            state = WateringStateReason.NOT_DUE;
+        } else if (nextWateringDate.isEqual(today)) {
+            state = WateringStateReason.DUE_TODAY;
         } else if (!nextWateringDate.isAfter(today.plusDays(2))) { // including the day after tomorrow
             state = WateringStateReason.DUE_SOON;
         } else {
-            state = WateringStateReason.DUE_TODAY;
+            state = WateringStateReason.NOT_DUE;
         }
 
         return new WateringStateResult(plant, state, nextWateringDate);
