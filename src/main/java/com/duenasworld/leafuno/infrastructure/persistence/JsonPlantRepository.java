@@ -57,11 +57,14 @@ public class JsonPlantRepository implements PlantRepository {
 
         // Take data from record
         plantToUpdate.setId(plant.getId());
-        plantToUpdate.setPersonalName(input.personalName());
-        plantToUpdate.setPlantSpeciesId(input.plantSpeciesId());
-        plantToUpdate.setLocationId(input.locationId());
-        plantToUpdate.setLastWateredDate(input.lastWateredDate());
-        plantToUpdate.setPlantNotes(input.plantNotes());
+
+        plantToUpdate.setPersonalName(valueOrDefault(input.personalName(), plant.getPersonalName()));
+        plantToUpdate.setPlantSpeciesId(valueOrDefault(input.plantSpeciesId(), plant.getPlantSpeciesId()));
+        plantToUpdate.setLocationId(valueOrDefault(input.locationId(), plant.getLocationId()));
+        plantToUpdate.setLastWateredDate(valueOrDefault(input.lastWateredDate(), plant.getLastWateredDate()));
+        plantToUpdate.setPlantNotes(valueOrDefault(input.plantNotes(), plant.getPlantNotes()));
+
+        // fields which will always be set when an update occurs
         plantToUpdate.setUpdatedBy(input.updatedBy());
         plantToUpdate.setChangeDateTime(LocalDateTime.now());
 
@@ -101,5 +104,16 @@ public class JsonPlantRepository implements PlantRepository {
             return new PlantKey(name, p.getPlantSpeciesId(), p.getLocationId());
         }
     }
+
+    // Für Strings (behält alten Wert bei null oder leerem String)
+    private String valueOrDefault(String newValue, String fallback) {
+        return (newValue == null || newValue.isBlank()) ? fallback : newValue;
+    }
+
+    // Für andere Typen wie Integer, Long oder LocalDate (behält alten Wert bei null)
+    private <T> T valueOrDefault(T newValue, T fallback) {
+        return newValue != null ? newValue : fallback;
+    }
+
 
 }
