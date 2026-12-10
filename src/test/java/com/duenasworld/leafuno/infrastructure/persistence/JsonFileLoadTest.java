@@ -1,6 +1,6 @@
 package com.duenasworld.leafuno.infrastructure.persistence;
 
-import com.duenasworld.leafuno.application.dto.LoadResult;
+import com.duenasworld.leafuno.application.dto.Result;
 import com.duenasworld.leafuno.domain.errorHandling.OccuredAt;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.model.Plant;
@@ -12,7 +12,6 @@ import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -29,7 +28,7 @@ class JsonFileLoadTest {
 
     @Test
     void missingFileReturnsEmptyItemsAndNoMessages() {
-        LoadResult<Plant> result = loader().load();
+        Result<Plant> result = loader().load();
 
         assertTrue(result.items().isEmpty());
         assertTrue(result.messages().isEmpty());
@@ -39,7 +38,7 @@ class JsonFileLoadTest {
     void existingEmptyFileReturnsLoadErrorInsteadOfFailing() throws Exception {
         writeJson("");
 
-        LoadResult<Plant> result = loader().load();
+        Result<Plant> result = loader().load();
 
         assertTrue(result.items().isEmpty());
         assertEquals(1, result.messages().size());
@@ -50,7 +49,7 @@ class JsonFileLoadTest {
     void emptyArrayIsAValidEmptyFile() throws Exception {
         writeJson("[]");
 
-        LoadResult<Plant> result = loader().load();
+        Result<Plant> result = loader().load();
 
         assertTrue(result.items().isEmpty());
         assertTrue(result.messages().isEmpty());
@@ -63,7 +62,7 @@ class JsonFileLoadTest {
                 + "{\"id\":\"invalid-plant\",\"lastWateredDate\":\"not-a-date\"}"
                 + "]");
 
-        LoadResult<Plant> result = loader().load();
+        Result<Plant> result = loader().load();
 
         assertEquals(1, result.items().size());
         assertEquals("valid-plant", result.items().getFirst().getId());
@@ -75,7 +74,7 @@ class JsonFileLoadTest {
     void reportsInvalidRootStructure() throws Exception {
         writeJson("{\"plants\":[]}");
 
-        LoadResult<Plant> result = loader().load();
+        Result<Plant> result = loader().load();
 
         assertTrue(result.items().isEmpty());
         assertEquals(1, result.messages().size());
@@ -86,7 +85,7 @@ class JsonFileLoadTest {
     void reportsMalformedJson() throws Exception {
         writeJson("[");
 
-        LoadResult<Plant> result = loader().load();
+        Result<Plant> result = loader().load();
 
         assertTrue(result.items().isEmpty());
         assertEquals(1, result.messages().size());
