@@ -1,15 +1,25 @@
 package com.duenasworld.leafuno.application;
 
+import com.duenasworld.leafuno.application.dto.CRUDResult;
+import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
+import com.duenasworld.leafuno.application.dto.PlantWateringStateResult;
+import com.duenasworld.leafuno.domain.errorHandling.OccuredAt;
 import com.duenasworld.leafuno.domain.errorHandling.SystemException;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
+import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.*;
 import com.duenasworld.leafuno.domain.rules.LightAssessment;
 import com.duenasworld.leafuno.domain.rules.TemperatureAssessment;
+import com.duenasworld.leafuno.domain.rules.WateringStateAssessment;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
-/** Resolves plant, species, and location data before applying domain assessment rules. */
+/**
+ * Resolves plant, species, and location data before applying domain assessment rules.
+ */
 @Service
 public class DataAssessment {
 
@@ -18,15 +28,21 @@ public class DataAssessment {
     private final PlantRepository plantRepository;
     private final TemperatureAssessment temperatureAssessment = new TemperatureAssessment();
     private final LightAssessment lightAssessment = new LightAssessment();
+    private final WateringStateAssessment wateringStateAssessment = new WateringStateAssessment();
 
-    /** Creates the coordinator with the data sources required for assessment lookups. */
+
+    /**
+     * Creates the coordinator with the data sources required for assessment lookups.
+     */
     public DataAssessment(PlantSpeciesService catalog, LocationRepository locationRepository, PlantRepository plantRepository) {
         this.catalog = catalog;
         this.locationRepository = locationRepository;
         this.plantRepository = plantRepository;
     }
 
-    /** Returns the species' preferred temperature category for the requested plant. */
+    /**
+     * Returns the species' preferred temperature category for the requested plant.
+     */
     public TemperatureLevel getTemperatureRequirementForPlant(String plantId) {
         Plant plant = getPlantDetail(plantId);
         Optional<PlantSpecies> species = getPlantSpeciesDetail(plant);
@@ -36,7 +52,9 @@ public class DataAssessment {
         return foundSpecies.getTemperatureRequirement();
     }
 
-    /** Assesses the requested plant's temperature requirement against its location. */
+    /**
+     * Assesses the requested plant's temperature requirement against its location.
+     */
     public AssessmentResult getTemperatureAssessmentForPlant(String plantId) {
         Plant plant = getPlantDetail(plantId);
 
@@ -61,7 +79,9 @@ public class DataAssessment {
         }
     }
 
-    /** Returns the species' preferred light category for the requested plant. */
+    /**
+     * Returns the species' preferred light category for the requested plant.
+     */
     public LightLevel getLightRequirementForPlant(String plantId) {
         Plant plant = getPlantDetail(plantId);
         Optional<PlantSpecies> species = getPlantSpeciesDetail(plant);
@@ -71,7 +91,9 @@ public class DataAssessment {
         return foundSpecies.getLightRequirement();
     }
 
-    /** Assesses the requested plant's light requirement against its location. */
+    /**
+     * Assesses the requested plant's light requirement against its location.
+     */
     public AssessmentResult getLightAssessmentForPlant(String plantId) {
         Plant plant = getPlantDetail(plantId);
 
@@ -95,18 +117,50 @@ public class DataAssessment {
         }
     }
 
-    /** Looks up a plant or throws a coded exception if it does not exist. */
+    public PlantWateringStateResult getPlantWateringStateForAllPlants() {
+
+        List<UserMessage> messages = new ArrayList<>();
+        List<Plant> plants = plantRepository.findAllPlants();
+        List<WateringStateResult> calculated = new ArrayList<>();
+
+        for (Plant plant : plants) {
+            Optional<Integer> intervalDays = getPlantSpeciesDetail(plant)
+                    .map(PlantSpecies::getBaseIntervalDays);
+
+            if (intervalDays.isEmpty()) {
+                calculated.add(new WateringStateResult(plant,
+                        WateringStateReason.UNKNOWN,
+                        null));
+                messages.add(new UserMessage(UserMessage.Type.WARNING,
+                        UserCode.WATERING_STATE_SPECIES_NOT_FOUND,
+                        OccuredAt.WATERING_STATE_CALCULATION,
+                        "system",
+                        "Plant Name: " + plant.getPersonalName()));
+            } else {
+                calculated.add(wateringStateAssessment.assess(plant,intervalDays.get()));
+            }
+        }
+        return new PlantWateringStateResult(calculated, messages);
+    }
+
+    /**
+     * Looks up a plant or throws a coded exception if it does not exist.
+     */
     private Plant getPlantDetail(String plantId) {
         return plantRepository.findPlantById(plantId)
                 .orElseThrow(() -> new SystemException(UserCode.PLANT_NOT_FOUND));
     }
 
-    /** Looks up the location referenced by the plant. */
+    /**
+     * Looks up the location referenced by the plant.
+     */
     private Optional<Location> getLocationDetail(Plant plant) {
         return locationRepository.findLocationById(plant.getLocationId());
     }
 
-    /** Looks up the species referenced by the plant. */
+    /**
+     * Looks up the species referenced by the plant.
+     */
     private Optional<PlantSpecies> getPlantSpeciesDetail(Plant plant) {
         return catalog.findSpeciesById(plant.getPlantSpeciesId());
     }

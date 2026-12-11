@@ -3,13 +3,14 @@ package com.duenasworld.leafuno.application;
 import com.duenasworld.leafuno.application.dto.CRUDResult;
 import com.duenasworld.leafuno.application.dto.PlantCreateInput;
 import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
+import com.duenasworld.leafuno.application.dto.PlantWateringConfirmationInput;
 import com.duenasworld.leafuno.domain.errorHandling.OccuredAt;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.Plant;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -52,18 +53,15 @@ public class PlantService {
 
     /** update the given plant with all or partial new values */
     public CRUDResult<Plant> updatePlant(PlantUpdateDeleteInput input) {
-        Optional<Plant> plant = findPlantById(input.id());
+        Optional<Plant> plant = findPlantById(input.plantId());
 
+        // given plant is not found
         if (plant.isEmpty()) {
-            List<UserMessage> userMessages = new ArrayList<>();
-            userMessages.add(new UserMessage(
-                    UserMessage.Type.ERROR,
-                    UserCode.PLANT_NOT_FOUND,
+            return plantNotFoundResult(
                     OccuredAt.PLANT_UPDATE_PROCESS,
                     input.updatedBy(),
-                    "Name: " + input.personalName() + " - Species: " + input.plantSpeciesId() + " - Location: " + input.locationId()
-            ));
-            return new CRUDResult<>(null, userMessages);
+                    "Plant ID: " + input.plantId()
+            );
         }
 
         return plantRepository.updatePlant(plant.get(), input);
@@ -71,21 +69,51 @@ public class PlantService {
 
     public CRUDResult<Plant> deletePlant(PlantUpdateDeleteInput input) {
 
-        Optional<Plant> plant = findPlantById(input.id());
+        Optional<Plant> plant = findPlantById(input.plantId());
 
         // given plant is not found
         if (plant.isEmpty()) {
-            List<UserMessage> userMessages = new ArrayList<>();
-            userMessages.add(new UserMessage(
-                    UserMessage.Type.ERROR,
-                    UserCode.PLANT_NOT_FOUND,
+            return plantNotFoundResult(
                     OccuredAt.PLANT_DELETE_PROCESS,
                     input.updatedBy(),
-                    "Name: " + input.personalName() + " - Species: " + input.plantSpeciesId() + " - Location: " + input.locationId()
-            ));
-            return new CRUDResult<>(null, userMessages);
+                    "Plant ID: " + input.plantId()
+            );
         }
         return plantRepository.deletePlant(plant.get(), input.updatedBy());
     }
 
+    public CRUDResult<Plant> setNewWateringDate(PlantWateringConfirmationInput input) {
+
+        Optional<Plant> plant = findPlantById(input.plantId());
+
+           // given plant is not found
+        if (plant.isEmpty()) {
+            return plantNotFoundResult(
+                    OccuredAt.WATERING_STATE_UPDATE,
+                    input.updatedBy(),
+                    "Plant ID: " + input.plantId()
+            );
+        }
+
+        return plantRepository.updatePlantWateringDate(plant.get(), input);
+    }
+
+    /**
+     * Looks up a plant or throws a coded exception if it does not exist.
+     */
+    private CRUDResult<Plant> plantNotFoundResult(
+            OccuredAt occuredAt,
+            String updatedBy,
+            String details
+    ) {
+        UserMessage message = new UserMessage(
+                UserMessage.Type.ERROR,
+                UserCode.PLANT_NOT_FOUND,
+                occuredAt,
+                updatedBy,
+                details
+        );
+
+        return new CRUDResult<>(null, List.of(message));
+    }
 }

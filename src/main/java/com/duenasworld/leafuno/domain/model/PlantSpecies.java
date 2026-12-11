@@ -210,7 +210,7 @@ public class PlantSpecies {
     @Override
     public String toString() {
         return "PlantSpecies{" +
-                "id='" + id + '\'' +
+                "plantId='" + id + '\'' +
                 ", name='" + name + '\'' +
                 ", botanicalName='" + botanicalName + '\'' +
                 ", family='" + family + '\'' +

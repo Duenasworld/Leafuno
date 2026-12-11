@@ -3,6 +3,8 @@ package com.duenasworld.leafuno.application;
 import com.duenasworld.leafuno.application.dto.CRUDResult;
 import com.duenasworld.leafuno.application.dto.PlantCreateInput;
 import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
+import com.duenasworld.leafuno.application.dto.PlantWateringConfirmationInput;
+import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.Plant;
 import org.junit.jupiter.api.Test;
@@ -49,7 +51,7 @@ class PlantServiceTest {
     void returnsEmptyWhenPlantIdDoesNotExist() {
         FakePlantRepository repository = new FakePlantRepository();
 
-        Optional<Plant> result = new PlantService(repository).findPlantById("unknown-id");
+        Optional<Plant> result = new PlantService(repository).findPlantById("unknown-plantId");
 
         assertTrue(result.isEmpty());
     }
@@ -99,7 +101,7 @@ class PlantServiceTest {
     void doesNotCallRepositoryUpdateWhenPlantDoesNotExist() {
         FakePlantRepository repository = new FakePlantRepository();
         PlantUpdateDeleteInput input = new PlantUpdateDeleteInput(
-                "missing-id", "Moni", "monstera_deliciosa", "location-1",
+                "missing-plantId", "Moni", "monstera_deliciosa", "location-1",
                 LocalDate.of(2026, 12, 2), "Note", "Patricia");
 
         CRUDResult<Plant> result = new PlantService(repository).updatePlant(input);
@@ -130,7 +132,7 @@ class PlantServiceTest {
     void doesNotCallRepositoryDeleteWhenPlantDoesNotExist() {
         FakePlantRepository repository = new FakePlantRepository();
         PlantUpdateDeleteInput input = new PlantUpdateDeleteInput(
-                "missing-id", "Moni", "monstera_deliciosa", "location-1",
+                "missing-plantId", "Moni", "monstera_deliciosa", "location-1",
                 LocalDate.of(2026, 12, 1), "Note", "Patricia");
 
         CRUDResult<Plant> result = new PlantService(repository).deletePlant(input);
@@ -138,6 +140,37 @@ class PlantServiceTest {
         assertEquals(0, repository.deleteCalls);
         assertNull(result.entity());
         assertFalse(result.userMessages().isEmpty());
+    }
+
+    @Test
+    void setsWateringDateThroughRepository() {
+        FakePlantRepository repository = new FakePlantRepository();
+        Plant existing = plant("plant-1", "Moni");
+        repository.plants.add(existing);
+        PlantWateringConfirmationInput input = new PlantWateringConfirmationInput(
+                "plant-1", "Patricia", Optional.of(LocalDate.of(2026, 12, 9)));
+
+        CRUDResult<Plant> result = new PlantService(repository).setNewWateringDate(input);
+
+        assertEquals(1, repository.wateringDateUpdateCalls);
+        assertSame(existing, repository.wateringPlant);
+        assertSame(input, repository.wateringInput);
+        assertEquals(LocalDate.of(2026, 12, 9), result.entity().getLastWateredDate());
+        assertTrue(result.userMessages().isEmpty());
+    }
+
+    @Test
+    void returnsPlantNotFoundMessageWhenConfirmingWateringForUnknownPlant() {
+        FakePlantRepository repository = new FakePlantRepository();
+        PlantWateringConfirmationInput input = new PlantWateringConfirmationInput(
+                "unknown-plant", "Patricia", Optional.empty());
+
+        CRUDResult<Plant> result = new PlantService(repository).setNewWateringDate(input);
+
+        assertEquals(0, repository.wateringDateUpdateCalls);
+        assertNull(result.entity());
+        assertEquals(1, result.userMessages().size());
+        assertEquals(UserCode.PLANT_NOT_FOUND, result.userMessages().getFirst().getErrorCode());
     }
 
     private static Plant plant(String id, String name) {
@@ -151,6 +184,9 @@ class PlantServiceTest {
         private final List<Plant> plants = new ArrayList<>();
         private int updateCalls;
         private int deleteCalls;
+        private int wateringDateUpdateCalls;
+        private Plant wateringPlant;
+        private PlantWateringConfirmationInput wateringInput;
 
         @Override
         public List<UserMessage> load() {
@@ -190,6 +226,19 @@ class PlantServiceTest {
             deleteCalls++;
             plants.removeIf(existing -> existing.getId().equals(plant.getId()));
             return new CRUDResult<>(null, List.of());
+        }
+
+        @Override
+        public CRUDResult<Plant> updatePlantWateringDate(
+                Plant plant,
+                PlantWateringConfirmationInput input
+        ) {
+            wateringDateUpdateCalls++;
+            wateringPlant = plant;
+            wateringInput = input;
+            plant.setLastWateredDate(input.lastWateringDate().orElseGet(LocalDate::now));
+            plant.setUpdatedBy(input.updatedBy());
+            return new CRUDResult<>(plant, List.of());
         }
     }
 }

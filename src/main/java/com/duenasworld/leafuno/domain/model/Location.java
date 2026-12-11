@@ -155,7 +155,7 @@ public class Location {
     @Override
     public String toString() {
         return "Location{" +
-                "id='" + id + '\'' +
+                "plantId='" + id + '\'' +
                 ", roomName='" + roomName + '\'' +
                 ", spotName='" + spotName + '\'' +
                 ", lightLevel=" + lightLevel +

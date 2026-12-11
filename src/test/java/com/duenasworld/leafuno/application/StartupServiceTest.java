@@ -4,6 +4,7 @@ import com.duenasworld.leafuno.application.dto.LoadAllDataResult;
 import com.duenasworld.leafuno.application.dto.CRUDResult;
 import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
 import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
+import com.duenasworld.leafuno.application.dto.PlantWateringConfirmationInput;
 import com.duenasworld.leafuno.domain.errorHandling.OccuredAt;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
@@ -116,6 +117,10 @@ class StartupServiceTest {
         }
         @Override public CRUDResult<Plant> deletePlant(Plant item, String modifiedBy) {
             return new CRUDResult<>(null, List.of());
+        }
+        @Override public CRUDResult<Plant> updatePlantWateringDate(
+                Plant item, PlantWateringConfirmationInput input) {
+            return new CRUDResult<>(item, List.of());
         }
     }
 }

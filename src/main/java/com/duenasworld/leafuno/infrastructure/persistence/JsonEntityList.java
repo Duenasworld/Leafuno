@@ -47,7 +47,7 @@ final class JsonEntityList<T> {
         return saveAndApply(updated);
     }
 
-    /** Replaces the entry with the same id; memory changes only after a successful save. */
+    /** Replaces the entry with the same plantId; memory changes only after a successful save. */
     synchronized ChangeResult replace(T item) {
         String id = idOf.apply(item);
 
@@ -68,7 +68,7 @@ final class JsonEntityList<T> {
         return saveAndApply(updated);
     }
 
-    /** Deletes the entry with the same id; memory changes only after a successful save. */
+    /** Deletes the entry with the same plantId; memory changes only after a successful save. */
     synchronized ChangeResult delete(T item) {
         String id = idOf.apply(item);
 
@@ -77,7 +77,7 @@ final class JsonEntityList<T> {
                 .filter(existing -> !idOf.apply(existing).equals(id))
                 .toList();
 
-        // Equal sizes mean that no item with the requested id was present.
+        // Equal sizes mean that no item with the requested plantId was present.
         if (remaining.size() == items.size()) {
             return ChangeResult.notFound();
         }

@@ -3,7 +3,6 @@ package com.duenasworld.leafuno.domain.errorHandling;
 /** Identifies the operation or application flow where a user message originated. */
 public enum OccuredAt
 {
-
     READ_DEFAULT_CATALOG,
 
     SAVE_STORE_OWN_CATALOG_ENTRY,
@@ -25,5 +24,8 @@ public enum OccuredAt
     PLANT_DELETE_PROCESS,
     LOCATION_DELETE_PROCESS,
     PLANT_SPECIES_DELETE_PROCESS,
+
+    WATERING_STATE_CALCULATION,
+    WATERING_STATE_UPDATE
 
 }
