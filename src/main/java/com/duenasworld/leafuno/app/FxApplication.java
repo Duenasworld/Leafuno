@@ -1,32 +1,50 @@
 package com.duenasworld.leafuno.app;
 
+import com.duenasworld.leafuno.presentation.fx.StartDialogController;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
+import java.io.IOException;
+
 /**
  * FxApplication – der Regisseur - Das eigentliche Fenster. Sie erbt von Application und steuert den
  * Lebenszyklus:
- *
- * init(): startet Spring (den Server und alle Services)
- * start(): baut die Oberfläche auf, indem sie die FXML-Datei lädt – und übergibt Spring als „Fabrik"
- *          für den Controller
- * stop(): fährt Spring herunter, wenn das Fenster geschlossen wird
+ * <p>
+ * start(): zeigt beim ersten Start den Startdialog, startet danach Spring
+ * (Server und Services) und öffnet das Hauptfenster
+ * stop():  fährt Spring herunter, wenn das Fenster geschlossen wird
  */
 public class FxApplication extends Application {
 
     private ConfigurableApplicationContext springContext;
 
-    @Override
-    public void init() {
-        springContext = new SpringApplicationBuilder(LeafunoApplication.class).run();
-    }
 
     @Override
     public void start(Stage stage) throws Exception {
+
+/**
+ * Das Schliessen des Startdialogs soll die App nicht beenden.
+ */
+
+        Platform.setImplicitExit(false);
+
+        UserSettingsFile settingsFile = new UserSettingsFile();
+        if (!settingsFile.exists()) {
+            boolean saved = showStartDialog(settingsFile);
+            if (!saved) {
+                Platform.exit();
+                return;
+            }
+        }
+
+        // Erst jetzt starten: Spring liest dabei die gespeicherten Einstellungen.
+        springContext = new SpringApplicationBuilder(LeafunoApplication.class).run();
+
         FXMLLoader loader = new FXMLLoader(
                 getClass().getResource("/fxml/plant-view.fxml"));
         loader.setControllerFactory(springContext::getBean);
@@ -34,9 +52,34 @@ public class FxApplication extends Application {
         stage.setScene(scene);
         stage.setTitle("Leafuno");
         stage.show();
+
+        // Ab jetzt gilt wieder: Hauptfenster zu = App zu (NFA-01).
+        Platform.setImplicitExit(true);
+
     }
+
+    /**
+     * Zeigt den Startdialog und gibt zurück, ob gespeichert wurde.
+     */
+
+    private boolean showStartDialog(UserSettingsFile settingsFile) throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/start-dialog.fxml"));
+        Scene scene = new Scene(loader.load());
+        StartDialogController controller = loader.getController();
+        controller.setSettingsFile(settingsFile);
+
+        Stage dialog = new Stage();
+        dialog.setTitle("Leafuno einrichten");
+        dialog.setScene(scene);
+        dialog.showAndWait();
+        return controller.isSaved();
+    }
+
+
     @Override
     public void stop() {
-        springContext.close();
+        if (springContext != null) {
+            springContext.close();
+        }
     }
 }

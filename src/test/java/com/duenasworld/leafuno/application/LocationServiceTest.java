@@ -4,6 +4,7 @@ import com.duenasworld.leafuno.application.dto.CRUDResult;
 import com.duenasworld.leafuno.application.dto.LocationCreateInput;
 import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
 import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
+import com.duenasworld.leafuno.application.dto.PlantWateringConfirmationInput;
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.LightLevel;
 import com.duenasworld.leafuno.domain.model.Location;
@@ -52,7 +53,7 @@ class LocationServiceTest {
     void returnsEmptyWhenLocationIdDoesNotExist() {
         FakeLocationRepository repository = new FakeLocationRepository();
 
-        Optional<Location> result = service(repository).findLocationById("unknown-id");
+        Optional<Location> result = service(repository).findLocationById("unknown-plantId");
 
         assertTrue(result.isEmpty());
     }
@@ -101,7 +102,7 @@ class LocationServiceTest {
     void doesNotCallRepositoryUpdateWhenLocationDoesNotExist() {
         FakeLocationRepository repository = new FakeLocationRepository();
         LocationUpdateDeleteInput input = new LocationUpdateDeleteInput(
-                "missing-id", "Living room", "Window", LightLevel.BRIGHT,
+                "missing-plantId", "Living room", "Window", LightLevel.BRIGHT,
                 TemperatureLevel.NORMAL, "Patricia");
 
         CRUDResult<Location> result = service(repository).updateLocation(input);
@@ -152,7 +153,7 @@ class LocationServiceTest {
         FakeLocationRepository repository = new FakeLocationRepository();
 
         CRUDResult<Location> result = service(repository).deleteLocation(
-                new LocationUpdateDeleteInput("missing-id", "Living room", "Window",
+                new LocationUpdateDeleteInput("missing-plantId", "Living room", "Window",
                         LightLevel.BRIGHT, TemperatureLevel.NORMAL, "Patricia"));
 
         assertNull(result.entity());
@@ -230,6 +231,10 @@ class LocationServiceTest {
         }
         @Override public CRUDResult<Plant> deletePlant(Plant plant, String modifiedBy) {
             return new CRUDResult<>(null, List.of());
+        }
+        @Override public CRUDResult<Plant> updatePlantWateringDate(
+                Plant plant, PlantWateringConfirmationInput input) {
+            return new CRUDResult<>(plant, List.of());
         }
     }
 }

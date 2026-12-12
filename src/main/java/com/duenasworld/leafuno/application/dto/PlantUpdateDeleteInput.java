@@ -4,7 +4,7 @@ import java.time.LocalDate;
 
 /** Carries the identifier and editable plant values for update or delete requests. */
 public record PlantUpdateDeleteInput(
-        String id,
+        String plantId,
         String personalName,
         String plantSpeciesId,
         String locationId,

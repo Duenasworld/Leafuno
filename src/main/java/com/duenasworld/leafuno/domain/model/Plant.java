@@ -151,7 +151,7 @@ public class Plant {
     @Override
     public String toString() {
         return "Plant{" +
-                "id='" + id + '\'' +
+                "plantId='" + id + '\'' +
                 ", personalName='" + personalName + '\'' +
                 ", plantSpeciesId='" + plantSpeciesId + '\'' +
                 ", locationId='" + locationId + '\'' +

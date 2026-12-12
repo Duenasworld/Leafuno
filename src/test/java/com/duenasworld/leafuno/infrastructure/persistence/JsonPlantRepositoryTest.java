@@ -2,6 +2,7 @@ package com.duenasworld.leafuno.infrastructure.persistence;
 
 import com.duenasworld.leafuno.application.dto.CRUDResult;
 import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
+import com.duenasworld.leafuno.application.dto.PlantWateringConfirmationInput;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.model.Plant;
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -143,6 +145,111 @@ class JsonPlantRepositoryTest {
         assertEquals(original.getCreationDateTime(), reloaded.getCreationDateTime());
         assertEquals(original.getCreatedBy(), reloaded.getCreatedBy());
         assertEquals(input.updatedBy(), reloaded.getUpdatedBy());
+    }
+
+    @Test
+    void clearsPlantNotesWhenFullUpdateContainsEmptyNotes() {
+        File dataFolder = new File(tempDirectory, "data");
+        File archiveFolder = new File(tempDirectory, "archive");
+        JsonPlantRepository repository = repository(dataFolder, archiveFolder);
+        Plant original = completePlant("plant-empty-update", "Moni");
+        assertTrue(repository.addPlant(original).isEmpty());
+        PlantUpdateDeleteInput input = new PlantUpdateDeleteInput(
+                original.getId(), "Moni", "monstera_deliciosa", "location-1",
+                original.getLastWateredDate(), "", "Patricia");
+
+        CRUDResult<Plant> result = repository.updatePlant(original, input);
+
+        assertTrue(result.userMessages().isEmpty());
+        assertEquals("Moni", result.entity().getPersonalName());
+        assertEquals("monstera_deliciosa", result.entity().getPlantSpeciesId());
+        assertEquals("location-1", result.entity().getLocationId());
+        assertEquals(LocalDate.of(2026, 11, 25), result.entity().getLastWateredDate());
+        assertEquals("", result.entity().getPlantNotes());
+
+        JsonPlantRepository restarted = repository(dataFolder, archiveFolder);
+        assertTrue(restarted.load().isEmpty());
+        Plant reloaded = restarted.findPlantById(original.getId()).orElseThrow();
+        assertEquals("Moni", reloaded.getPersonalName());
+        assertEquals("monstera_deliciosa", reloaded.getPlantSpeciesId());
+        assertEquals("location-1", reloaded.getLocationId());
+        assertEquals(LocalDate.of(2026, 11, 25), reloaded.getLastWateredDate());
+        assertEquals("", reloaded.getPlantNotes());
+    }
+
+    @Test
+    void updatesWateringDateForSamePlantWithoutTreatingItAsDuplicate() {
+        File dataFolder = new File(tempDirectory, "data");
+        File archiveFolder = new File(tempDirectory, "archive");
+        JsonPlantRepository repository = repository(dataFolder, archiveFolder);
+        Plant original = completePlant("plant-watered", "Moni");
+        assertTrue(repository.addPlant(original).isEmpty());
+        LocalDate wateredDate = LocalDate.now().minusDays(1);
+        PlantWateringConfirmationInput input = new PlantWateringConfirmationInput(
+                original.getId(), "Patricia", Optional.of(wateredDate));
+
+        CRUDResult<Plant> result = repository.updatePlantWateringDate(original, input);
+
+        assertTrue(result.userMessages().isEmpty());
+        assertNotSame(original, result.entity());
+        assertEquals(original.getId(), result.entity().getId());
+        assertEquals(wateredDate, result.entity().getLastWateredDate());
+        assertEquals(original.getPersonalName(), result.entity().getPersonalName());
+        assertEquals(original.getPlantSpeciesId(), result.entity().getPlantSpeciesId());
+        assertEquals(original.getLocationId(), result.entity().getLocationId());
+        assertEquals(original.getPlantNotes(), result.entity().getPlantNotes());
+        assertEquals("Patricia", result.entity().getUpdatedBy());
+
+        JsonPlantRepository restarted = repository(dataFolder, archiveFolder);
+        assertTrue(restarted.load().isEmpty());
+        Plant reloaded = restarted.findPlantById(original.getId()).orElseThrow();
+        assertEquals(wateredDate, reloaded.getLastWateredDate());
+        assertEquals("Moni", reloaded.getPersonalName());
+    }
+
+    @Test
+    void defaultsWateringDateToTodayWhenInputDateIsEmpty() {
+        File dataFolder = new File(tempDirectory, "data");
+        File archiveFolder = new File(tempDirectory, "archive");
+        JsonPlantRepository repository = repository(dataFolder, archiveFolder);
+        Plant original = completePlant("plant-watered-today", "Pilea");
+        assertTrue(repository.addPlant(original).isEmpty());
+        PlantWateringConfirmationInput input = new PlantWateringConfirmationInput(
+                original.getId(), "Patricia", Optional.empty());
+
+        CRUDResult<Plant> result = repository.updatePlantWateringDate(original, input);
+
+        assertTrue(result.userMessages().isEmpty());
+        assertEquals(LocalDate.now(), result.entity().getLastWateredDate());
+        assertEquals("plant-watered-today", result.entity().getId());
+    }
+
+    @Test
+    void keepsOriginalWateringDateWhenSavingWateringUpdateFails() throws Exception {
+        File dataFolder = new File(tempDirectory, "data");
+        File archivePath = new File(tempDirectory, "archive");
+        JsonPlantRepository repository = repository(dataFolder, archivePath);
+        Plant original = completePlant("plant-watering-failure", "Moni");
+        assertTrue(repository.addPlant(original).isEmpty());
+        LocalDate originalDate = original.getLastWateredDate();
+
+        assertTrue(archivePath.delete());
+        try (FileWriter writer = new FileWriter(archivePath, StandardCharsets.UTF_8)) {
+            writer.write("archive path is a file");
+        }
+        PlantWateringConfirmationInput input = new PlantWateringConfirmationInput(
+                original.getId(), "Patricia", Optional.of(originalDate.plusDays(1)));
+
+        CRUDResult<Plant> result = repository.updatePlantWateringDate(original, input);
+
+        assertEquals(1, result.userMessages().size());
+        assertEquals(UserCode.FOLDER_IS_FILE, result.userMessages().getFirst().getErrorCode());
+        assertSame(original, result.entity());
+        assertEquals(originalDate, repository.findPlantById(original.getId()).orElseThrow().getLastWateredDate());
+
+        JsonPlantRepository restarted = repository(dataFolder, archivePath);
+        assertTrue(restarted.load().isEmpty());
+        assertEquals(originalDate, restarted.findPlantById(original.getId()).orElseThrow().getLastWateredDate());
     }
 
     @Test
