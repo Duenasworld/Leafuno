@@ -42,10 +42,13 @@ The browser endpoint currently returns initial data as JSON. It is not yet the c
 
 The bundled, read-only starter catalogue is part of the application at `src/main/resources/data/plant-species-seed.json`. User data is stored outside the packaged application. The default folder and archive folder are under the current user's home directory. Machine-specific settings can be supplied in an optional, local `application-user.properties` file using:
 
+- `app.user.name`
 - `app.user.data-storage-location`
 - `app.user.data-storage-location-archive`
 
 Do not put private user data in `src/main/resources/static`; files there are served by the web server. The optional `application-user.properties` file is not included in the repository. If you create it locally, do not commit personal or sensitive values.
+
+On first start, the app shows a start dialog that asks for a name and a data folder inside the user's home directory. The values are saved in `<user home>/Leafuno/application-user.properties` and override the defaults in `application.properties`. A local developer file `src/main/resources/application-user.properties` is still read first, but the start dialog file takes precedence. Do not commit this local file. To show the start dialog again, delete `<user home>/Leafuno/application-user.properties`.
 
 Plant and location data use separate JSON files, currently named `plant.json` and `location.json` by their repositories. These names are implementation details and can change with the source code.
 
