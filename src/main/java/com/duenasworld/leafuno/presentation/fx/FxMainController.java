@@ -7,6 +7,7 @@ import com.duenasworld.leafuno.application.PlantSpeciesService;
 import com.duenasworld.leafuno.application.StartupService;
 import com.duenasworld.leafuno.application.dto.CRUDResult;
 import com.duenasworld.leafuno.application.dto.LoadAllDataResult;
+import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
 import com.duenasworld.leafuno.application.dto.PlantWateringConfirmationInput;
 import com.duenasworld.leafuno.domain.model.Location;
 import com.duenasworld.leafuno.domain.model.Plant;
@@ -304,21 +305,47 @@ public class FxMainController {
         return confirmation.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
     }
 
+    /**
+     * Löscht die gewählte Pflanze nach einer Rückfrage («Pflanze löschen»-Button).
+     */
     @FXML
     private void deleteSelectedPlant() {
-    Plant plant = getSelectedPlant();
-    if (plant == null) {
-        new Alert(Alert.AlertType.INFORMATION,
-                "Wähle unter „Meine Pflanzen“ eine Pflanze aus.").showAndWait();
-        return;
-    }
+        Plant plant = getSelectedPlant();
+        if (plant == null) {
+            new Alert(Alert.AlertType.INFORMATION,
+                    "Wähle unter „Meine Pflanzen“ eine Pflanze aus.").showAndWait();
+            return;
+        }
 
-    if (!confirmPlantDeletion(plant)) {
-        return;
-    }
+        if (!confirmPlantDeletion(plant)) {
+            return;
+        }
 
-    new Alert(Alert.AlertType.INFORMATION,
-            "Das Löschen ist noch nicht verfügbar. Die Pflanze bleibt im Bestand.").showAndWait();
+        /**
+         * Zum Löschen braucht das Backend die ID und wer löscht; die übrigen Werte geben wir unverändert mit.
+         */
+        PlantUpdateDeleteInput input = new PlantUpdateDeleteInput(
+                plant.getId(),
+                plant.getPersonalName(),
+                plant.getPlantSpeciesId(),
+                plant.getLocationId(),
+                plant.getLastWateredDate(),
+                plant.getPlantNotes(),
+                userName
+        );
+        CRUDResult<Plant> result = plantService.deletePlant(input);
+
+        // Leere Meldungsliste = gelöscht. Sonst Details ins Log und eine verständliche Meldung anzeigen.
+        if (!result.userMessages().isEmpty()) {
+            System.getLogger(FxMainController.class.getName())
+                    .log(System.Logger.Level.WARNING, "Pflanze nicht gelöscht: " + result.userMessages());
+            new Alert(Alert.AlertType.ERROR,
+                    "Die Pflanze konnte nicht gelöscht werden.").showAndWait();
+            return;
+        }
+
+        // Liste neu aufbauen: Die Pflanze verschwindet, die Auswahl ist danach leer.
+        refreshPlants();
     }
 
     /**
