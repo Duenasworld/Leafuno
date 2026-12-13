@@ -12,7 +12,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-/** Reads a JSON array into typed entries and returns recoverable issues alongside valid data. */
+/**
+ * Reads a JSON array into typed entries and returns recoverable issues alongside valid data.
+ * @implNote Requirement traceability: FA-15, FA-18, FA-19, NFA-02, NFA-09.
+ */
 public class JsonFileLoad<T> {
 
     private static final String SYSTEM_USER = "Systemuser";
@@ -21,13 +24,16 @@ public class JsonFileLoad<T> {
     private final Class<T> type;
     private final OccuredAt occuredAt;
 
+    /** @implNote Requirement traceability: FA-15, NFA-08. */
     protected JsonFileLoad(JsonFileTarget target, Class<T> type, OccuredAt occuredAt) {
         this.target = target;
         this.type = type;
         this.occuredAt = occuredAt;
     }
 
-    /** Reads all entries. Broken entries are skipped and reported; a missing file is normal on first start. */
+    /** Reads all entries. Broken entries are skipped and reported; a missing file is normal on first start.
+     * @implNote Requirement traceability: FA-15, FA-18, FA-19, NFA-02, NFA-09.
+     */
     public synchronized LoadResult<T> load() {
         List<T> items = new ArrayList<>();
         List<UserMessage> problems = new ArrayList<>();
@@ -63,6 +69,9 @@ public class JsonFileLoad<T> {
         return new LoadResult<>(items, problems);
     }
 
+    /** Creates a coded, non-fatal message for the caller.
+     * @implNote Requirement traceability: FA-18, FA-19.
+     */
     private UserMessage message(UserMessage.Type level, UserCode code, String info) {
         return new UserMessage(level, code, occuredAt, SYSTEM_USER, info);
     }

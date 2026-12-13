@@ -1,6 +1,8 @@
 package com.duenasworld.leafuno.app;
 
 import com.duenasworld.leafuno.application.PlantSpeciesService;
+import java.time.Clock;
+
 import javafx.application.Application;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -18,8 +20,12 @@ public class LeafunoApplication {
 	static void main(String[] args) {
 		Application.launch(FxApplication.class, args);
 	}
+    @Bean
+    Clock applicationClock() {
+        return Clock.systemDefaultZone();
+    }
 
-	@Bean
+    @Bean
     CommandLineRunner printPlantSpecies(PlantSpeciesService plantSpeciesService) {
 		return args -> {
 			plantSpeciesService.getAllSpecies().forEach(species ->

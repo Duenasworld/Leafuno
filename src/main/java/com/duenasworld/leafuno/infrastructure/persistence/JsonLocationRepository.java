@@ -17,12 +17,16 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-/** Implements location operations using an in-memory list backed by a JSON file. */
+/**
+ * Implements location operations using an in-memory list backed by a JSON file.
+ * @implNote Requirement traceability: FA-01, FA-02, FA-03, FA-15, FA-16, FA-19, NFA-02, NFA-03, NFA-08, NFA-09.
+ */
 @Repository
 public class JsonLocationRepository implements LocationRepository {
 
     private final JsonEntityList<Location> locations;
 
+    /** @implNote Requirement traceability: FA-15, FA-16, NFA-02, NFA-08, NFA-09. */
     public JsonLocationRepository(@Value("${app.user.data-storage-location}") File folder,
                                   @Value("${app.user.data-storage-location-archive}") File archiveFolder,
                                   ObjectMapper mapper) {
@@ -33,12 +37,16 @@ public class JsonLocationRepository implements LocationRepository {
                 Location::getId, LocationKey::of);
     }
 
+    /** @implNote Requirement traceability: FA-15, FA-18, FA-19, NFA-03. */
     @Override public List<UserMessage> load() { return locations.load(); }
+    /** @implNote Requirement traceability: FA-01, FA-02, FA-03, FA-07, FA-13, NFA-03. */
     @Override public List<Location> findAllLocations() { return locations.findAll(); }
+    /** @implNote Requirement traceability: FA-02, FA-03, FA-04, FA-05. */
     @Override public Optional<Location> findLocationById(String id) { return locations.findById(id); }
 
 
     @Override
+    /** @implNote Requirement traceability: FA-01, FA-16, FA-19, NFA-02. */
     public List<UserMessage> addLocation(Location location) {
         ChangeResult r = locations.add(location);
         return switch (r.outcome()) {
@@ -54,6 +62,7 @@ public class JsonLocationRepository implements LocationRepository {
         };
     }
     @Override
+    /** @implNote Requirement traceability: FA-02, FA-16, FA-19, NFA-02. */
     public CRUDResult<Location> updateLocation(Location location, LocationUpdateDeleteInput input) {
         Location  locationToUpdate = new Location();
 
@@ -84,6 +93,7 @@ public class JsonLocationRepository implements LocationRepository {
         };
     }
     @Override
+    /** @implNote Requirement traceability: FA-03, FA-16, FA-19, NFA-02. */
     public CRUDResult<Location> deleteLocation(Location location, String modifiedBy) {
         ChangeResult r = locations.delete(location);
         return switch (r.outcome()) {
@@ -95,6 +105,9 @@ public class JsonLocationRepository implements LocationRepository {
             case DUPLICATE -> throw new IllegalStateException("delete cannot return DUPLICATE");
         };
     }
+    /** Normalized uniqueness key for a location.
+     * @implNote Requirement traceability: FA-01, FA-02.
+     */
     private record LocationKey(String roomName, String spotName) {
         static JsonLocationRepository.LocationKey of(Location l) {
             String name = l.getRoomName() == null ? ""

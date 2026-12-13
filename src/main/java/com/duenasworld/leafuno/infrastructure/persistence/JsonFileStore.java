@@ -19,6 +19,7 @@ import java.util.List;
  * The new content is written to a .tmp file first, the previous file is kept as .bak,
  * and only then the .tmp file becomes the valid file. A failed save leaves the last
  * valid file untouched.
+ * @implNote Requirement traceability: FA-16, FA-19, NFA-02, NFA-08, NFA-09.
  * <p>
  * This class does not know any domain classes; plants and locations differ only in
  * file name and operation context supplied through {@link JsonFileTarget}.
@@ -37,6 +38,7 @@ public class JsonFileStore<T> {
     private final JsonFileTarget target;
     private final OccuredAt occuredAt;
 
+    /** @implNote Requirement traceability: FA-16, NFA-02, NFA-08. */
     protected JsonFileStore(JsonFileTarget target, OccuredAt occuredAt) {
         if (target.archiveFolder() == null) {
             throw new IllegalArgumentException("A store needs an archive folder");
@@ -50,6 +52,7 @@ public class JsonFileStore<T> {
      *
      * @param items all entries that should be stored (the complete list, not only new ones)
      * @return empty list on success, otherwise the error message of this call
+     * @implNote Requirement traceability: FA-16, FA-19, NFA-02.
      */
     public synchronized List<UserMessage> save(List<T> items) {
         try {
@@ -71,6 +74,7 @@ public class JsonFileStore<T> {
     }
 
     /** Returns the folder if it exists or could be created, otherwise throws a StoreFailure. */
+    /** @implNote Requirement traceability: FA-16, NFA-09, FA-19. */
     private File ensureDirectory(File dir) {
         if (dir.isDirectory()) return dir;
         if (dir.exists()) throw new StoreFailure(UserCode.FOLDER_IS_FILE, "Folder name: " + dir);
@@ -79,6 +83,7 @@ public class JsonFileStore<T> {
     }
 
     /** Finds the most likely reason why a folder could not be created. */
+    /** @implNote Requirement traceability: FA-19, NFA-09. */
     private UserCode reasonForMkdirsFailure(File dir) {
         File parent = dir.getParentFile();
         while (parent != null && !parent.exists()) parent = parent.getParentFile();
@@ -88,6 +93,7 @@ public class JsonFileStore<T> {
     }
 
     /** Serializes first and opens the file afterward, so a serialization error never leaves an empty file. */
+    /** @implNote Requirement traceability: FA-16, NFA-02. */
     private void write(File file, Object data) {
         try {
             String text = target.mapper().writeValueAsString(data);
@@ -101,6 +107,7 @@ public class JsonFileStore<T> {
     }
 
     /** Moves an existing .bak file into the archive folder with a timestamp. */
+    /** @implNote Requirement traceability: NFA-02. */
     private void archiveOldBackup(File bak, File archive) {
         if (!bak.exists()) return;
         File archived = new File(archive,
@@ -109,6 +116,7 @@ public class JsonFileStore<T> {
     }
 
     /** json becomes bak, tmp becomes json. If the second step fails, the old file is restored. */
+    /** @implNote Requirement traceability: NFA-02, FA-19. */
     private void replace(File json, File bak, File tmp) {
         boolean hadJson = json.exists();
         if (hadJson) renameTo(json, bak, RENAME);
@@ -124,6 +132,7 @@ public class JsonFileStore<T> {
     }
 
     /** Renames or moves a file and reports each failure reason with its own code. */
+    /** @implNote Requirement traceability: NFA-02, FA-19. */
     private void renameTo(File source, File destination, FileOp op) {
         String detail = "source=" + source.getAbsolutePath() + ", target=" + destination.getAbsolutePath();
         if (!source.exists()) throw new StoreFailure(op.sourceMissing(), detail);
@@ -135,10 +144,14 @@ public class JsonFileStore<T> {
         }
     }
 
-    /** The three error codes of one kind of file operation. */
+    /** The three error codes of one kind of file operation.
+     * @implNote Requirement traceability: NFA-02, FA-19.
+     */
     private record FileOp(UserCode sourceMissing, UserCode targetPresent, UserCode failed) { }
 
-    /** Internal signal that one step of a save failed; translated into a UserMessage in save(). */
+    /** Internal signal that one step of a save failed; translated into a UserMessage in save().
+     * @implNote Requirement traceability: NFA-02, FA-19.
+     */
     private static final class StoreFailure extends RuntimeException {
         private final UserCode code;
 

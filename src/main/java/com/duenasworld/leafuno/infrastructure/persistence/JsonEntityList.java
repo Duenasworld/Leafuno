@@ -9,7 +9,10 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 
-/** Keeps one entity type in memory and applies changes only after they are saved successfully. */
+/**
+ * Keeps one entity type in memory and applies changes only after they are saved successfully.
+ * @implNote Requirement traceability: FA-15, FA-16, NFA-02, NFA-03.
+ */
 final class JsonEntityList<T> {
 
     private final List<T> items = new ArrayList<>();
@@ -26,7 +29,9 @@ final class JsonEntityList<T> {
         this.keyOf = keyOf;
     }
 
-    /** Replaces the in-memory entries with the stored ones and returns all problems found. */
+    /** Replaces the in-memory entries with the stored ones and returns all problems found.
+     * @implNote Requirement traceability: FA-15, FA-18, FA-19, NFA-03.
+     */
     synchronized List<UserMessage> load() {
         LoadResult<T> result = loader.load();
         items.clear();
@@ -34,7 +39,9 @@ final class JsonEntityList<T> {
         return result.messages();
     }
 
-    /** Adds an entry; it appears in memory only after the file was saved successfully. */
+    /** Adds an entry; it appears in memory only after the file was saved successfully.
+     * @implNote Requirement traceability: FA-01, FA-04, FA-16, NFA-02, NFA-03.
+     */
     synchronized ChangeResult add(T item) {
         Object key = keyOf.apply(item);
 
@@ -47,7 +54,9 @@ final class JsonEntityList<T> {
         return saveAndApply(updated);
     }
 
-    /** Replaces the entry with the same plantId; memory changes only after a successful save. */
+    /** Replaces the entry with the same identifier; memory changes only after a successful save.
+     * @implNote Requirement traceability: FA-02, FA-05, FA-11, FA-16, NFA-02, NFA-03.
+     */
     synchronized ChangeResult replace(T item) {
         String id = idOf.apply(item);
 
@@ -68,7 +77,9 @@ final class JsonEntityList<T> {
         return saveAndApply(updated);
     }
 
-    /** Deletes the entry with the same plantId; memory changes only after a successful save. */
+    /** Deletes the entry with the same identifier; memory changes only after a successful save.
+     * @implNote Requirement traceability: FA-03, FA-06, FA-16, NFA-02, NFA-03.
+     */
     synchronized ChangeResult delete(T item) {
         String id = idOf.apply(item);
 
@@ -86,14 +97,23 @@ final class JsonEntityList<T> {
         return saveAndApply(remaining);
     }
 
+    /** Returns an immutable snapshot of the current entries.
+     * @implNote Requirement traceability: FA-07, FA-12, FA-13, NFA-03.
+     */
     synchronized List<T> findAll() {
         return List.copyOf(items);
     }
 
+    /** Looks up one current entry by identifier.
+     * @implNote Requirement traceability: FA-02, FA-03, FA-05, FA-06, FA-11.
+     */
     synchronized Optional<T> findById(String id) {
         return items.stream().filter(item -> idOf.apply(item).equals(id)).findFirst();
     }
 
+    /** Persists a candidate list before replacing the visible in-memory state.
+     * @implNote Requirement traceability: FA-16, NFA-02, NFA-03, FA-19.
+     */
     private ChangeResult saveAndApply(List<T> updated) {
         List<UserMessage> messages = store.save(updated);
         if (!messages.isEmpty()) {

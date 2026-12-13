@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.File;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -21,15 +22,19 @@ import java.util.Optional;
 
 /**
  * Implements plant inventory operations using an in-memory list backed by a JSON file.
+ * @implNote Requirement traceability: FA-04, FA-05, FA-06, FA-11, FA-15, FA-16, FA-19, NFA-02, NFA-03, NFA-08, NFA-09.
  */
 @Repository
 public class JsonPlantRepository implements PlantRepository {
 
     private final JsonEntityList<Plant> plants;
+    private final Clock clock;
 
+    /** @implNote Requirement traceability: FA-15, FA-16, NFA-02, NFA-08, NFA-09. */
     public JsonPlantRepository(@Value("${app.user.data-storage-location}") File folder,
                                @Value("${app.user.data-storage-location-archive}") File archiveFolder,
-                               ObjectMapper mapper) {
+                               ObjectMapper mapper, Clock clock) {
+        this.clock = clock;
         JsonFileTarget target = new JsonFileTarget("plant", folder, archiveFolder, mapper);
         this.plants = new JsonEntityList<>(
                 new JsonFileStore<>(target, OccuredAt.SAVE_STORE_NEW_PLANT_ENTRY),
@@ -37,21 +42,25 @@ public class JsonPlantRepository implements PlantRepository {
                 Plant::getId, PlantKey::of);
     }
 
+    /** @implNote Requirement traceability: FA-15, FA-18, FA-19, NFA-03. */
     @Override
     public List<UserMessage> load() {
         return plants.load();
     }
 
+    /** @implNote Requirement traceability: FA-04, FA-05, FA-06, FA-07, FA-12, FA-13, NFA-03. */
     @Override
     public List<Plant> findAllPlants() {
         return plants.findAll();
     }
 
+    /** @implNote Requirement traceability: FA-05, FA-06, FA-11. */
     @Override
     public Optional<Plant> findPlantById(String id) {
         return plants.findById(id);
     }
 
+    /** @implNote Requirement traceability: FA-04, FA-16, FA-19, NFA-02. */
     @Override
     public List<UserMessage> addPlant(Plant plant) {
         ChangeResult r = plants.add(plant);
@@ -68,6 +77,7 @@ public class JsonPlantRepository implements PlantRepository {
         };
     }
 
+    /** @implNote Requirement traceability: FA-05, FA-16, FA-19, NFA-02. */
     @Override
     public CRUDResult<Plant> updatePlant(Plant plant, PlantUpdateDeleteInput input) {
         Plant plantToUpdate = new Plant();
@@ -105,13 +115,14 @@ public class JsonPlantRepository implements PlantRepository {
         };
     }
 
+    /** @implNote Requirement traceability: FA-11, FA-16, FA-19, NFA-02. */
     @Override
     public CRUDResult<Plant> updatePlantWateringDate(Plant plant, PlantWateringConfirmationInput input) {
         Plant plantToUpdate = new Plant();
 
         // Set new values
         plantToUpdate.setLastWateredDate(
-                input.lastWateringDate().orElseGet(LocalDate::now)
+                input.lastWateringDate().orElseGet(() -> LocalDate.now(clock))
         );
         plantToUpdate.setUpdatedBy(input.updatedBy());
         plantToUpdate.setChangeDateTime(LocalDateTime.now());
@@ -145,6 +156,7 @@ public class JsonPlantRepository implements PlantRepository {
 
     }
 
+    /** @implNote Requirement traceability: FA-06, FA-16, FA-19, NFA-02. */
     @Override
     public CRUDResult<Plant> deletePlant(Plant plant, String modifiedBy) {
         ChangeResult r = plants.delete(plant);
@@ -161,6 +173,9 @@ public class JsonPlantRepository implements PlantRepository {
         };
     }
 
+    /** Normalized duplicate key for a plant in a species and location.
+     * @implNote Requirement traceability: FA-04, FA-05.
+     */
     private record PlantKey(String name, String speciesId, String locationId) {
         static PlantKey of(Plant p) {
             String name = p.getPersonalName() == null ? ""

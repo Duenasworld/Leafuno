@@ -21,6 +21,7 @@ import org.springframework.stereotype.Repository;
 /**
  * Loads plant species from a configured classpath resource and provides read-only catalogue lookups.
  * Non-fatal loading problems are collected as {@link UserMessage} entries so the application can continue.
+ * @implNote Requirement traceability: FA-04, FA-09, FA-15, FA-19, NFA-09.
  *
  * @author Patricia Lüthi
  */
@@ -35,6 +36,7 @@ public class JsonPlantSpeciesDefaultRepository implements PlantSpeciesRepository
      *
      * @param catalogResourceLocation absolute classpath resource name, for example {@code /data/plant-species-seed.json}
      */
+    /** @implNote Requirement traceability: FA-15, FA-19, NFA-09. */
     public JsonPlantSpeciesDefaultRepository(
             @Value("${leafuno.plant-catalog.initial-data}") String catalogResourceLocation,
             ObjectMapper mapper
@@ -107,6 +109,7 @@ public class JsonPlantSpeciesDefaultRepository implements PlantSpeciesRepository
 
     /**
      * Returns all successfully loaded species.
+     * @implNote Requirement traceability: FA-04, FA-15.
      */
     @Override
     public List<PlantSpecies> findAllSpecies() {
@@ -115,6 +118,7 @@ public class JsonPlantSpeciesDefaultRepository implements PlantSpeciesRepository
 
     /**
      * Finds a species by its stable catalogue identifier.
+     * @implNote Requirement traceability: FA-04, FA-09.
      */
     @Override
     public Optional<PlantSpecies> findSpeciesById(String id) {
@@ -125,6 +129,7 @@ public class JsonPlantSpeciesDefaultRepository implements PlantSpeciesRepository
 
     /**
      * Returns non-fatal messages collected while loading the catalogue.
+     * @implNote Requirement traceability: FA-15, FA-19.
      */
     @Override
     public List<UserMessage> getMessages() {

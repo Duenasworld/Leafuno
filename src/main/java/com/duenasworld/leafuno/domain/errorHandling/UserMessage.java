@@ -1,7 +1,5 @@
 package com.duenasworld.leafuno.domain.errorHandling;
 
-import org.apache.catalina.User;
-
 /**
  * Carries a machine-readable user message type and code, with optional context for the presentation layer.
  * The localized text is resolved by the UI, not stored in this object.
