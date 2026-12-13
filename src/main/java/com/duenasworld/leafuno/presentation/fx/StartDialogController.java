@@ -56,6 +56,9 @@ public class StartDialogController {
 
         File chosen = chooser.showDialog(dataFolderField.getScene().getWindow());
         if (chosen != null) {
+            if (!chosen.getName().equalsIgnoreCase("Leafuno")) {
+                chosen = new File(chosen, "Leafuno");
+            }
             dataFolderField.setText(chosen.getAbsolutePath());
         }
     }
@@ -79,8 +82,12 @@ public class StartDialogController {
             return;
         }
         File folder = new File(folderText);
-        if (!settingsFile.isInUserHome(folder)) {
-            showError("Der Speicherort muss in deinem Benutzerordner liegen.");
+        if (!folder.isAbsolute()) {
+            showError("Bitte gib einen vollständigen Pfad an.");
+            return;
+        }
+        if (!isUsableFolder(folder)) {
+            showError("In diesen Ordner kann nicht geschrieben werden.");
             return;
         }
 
@@ -95,6 +102,22 @@ public class StartDialogController {
 
         saved = true;
         closeWindow();
+    }
+
+    /** Legt den Ordner bei Bedarf an und prüft mit einer Testdatei, ob man darin schreiben kann. */
+    private boolean isUsableFolder(File folder) {
+        if (!folder.isDirectory() && !folder.mkdirs()) {
+            return false;
+        }
+        try {
+            File probe = File.createTempFile("write-test", null, folder);
+            if (!probe.delete()) {
+                probe.deleteOnExit();
+            }
+            return true;
+        } catch (IOException exception) {
+            return false;
+        }
     }
 
     /** Schliesst den Dialog, ohne zu speichern. */
