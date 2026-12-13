@@ -74,20 +74,11 @@ public class LocationDialogController {
     }
 
     private String formatLightLevel(LightLevel lightLevel) {
-        return switch (lightLevel) {
-            case SHADE -> "schattig";
-            case PARTIAL_SHADE -> "halbschattig";
-            case BRIGHT -> "hell";
-            case DIRECT_SUN -> "sonnig";
-        };
+        return DisplayTexts.text("lightLevel", lightLevel);
     }
 
-    private String formatTemperatureLevel(TemperatureLevel level) {
-        return switch (level) {
-            case COOL -> "kühl";
-            case NORMAL -> "normal";
-            case WARM -> "warm";
-        };
+    private String formatTemperatureLevel(TemperatureLevel temperatureLevel) {
+      return  DisplayTexts.text("temperatureLevel", temperatureLevel);
     }
 
     @FXML
