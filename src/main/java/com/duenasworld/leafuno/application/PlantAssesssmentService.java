@@ -21,7 +21,7 @@ import java.util.Optional;
  * @implNote Requirement traceability: FA-08, FA-09, FA-10, FA-12, FA-19, NFA-07.
  */
 @Service
-public class PlantAsesssmentService {
+public class PlantAssesssmentService {
 
     private final PlantSpeciesService catalog;
     private final LocationRepository locationRepository;
@@ -34,7 +34,7 @@ public class PlantAsesssmentService {
     /**
      * Creates the coordinator with the data sources required for assessment lookups.
      */
-    public PlantAsesssmentService(PlantSpeciesService catalog, LocationRepository locationRepository, PlantRepository plantRepository, Clock clock) {
+    public PlantAssesssmentService(PlantSpeciesService catalog, LocationRepository locationRepository, PlantRepository plantRepository, Clock clock) {
         this.catalog = catalog;
         this.locationRepository = locationRepository;
         this.plantRepository = plantRepository;

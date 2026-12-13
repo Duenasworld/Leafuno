@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /** Tests application-level assessment using plant, species, and location lookups. */
-class PlantAsesssmentServiceTest {
+class PlantAssesssmentServiceTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 13);
     private static final Clock TEST_CLOCK = Clock.fixed(
@@ -33,7 +33,7 @@ class PlantAsesssmentServiceTest {
         Plant plant = plant("species-1", "location-1");
         PlantSpecies species = species("species-1");
         Location location = location("location-1");
-        PlantAsesssmentService service = service(plant, species, location);
+        PlantAssesssmentService service = service(plant, species, location);
 
         assertEquals(new AssessmentResult(Suitability.SUITABLE, AssessmentReason.LIGHT_LEVEL_MATCH),
                 service.getLightAssessmentForPlant("plant-1"));
@@ -47,7 +47,7 @@ class PlantAsesssmentServiceTest {
     @Test
     void returnsNotAssessedWhenPlantLocationIsMissing() {
         Plant plant = plant("species-1", "missing-location");
-        PlantAsesssmentService service = service(plant, species("species-1"), null);
+        PlantAssesssmentService service = service(plant, species("species-1"), null);
 
         assertEquals(new AssessmentResult(Suitability.NOT_ASSESSED, AssessmentReason.PLANT_LOCATION_NOT_FOUND),
                 service.getLightAssessmentForPlant("plant-1"));
@@ -56,7 +56,7 @@ class PlantAsesssmentServiceTest {
     @Test
     void returnsNotAssessedWhenPlantSpeciesIsMissing() {
         Plant plant = plant("missing-species", "location-1");
-        PlantAsesssmentService service = service(plant, null, location("location-1"));
+        PlantAssesssmentService service = service(plant, null, location("location-1"));
 
         assertEquals(new AssessmentResult(Suitability.NOT_ASSESSED, AssessmentReason.PLANT_SPECIES_NOT_FOUND),
                 service.getTemperatureAssessmentForPlant("plant-1"));
@@ -64,7 +64,7 @@ class PlantAsesssmentServiceTest {
 
     @Test
     void throwsCodedExceptionWhenPlantDoesNotExist() {
-        PlantAsesssmentService service = service(plant("species-1", "location-1"), species("species-1"),
+        PlantAssesssmentService service = service(plant("species-1", "location-1"), species("species-1"),
                 location("location-1"));
 
         SystemException exception = assertThrows(SystemException.class,
@@ -75,7 +75,7 @@ class PlantAsesssmentServiceTest {
 
     @Test
     void usesLocationLevelsForWateringState() {
-        PlantAsesssmentService service = service(plant("species-1", "location-1"), species("species-1"),
+        PlantAssesssmentService service = service(plant("species-1", "location-1"), species("species-1"),
                 location("location-1"));
 
         var result = service.getPlantWateringStateForAllPlants();
@@ -88,7 +88,7 @@ class PlantAsesssmentServiceTest {
 
     @Test
     void returnsUnknownWateringStateAndWarningWhenSpeciesIsMissing() {
-        PlantAsesssmentService service = service(plant("missing-species", "location-1"), null,
+        PlantAssesssmentService service = service(plant("missing-species", "location-1"), null,
                 location("location-1"));
 
         var result = service.getPlantWateringStateForAllPlants();
@@ -102,7 +102,7 @@ class PlantAsesssmentServiceTest {
 
     @Test
     void returnsUnknownWateringStateAndWarningWhenLocationIsMissing() {
-        PlantAsesssmentService service = service(
+        PlantAssesssmentService service = service(
                 plant("species-1", "missing-location"), species("species-1"), null);
 
         var result = service.getPlantWateringStateForAllPlants();
@@ -112,7 +112,7 @@ class PlantAsesssmentServiceTest {
         assertEquals(UserCode.WATERING_STATE_LOCATION_NOT_FOUND,
                 result.userMessages().getFirst().getErrorCode());
     }
-    private PlantAsesssmentService service(Plant plant, PlantSpecies species, Location location) {
+    private PlantAssesssmentService service(Plant plant, PlantSpecies species, Location location) {
         PlantRepository plants = new PlantRepository() {
             @Override public List<UserMessage> load() { return List.of(); }
             @Override public List<Plant> findAllPlants() { return List.of(plant); }
@@ -166,7 +166,7 @@ class PlantAsesssmentServiceTest {
             @Override public List<UserMessage> updatePlantSpecies(PlantSpecies item) { return List.of(); }
             @Override public List<UserMessage> deletePlantSpecies(PlantSpecies item) { return List.of(); }
         };
-        return new PlantAsesssmentService(
+        return new PlantAssesssmentService(
                 new PlantSpeciesService(defaults, userSpecies), locations, plants, TEST_CLOCK);
     }
 
