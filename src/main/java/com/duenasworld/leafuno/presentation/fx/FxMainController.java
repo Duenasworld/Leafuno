@@ -117,7 +117,7 @@ public class FxMainController {
             speciesSelectionLabel.setText("Beim Laden der Daten sind Probleme aufgetreten.");
         }
 
-        locationListView.setCellFactory(list -> new ListCell<Location>() {
+        locationListView.setCellFactory(list -> new ListCell<>() {
             protected void updateItem(Location item, boolean empty) {
                 super.updateItem(item, empty);
                 setText(empty || item == null ? null : formatLocation(item));

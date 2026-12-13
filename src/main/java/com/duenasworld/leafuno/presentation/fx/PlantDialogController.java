@@ -55,7 +55,7 @@ public class PlantDialogController {
         this.plantSpeciesService = plantSpeciesService;
         this.locationService = locationService;
         this.userName = userName;
-        speciesBox.setConverter(new StringConverter<PlantSpecies>() {
+        speciesBox.setConverter(new StringConverter<>() {
             public String toString(PlantSpecies species) {
                 return species == null ? "" : species.getName();
             }
@@ -65,7 +65,7 @@ public class PlantDialogController {
             }
         });
         speciesBox.getItems().setAll(plantSpeciesService.getAllSpecies());
-        locationBox.setConverter(new StringConverter<Location>() {
+        locationBox.setConverter(new StringConverter<>() {
             public String toString(Location location) {
                 if (location == null) {
                     return "";

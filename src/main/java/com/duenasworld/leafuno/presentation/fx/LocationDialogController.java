@@ -43,7 +43,7 @@ public class LocationDialogController {
 
     @FXML
     private void initialize() {
-        lightLevelBox.setConverter(new StringConverter<LightLevel>() {
+        lightLevelBox.setConverter(new StringConverter<>() {
             @Override
             public String toString(LightLevel level) {
                 return level == null ? "" : formatLightLevel(level);
@@ -54,7 +54,7 @@ public class LocationDialogController {
             }
         });
 
-        temperatureLevelBox.setConverter(new StringConverter<TemperatureLevel>() {
+        temperatureLevelBox.setConverter(new StringConverter<>() {
             @Override
             public String toString(TemperatureLevel level) {
                 return level == null ? "" : formatTemperatureLevel(level);
