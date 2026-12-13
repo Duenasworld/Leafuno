@@ -10,6 +10,7 @@ import com.duenasworld.leafuno.domain.model.Suitability;
  * at its location.
  *
  * @author Patricia Lüthi
+ * @implNote Requirement traceability: FA-08, NFA-07.
  */
 public class LightAssessment {
 
@@ -19,6 +20,7 @@ public class LightAssessment {
      * @param lightRequirement the preferred light level of the species
      * @param locationLight the selected light level of the location
      * @return the suitability status and a language-neutral reason code
+     * @implNote Requirement traceability: FA-08, NFA-07.
      */
     public AssessmentResult assess(
             LightLevel lightRequirement,
@@ -69,11 +71,20 @@ public class LightAssessment {
     }
 
     /**
-     * Assigns each light level an ordered rank for comparing differences.
+     * Represents the light level of a location and its effect on the care interval.
      *
-     * @param level the light level to rank
-     * @return the rank of the light level, from shade to direct sunlight
+     * <table>
+     *   <caption>Light levels and interval factors</caption>
+     *   <tr><th>Light Level</th><th>Level</th><th>Factor</th><th>Effect</th></tr>
+     *   <tr><td>shade ({@code SHADE})</td><td>{@code 1}</td><td>{@code 1.2}</td><td>Extend interval</td></tr>
+     *   <tr><td>partial shade ({@code PARTIAL_SHADE})</td><td>{@code 2}</td><td>{@code 1.0}</td><td>Base interval</td></tr>
+     *   <tr><td>bright ({@code BRIGHT})</td><td>{@code 3}</td><td>{@code 0.9}</td><td>Shorten interval</td></tr>
+     *   <tr><td>direct sun ({@code DIRECT_SUN})</td><td>{@code 4}</td><td>{@code 0.8}</td><td>Shorten more strongly</td></tr>
+     * </table>
+     * @param level Light Level
+     * @return rank for multiplication
      */
+
     private int rank(LightLevel level) {
         return switch (level) {
             case SHADE -> 0;

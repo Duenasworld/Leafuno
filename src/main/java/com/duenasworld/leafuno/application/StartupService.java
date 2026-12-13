@@ -7,7 +7,10 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Loads startup data in dependency order and combines all non-fatal loading messages. */
+/**
+ * Loads startup data in dependency order and combines all non-fatal loading messages.
+ * @implNote Requirement traceability: FA-15, FA-19, NFA-02.
+ */
 @Service
 public class StartupService {
 
@@ -22,6 +25,9 @@ public class StartupService {
         this.plantRepository = plantRepository;
     }
 
+    /** Loads species, locations, and plants before the UI consumes the result.
+     * @implNote Requirement traceability: FA-15, FA-19, NFA-02.
+     */
     public LoadAllDataResult loadAllDataAtStart() {
         List<UserMessage> messages = new ArrayList<>(catalog.getMessages());
         messages.addAll(locationRepository.load());   // locations first: plants refer to them

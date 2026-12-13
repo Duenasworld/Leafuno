@@ -1,5 +1,6 @@
 package com.duenasworld.leafuno.domain.model;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -35,9 +36,10 @@ public class Plant {
      * @param personalName the name chosen by the user
      * @param plantSpeciesId the identifier of the plant species
      * @param locationId the identifier of the location
-     * @param lastWateredDate the last watering date; defaults to today if {@code null}
+     * @param lastWateredDate the last watering date; defaults to today from the supplied clock if {@code null}
      * @param ownNotes optional notes entered by the user
      * @param userName the user who created the plant
+     * @param clock time source used for the default date and creation timestamps
      * @return the newly created plant with a generated identifier
      */
     public static Plant createNew(
@@ -46,17 +48,18 @@ public class Plant {
             String locationId,
             LocalDate lastWateredDate,
             String ownNotes,
-            String userName
+            String userName,
+            Clock clock
     ) {
         Plant plant = new Plant();
         plant.id = UUID.randomUUID().toString();
         plant.personalName = personalName;
         plant.plantSpeciesId = plantSpeciesId;
         plant.locationId = locationId;
-        plant.lastWateredDate = lastWateredDate != null ? lastWateredDate : LocalDate.now();
+        plant.lastWateredDate = lastWateredDate != null ? lastWateredDate : LocalDate.now(clock);
         plant.plantNotes = ownNotes;
-        plant.creationDateTime = LocalDateTime.now();
-        plant.changeDateTime = LocalDateTime.now();
+        plant.creationDateTime = LocalDateTime.now(clock);
+        plant.changeDateTime = LocalDateTime.now(clock);
         plant.createdBy = userName;
         plant.updatedBy = userName;
         return plant;
@@ -68,7 +71,7 @@ public class Plant {
 
     /**
      * Restores the identifier from stored data.
-     * New plants should be created with {@link #createNew(String, String, String, LocalDate, String, String)}.
+     * New plants should be created with {@link #createNew(String, String, String, LocalDate, String, String, Clock)}.
      *
      * @param id the identifier read from stored data
      */

@@ -12,7 +12,9 @@ import tools.jackson.databind.ObjectMapper;
 import java.io.File;
 import java.io.FileWriter;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -26,6 +28,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Checks JSON persistence and lookup behavior for individual plants. */
 class JsonPlantRepositoryTest {
+
+    private static final LocalDate TODAY = LocalDate.of(2026, 12, 13);
+    private static final Clock TEST_CLOCK = Clock.fixed(
+            TODAY.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC);
+
 
     @TempDir
     File tempDirectory;
@@ -184,7 +191,7 @@ class JsonPlantRepositoryTest {
         JsonPlantRepository repository = repository(dataFolder, archiveFolder);
         Plant original = completePlant("plant-watered", "Moni");
         assertTrue(repository.addPlant(original).isEmpty());
-        LocalDate wateredDate = LocalDate.now().minusDays(1);
+        LocalDate wateredDate = TODAY.minusDays(1);
         PlantWateringConfirmationInput input = new PlantWateringConfirmationInput(
                 original.getId(), "Patricia", Optional.of(wateredDate));
 
@@ -220,7 +227,7 @@ class JsonPlantRepositoryTest {
         CRUDResult<Plant> result = repository.updatePlantWateringDate(original, input);
 
         assertTrue(result.userMessages().isEmpty());
-        assertEquals(LocalDate.now(), result.entity().getLastWateredDate());
+        assertEquals(TODAY, result.entity().getLastWateredDate());
         assertEquals("plant-watered-today", result.entity().getId());
     }
 
@@ -346,7 +353,7 @@ class JsonPlantRepositoryTest {
     }
 
     private JsonPlantRepository repository(File dataFolder, File archiveFolder) {
-        return new JsonPlantRepository(dataFolder, archiveFolder, new ObjectMapper());
+        return new JsonPlantRepository(dataFolder, archiveFolder, new ObjectMapper(), TEST_CLOCK);
     }
 
     private Plant plant(String id, String name) {

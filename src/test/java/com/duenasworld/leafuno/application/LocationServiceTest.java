@@ -5,12 +5,16 @@ import com.duenasworld.leafuno.application.dto.LocationCreateInput;
 import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
 import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
 import com.duenasworld.leafuno.application.dto.PlantWateringConfirmationInput;
+import com.duenasworld.leafuno.domain.errorHandling.OccuredAt;
+import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.LightLevel;
 import com.duenasworld.leafuno.domain.model.Location;
 import com.duenasworld.leafuno.domain.model.Plant;
 import com.duenasworld.leafuno.domain.model.TemperatureLevel;
 import org.junit.jupiter.api.Test;
+
+import java.time.Clock;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -79,6 +83,54 @@ class LocationServiceTest {
     }
 
     @Test
+    void rejectsLocationWithBlankRequiredNamesBeforeSaving() {
+        FakeLocationRepository repository = new FakeLocationRepository();
+        LocationCreateInput input = new LocationCreateInput(
+                " ", "", LightLevel.BRIGHT, TemperatureLevel.NORMAL, null, "Patricia");
+
+        CRUDResult<Location> result = service(repository).createLocation(input);
+
+        assertNull(result.entity());
+        assertEquals(1, result.userMessages().size());
+        assertEquals(UserCode.INPUT_DATA_MISSING, result.userMessages().getFirst().getErrorCode());
+        assertEquals(OccuredAt.LOCATION_CREATE_PROCESS, result.userMessages().getFirst().getOccuredAt());
+        assertEquals(0, repository.addCalls);
+    }
+
+    @Test
+    void rejectsLocationNameLongerThanFortyCharactersBeforeSaving() {
+        FakeLocationRepository repository = new FakeLocationRepository();
+        LocationCreateInput input = new LocationCreateInput(
+                "a".repeat(41), "Window", LightLevel.BRIGHT,
+                TemperatureLevel.NORMAL, null, "Patricia");
+
+        CRUDResult<Location> result = service(repository).createLocation(input);
+
+        assertNull(result.entity());
+        assertEquals(1, result.userMessages().size());
+        assertEquals(UserCode.NAME_TOO_LONG, result.userMessages().getFirst().getErrorCode());
+        assertEquals(OccuredAt.LOCATION_CREATE_PROCESS, result.userMessages().getFirst().getOccuredAt());
+        assertEquals(0, repository.addCalls);
+    }
+
+    @Test
+    void acceptsLocationNamesAtFortyCharacterLimit() {
+        FakeLocationRepository repository = new FakeLocationRepository();
+        String roomName = "r".repeat(40);
+        String spotName = "s".repeat(40);
+        LocationCreateInput input = new LocationCreateInput(
+                roomName, spotName, LightLevel.BRIGHT, TemperatureLevel.NORMAL, null, "Patricia");
+
+        CRUDResult<Location> result = service(repository).createLocation(input);
+
+        assertNotNull(result.entity());
+        assertEquals(roomName, result.entity().getRoomName());
+        assertEquals(spotName, result.entity().getSpotName());
+        assertEquals(1, repository.addCalls);
+        assertTrue(result.userMessages().isEmpty());
+    }
+
+    @Test
     void updatesExistingLocationThroughRepository() {
         FakeLocationRepository repository = new FakeLocationRepository();
         Location existing = location("location-1", "Old room", "Old spot");
@@ -113,6 +165,24 @@ class LocationServiceTest {
     }
 
     @Test
+    void rejectsInvalidLocationValuesOnUpdateBeforeCallingRepository() {
+        FakeLocationRepository repository = new FakeLocationRepository();
+        repository.locations.add(location("location-1", "Old room", "Old spot"));
+        LocationUpdateDeleteInput input = new LocationUpdateDeleteInput(
+                "location-1", " ", "s".repeat(41), LightLevel.BRIGHT,
+                TemperatureLevel.NORMAL, "Patricia");
+
+        CRUDResult<Location> result = service(repository).updateLocation(input);
+
+        assertNull(result.entity());
+        assertEquals(List.of(UserCode.INPUT_DATA_MISSING, UserCode.NAME_TOO_LONG),
+                result.userMessages().stream().map(UserMessage::getErrorCode).toList());
+        assertTrue(result.userMessages().stream()
+                .allMatch(message -> message.getOccuredAt() == OccuredAt.LOCATION_UPDATE_PROCESS));
+        assertEquals(0, repository.updateCalls);
+    }
+
+    @Test
     void deletesLocationWhenNoPlantsAreAssigned() {
         FakeLocationRepository repository = new FakeLocationRepository();
         repository.locations.add(location("location-1", "Living room", "Window"));
@@ -133,11 +203,11 @@ class LocationServiceTest {
         locationRepository.locations.add(location("location-1", "Living room", "Window"));
         FakePlantRepository plantRepository = new FakePlantRepository();
         plantRepository.plants.add(Plant.createNew("Moni", "monstera_deliciosa", "location-1",
-                null, null, "Patricia"));
+                null, null, "Patricia", Clock.systemDefaultZone()));
         plantRepository.plants.add(Plant.createNew("Pilea", "pilea_peperomioides", "location-1",
-                null, null, "Patricia"));
+                null, null, "Patricia", Clock.systemDefaultZone()));
 
-        CRUDResult<Location> result = new LocationService(locationRepository, plantRepository)
+        CRUDResult<Location> result = service(locationRepository, plantRepository)
                 .deleteLocation(new LocationUpdateDeleteInput("location-1", "Living room", "Window",
                         LightLevel.BRIGHT, TemperatureLevel.NORMAL, "Patricia"));
 
@@ -169,11 +239,19 @@ class LocationServiceTest {
     }
 
     private static LocationService service(FakeLocationRepository repository) {
-        return new LocationService(repository, new FakePlantRepository());
+        return service(repository, new FakePlantRepository());
+    }
+
+    private static LocationService service(
+            FakeLocationRepository locationRepository,
+            FakePlantRepository plantRepository
+    ) {
+        return new LocationService(locationRepository, plantRepository, new LocationValidatorService());
     }
 
     private static final class FakeLocationRepository implements LocationRepository {
         private final List<Location> locations = new ArrayList<>();
+        private int addCalls;
         private int updateCalls;
         private int deleteCalls;
 
@@ -194,6 +272,7 @@ class LocationServiceTest {
 
         @Override
         public List<UserMessage> addLocation(Location location) {
+            addCalls++;
             locations.add(location);
             return List.of();
         }

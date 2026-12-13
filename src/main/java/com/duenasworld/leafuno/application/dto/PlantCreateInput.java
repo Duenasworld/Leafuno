@@ -4,6 +4,7 @@ import java.time.LocalDate;
 
 /**
  * Contains the values required to create a plant from an application request.
+ * @implNote Requirement traceability: FA-04.
  */
 public record PlantCreateInput(
         String personalName,

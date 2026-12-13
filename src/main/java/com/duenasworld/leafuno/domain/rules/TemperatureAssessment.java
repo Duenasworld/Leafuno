@@ -10,6 +10,7 @@ import com.duenasworld.leafuno.domain.model.TemperatureLevel;
  * temperature level at its location.
  *
  * @author Patricia Lüthi
+ * @implNote Requirement traceability: FA-09, NFA-07.
  */
 public class TemperatureAssessment {
 
@@ -19,6 +20,7 @@ public class TemperatureAssessment {
      * @param temperatureRequirement the preferred temperature level of the species
      * @param locationTemperature the selected temperature level of the location
      * @return the suitability status and a language-neutral reason code
+     * @implNote Requirement traceability: FA-09, NFA-07.
      */
     public AssessmentResult assess(
             TemperatureLevel temperatureRequirement,
@@ -69,10 +71,17 @@ public class TemperatureAssessment {
     }
 
     /**
-     * Assigns each temperature level an ordered rank for comparing differences.
+     * Represents the temperature level and its effect on the care interval.
      *
-     * @param level the temperature level to rank
-     * @return the rank of the temperature level, from cool to warm
+     * <table>
+     *   <caption>Temperature levels and interval factors</caption>
+     *   <tr><th>Temperature Level</th><th>Reference Range</th><th>Factor</th><th>Effect</th></tr>
+     *   <tr><td>cool ({@code COOL})</td><td>below 18 °C</td><td>1.15</td><td>Extend interval</td></tr>
+     *   <tr><td>normal ({@code NORMAL})</td><td>18–22 °C</td><td>1.0</td><td>Unchanged</td></tr>
+     *   <tr><td>warm ({@code WARM})</td><td>above 22 °C</td><td>0.9</td><td>Shorten interval</td></tr>
+     * </table>
+     * @param level Temperature Level
+     * @return rank for calculation
      */
     private int rank(TemperatureLevel level) {
         return switch (level) {

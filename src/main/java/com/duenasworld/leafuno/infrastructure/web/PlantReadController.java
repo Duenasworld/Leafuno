@@ -1,6 +1,6 @@
 package com.duenasworld.leafuno.infrastructure.web;
 
-import com.duenasworld.leafuno.application.DataAssessment;
+import com.duenasworld.leafuno.application.PlantAsesssmentService;
 import com.duenasworld.leafuno.application.LocationService;
 import com.duenasworld.leafuno.application.PlantService;
 import com.duenasworld.leafuno.application.PlantSpeciesService;
@@ -30,18 +30,18 @@ public class PlantReadController {
     private final PlantService plantService;
     private final LocationService locationService;
     private final PlantSpeciesService plantSpeciesService;
-    private final DataAssessment dataAssessment;
+    private final PlantAsesssmentService plantAsesssmentService;
     private final StartupService startupService;
 
     public PlantReadController(PlantService plantService,
                                LocationService locationService,
                                PlantSpeciesService plantSpeciesService,
-                               DataAssessment dataAssessment,
+                               PlantAsesssmentService plantAsesssmentService,
                                StartupService startupService) {
         this.plantService = plantService;
         this.locationService = locationService;
         this.plantSpeciesService = plantSpeciesService;
-        this.dataAssessment = dataAssessment;
+        this.plantAsesssmentService = plantAsesssmentService;
         this.startupService = startupService;
     }
 
@@ -75,20 +75,20 @@ public class PlantReadController {
 
     @GetMapping("/plant/temperature-requirement/{id}")
     public String getTemperatureRequirement(@PathVariable String id) {
-        return dataAssessment.getTemperatureRequirementForPlant(id).name();
+        return plantAsesssmentService.getTemperatureRequirementForPlant(id).name();
     }
     @GetMapping("/plant/assess-temperature-requirement/{id}")
     public AssessmentResult getTemperatureAssessment(@PathVariable String id) {
-        return dataAssessment.getTemperatureAssessmentForPlant(id);
+        return plantAsesssmentService.getTemperatureAssessmentForPlant(id);
     }
 
     @GetMapping("/plant/light-requirement/{id}")
     public String getLightRequirement(@PathVariable String id) {
-        return dataAssessment.getLightRequirementForPlant(id).name();
+        return plantAsesssmentService.getLightRequirementForPlant(id).name();
     }
     @GetMapping("/plant/assess-light-requirement/{id}")
     public AssessmentResult getLightAssessment(@PathVariable String id) {
-        return dataAssessment.getLightAssessmentForPlant(id);
+        return plantAsesssmentService.getLightAssessmentForPlant(id);
     }
 
     /** Returns messages collected while the species catalogue was loaded. */
