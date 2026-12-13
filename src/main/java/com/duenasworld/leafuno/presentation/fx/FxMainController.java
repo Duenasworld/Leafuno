@@ -161,40 +161,13 @@ public class FxMainController {
             TreeItem<String> locationNode = locationNodes.get(plant.getLocationId());
             if (locationNode != null) {
                 var assessment = dataAssessment.getLightAssessmentForPlant(plant.getId());
-                String lightStatus = switch (assessment.suitability()) {
-                    case SUITABLE -> "passt";
-                    case PARTIALLY_SUITABLE -> "bedingt";
-                    case NOT_SUITABLE -> "passt nicht";
-                    case NOT_ASSESSED -> "nicht bewertet";
-                };
-
-                String lightReason = switch (assessment.reason()) {
-                    case LIGHT_LEVEL_MATCH -> "Das licht passt zum Bedarf";
-                    case LIGHT_ONE_LEVEL_TOO_DARK, LIGHT_LEVEL_TOO_DARK -> "Der Standort ist dunkler als benötigt";
-                    case LIGHT_ONE_LEVEL_TOO_BRIGHT, LIGHT_LEVEL_TOO_BRIGHT -> "Der Standort ist heller als benötigt";
-                    case NO_LIGHT_REQUIREMENT -> "Der Lichtbedarf der Art fehlt";
-                    case NO_LOCATION_LIGHT_REQUIREMENT -> "Die Lichtstufe am Standort fehlt";
-                    default -> "Die Lichtbewertung ist nicht verfügbar";
-                };
+                String lightStatus = DisplayTexts.text("suitability", assessment.suitability());
+                String lightReason = DisplayTexts.text("reason", assessment.reason());
 
                 var temperatureAssessment = dataAssessment.getTemperatureAssessmentForPlant(plant.getId());
-                String temperatureStatus = switch (temperatureAssessment.suitability()) {
-                    case SUITABLE -> "passt";
-                    case PARTIALLY_SUITABLE -> "bedingt";
-                    case NOT_SUITABLE -> "passt nicht";
-                    case NOT_ASSESSED -> "nicht bewertet";
-                };
+                String temperatureStatus = DisplayTexts.text("suitability", temperatureAssessment.suitability());
+                String temperatureReason = DisplayTexts.text("reason", temperatureAssessment.reason());
 
-                String temperatureReason = switch (temperatureAssessment.reason()) {
-                    case TEMPERATURE_LEVEL_MATCH -> "Die Temperatur passt zum Bedarf";
-                    case TEMPERATURE_ONE_LEVEL_TOO_COLD, TEMPERATURE_LEVEL_TOO_COLD ->
-                            "Der Standort ist kühler als benötigt";
-                    case TEMPERATURE_ONE_LEVEL_TOO_WARM, TEMPERATURE_LEVEL_TOO_WARM ->
-                            "Der Standort ist wärmer als benötigt";
-                    case NO_TEMPERATURE_REQUIREMENT -> "Der Temperaturbedarf der Art fehlt";
-                    case NO_LOCATION_TEMPERATURE_LEVEL -> "Die Temperaturbewertung ist nicht verfügbar";
-                    default -> "Die Temperaturbewertung ist nicht verfügbar";
-                };
                 TreeItem<String> plantNode = new TreeItem<>(
                         label + ". Licht: " + lightStatus + " _ " + lightReason
                                 + " . Temperatur: " + temperatureStatus + " _" + temperatureReason
