@@ -5,7 +5,9 @@ import com.duenasworld.leafuno.application.LocationService;
 import com.duenasworld.leafuno.application.PlantService;
 import com.duenasworld.leafuno.application.PlantSpeciesService;
 import com.duenasworld.leafuno.application.StartupService;
+import com.duenasworld.leafuno.application.dto.CRUDResult;
 import com.duenasworld.leafuno.application.dto.LoadAllDataResult;
+import com.duenasworld.leafuno.application.dto.PlantWateringConfirmationInput;
 import com.duenasworld.leafuno.domain.model.Location;
 import com.duenasworld.leafuno.domain.model.Plant;
 import javafx.fxml.FXML;
@@ -23,6 +25,7 @@ import javafx.stage.Stage;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * FxMainController – der Fernbedienung der Oberfläche
@@ -123,6 +126,8 @@ public class FxMainController {
         refreshPlants();
         plantTreeView.getSelectionModel().selectedItemProperty().addListener((observable, oldNode, newNode) -> {
                     Plant plant = getSelectedPlant();
+                    // «Gegossen» ist nur aktiv, wenn eine Pflanze (nicht ein Standort) gewählt ist.
+                    wateredButton.setDisable(plant == null);
                     if (plant == null) {
                         wateringDetailsLabel.setText("Wähle eine Pflanze, um das letzte Giessdatum zu sehen.");
                     } else {
@@ -299,8 +304,8 @@ public class FxMainController {
         return confirmation.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
     }
 
-@FXML
-private void deleteSelectedPlant() {
+    @FXML
+    private void deleteSelectedPlant() {
     Plant plant = getSelectedPlant();
     if (plant == null) {
         new Alert(Alert.AlertType.INFORMATION,
@@ -314,5 +319,48 @@ private void deleteSelectedPlant() {
 
     new Alert(Alert.AlertType.INFORMATION,
             "Das Löschen ist noch nicht verfügbar. Die Pflanze bleibt im Bestand.").showAndWait();
-}
+    }
+
+    /**
+     * Setzt das Giessdatum der gewählten Pflanze auf heute («Gegossen»-Button).
+     */
+    @FXML
+    private void markSelectedPlantWatered() {
+        Plant plant = getSelectedPlant();
+        if (plant == null) {
+            new Alert(Alert.AlertType.INFORMATION,
+                    "Wähle unter „Meine Pflanzen“ eine Pflanze aus.").showAndWait();
+            return;
+        }
+
+        // Optional.empty(): kein eigenes Datum mitgeben, das Backend nimmt dann das heutige Datum.
+        PlantWateringConfirmationInput input =
+                new PlantWateringConfirmationInput(plant.getId(), userName, Optional.empty());
+        CRUDResult<Plant> result = plantService.setNewWateringDate(input);
+
+        // Leere Meldungsliste = gespeichert. Sonst Details ins Log und eine verständliche Meldung anzeigen.
+        if (!result.userMessages().isEmpty()) {
+            System.getLogger(FxMainController.class.getName())
+                    .log(System.Logger.Level.WARNING, "Giessdatum nicht gespeichert: " + result.userMessages());
+            new Alert(Alert.AlertType.ERROR,
+                    "Das Giessdatum konnte nicht gespeichert werden.").showAndWait();
+            return;
+        }
+
+        // Liste neu aufbauen und dieselbe Pflanze wieder auswählen, damit unten das neue Datum steht.
+        refreshPlants();
+        selectPlant(plant.getId());
+    }
+
+    /**
+     * Wählt die Pflanze mit dieser ID unter «Meine Pflanzen» aus.
+     */
+    private void selectPlant(String plantId) {
+        for (Map.Entry<TreeItem<String>, Plant> entry : plantsbyNode.entrySet()) {
+            if (entry.getValue().getId().equals(plantId)) {
+                plantTreeView.getSelectionModel().select(entry.getKey());
+                return;
+            }
+        }
+    }
 }
