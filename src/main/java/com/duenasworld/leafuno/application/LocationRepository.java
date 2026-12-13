@@ -4,7 +4,6 @@ import com.duenasworld.leafuno.application.dto.CRUDResult;
 import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.Location;
-import com.duenasworld.leafuno.domain.model.Plant;
 
 import java.util.List;
 import java.util.Optional;

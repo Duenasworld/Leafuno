@@ -3,7 +3,6 @@ package com.duenasworld.leafuno.application;
 import com.duenasworld.leafuno.application.dto.CRUDResult;
 import com.duenasworld.leafuno.application.dto.LocationCreateInput;
 import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
-import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
 import com.duenasworld.leafuno.domain.errorHandling.OccuredAt;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.model.Location;
@@ -11,10 +10,8 @@ import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.Plant;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * Coordinates the location use cases that are currently implemented.

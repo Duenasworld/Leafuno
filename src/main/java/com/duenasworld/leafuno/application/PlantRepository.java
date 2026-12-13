@@ -6,7 +6,6 @@ import com.duenasworld.leafuno.application.dto.PlantWateringConfirmationInput;
 import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.Plant;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
