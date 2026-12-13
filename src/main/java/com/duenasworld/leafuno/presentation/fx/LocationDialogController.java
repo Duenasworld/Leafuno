@@ -78,11 +78,7 @@ public class LocationDialogController {
     }
 
     private String formatTemperatureLevel(TemperatureLevel temperatureLevel) {
-      return  DisplayTexts.text("temperatureLevel", temperatureLevel);
-    }
-
-    @FXML
-    private void handleButtonAction() {
+        return DisplayTexts.text("temperatureLevel", temperatureLevel);
     }
 
     void fillForm(Location location) {

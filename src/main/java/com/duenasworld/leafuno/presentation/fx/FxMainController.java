@@ -321,9 +321,7 @@ public class FxMainController {
             return;
         }
 
-        /**
-         * Zum Löschen braucht das Backend die ID und wer löscht; die übrigen Werte geben wir unverändert mit.
-         */
+        // Zum Löschen braucht das Backend die ID und wer löscht; die übrigen Werte geben wir unverändert mit.
         PlantUpdateDeleteInput input = new PlantUpdateDeleteInput(
                 plant.getId(),
                 plant.getPersonalName(),
