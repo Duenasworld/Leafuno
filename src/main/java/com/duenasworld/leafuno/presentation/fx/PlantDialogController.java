@@ -18,6 +18,9 @@ import java.time.LocalDate;
 
 public class PlantDialogController {
 
+    // Höchstlänge für den Pflanzennamen, wird geprüft und in der Fehlermeldung angezeigt.
+    private static final int MAX_NAME_LENGTH = 40;
+
     @FXML
     TextField personalNameField;
 
@@ -86,7 +89,7 @@ public class PlantDialogController {
 
     void fillForm(Plant plant) {
 
-        savePlantButton.setText("Speichern");
+        savePlantButton.setText(DisplayTexts.text("ui.common.save"));
         savePlantButton.setDisable(true);
 
 
@@ -112,14 +115,14 @@ public class PlantDialogController {
 
         if (name.isBlank()) {
             new Alert(Alert.AlertType.WARNING,
-                    "Bitte gib einen Pflanzennamen ein").showAndWait();
+                    DisplayTexts.text("ui.plant.error.nameMissing")).showAndWait();
             return;
 
         }
 
-        if (name.length() > 40) {
+        if (name.length() > MAX_NAME_LENGTH) {
             new Alert(Alert.AlertType.WARNING,
-                    "Der Pflanzenname darf höchstens 40 Zeichen lang sein.").showAndWait();
+                    DisplayTexts.format("ui.plant.error.nameTooLong", MAX_NAME_LENGTH)).showAndWait();
             return;
         }
 
@@ -129,7 +132,7 @@ public class PlantDialogController {
 
         if (lastWateredDate != null && lastWateredDate.isAfter(LocalDate.now())) {
             new Alert(Alert.AlertType.WARNING,
-                    "Das letzte Giessdatum darf nicht in der Zukunft liegen.").showAndWait();
+                    DisplayTexts.text("ui.plant.error.wateredInFuture")).showAndWait();
             return;
         }
 
@@ -137,7 +140,7 @@ public class PlantDialogController {
 
         if (species == null || location == null) {
             new Alert(Alert.AlertType.WARNING,
-                    "Bitte wähle eine Pflanzenart und einen Standort.").showAndWait();
+                    DisplayTexts.text("ui.plant.error.speciesOrLocationMissing")).showAndWait();
             return;
         }
         PlantCreateInput input = new PlantCreateInput(
@@ -152,7 +155,7 @@ public class PlantDialogController {
             System.getLogger(PlantDialogController.class.getName())
                     .log(System.Logger.Level.ERROR, "Pflanze konnte nicht gespeichert werden.", exception);
             new Alert(Alert.AlertType.ERROR,
-                    "Die Pflanze konnte nicht gespeichert werden.").showAndWait();
+                    DisplayTexts.text("ui.plant.error.saveFailed")).showAndWait();
             return;
         }
 
@@ -162,7 +165,7 @@ public class PlantDialogController {
             System.getLogger(PlantDialogController.class.getName())
                     .log(System.Logger.Level.WARNING, "Pflanze nicht gespeichert: " + result.userMessages());
             new Alert(Alert.AlertType.ERROR,
-                    "Die Pflanze konnte nicht gespeichert werden.").showAndWait();
+                    DisplayTexts.text("ui.plant.error.saveFailed")).showAndWait();
             return;
         }
 

@@ -267,10 +267,11 @@ public class FxMainController {
 
     private void showPlantDialog(Plant plant) throws IOException {
 
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/plant-dialog.fxml"));
+        // Mit der Sprachdatei laden: Texte mit % im FXML (z. B. %ui.plant.label.name) werden übersetzt.
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/plant-dialog.fxml"), DisplayTexts.bundle());
 
         Stage window = new Stage();
-        window.setTitle(plant == null ? "Pflanze hinzufügen" : "Pflanze bearbeiten");
+        window.setTitle(DisplayTexts.text(plant == null ? "ui.plant.title.add" : "ui.plant.title.edit"));
         window.setScene(new Scene(loader.load()));
         PlantDialogController dialogController = loader.getController();
         dialogController.setServices(plantService, plantSpeciesService, locationService, userName);
