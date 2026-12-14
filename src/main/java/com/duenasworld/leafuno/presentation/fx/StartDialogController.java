@@ -98,7 +98,7 @@ public class StartDialogController {
             settingsFile.save(name, folder);
         } catch (IOException exception) {
             System.getLogger(StartDialogController.class.getName())
-                    .log(System.Logger.Level.ERROR, "Einstellungen konnten nicht gespeichert werden.", exception);
+                    .log(System.Logger.Level.ERROR, "Settings could not be saved.", exception);
             showError(DisplayTexts.text("ui.start.error.saveFailed"));
             return;
         }

@@ -153,7 +153,7 @@ public class PlantDialogController {
         } catch (RuntimeException exception) {
             // Unerwarteter Fehler: Details nur ins Log, allgemeine Meldung für die Person.
             System.getLogger(PlantDialogController.class.getName())
-                    .log(System.Logger.Level.ERROR, "Pflanze konnte nicht gespeichert werden.", exception);
+                    .log(System.Logger.Level.ERROR, "Plant could not be saved.", exception);
             new Alert(Alert.AlertType.ERROR,
                     DisplayTexts.text("ui.plant.error.saveFailed")).showAndWait();
             return;
@@ -163,7 +163,7 @@ public class PlantDialogController {
         // Leere Liste = gespeichert. Sonst bleibt der Dialog offen.
         if (!result.userMessages().isEmpty()) {
             System.getLogger(PlantDialogController.class.getName())
-                    .log(System.Logger.Level.WARNING, "Pflanze nicht gespeichert: " + result.userMessages());
+                    .log(System.Logger.Level.WARNING, "Plant not saved: " + result.userMessages());
             new Alert(Alert.AlertType.ERROR,
                     DisplayTexts.text("ui.plant.error.saveFailed")).showAndWait();
             return;

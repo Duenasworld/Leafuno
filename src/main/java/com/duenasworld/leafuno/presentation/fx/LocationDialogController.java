@@ -136,7 +136,7 @@ public class LocationDialogController {
         } catch (RuntimeException exception) {
             // Unerwarteter Fehler: Details nur ins Log, allgemeine Meldung für die Person.
             System.getLogger(LocationDialogController.class.getName())
-                    .log(System.Logger.Level.ERROR, "Standort konnte nicht gespeichert werden.", exception);
+                    .log(System.Logger.Level.ERROR, "Location could not be saved.", exception);
             new Alert(Alert.AlertType.ERROR,
                     DisplayTexts.text("ui.location.error.saveFailed")).showAndWait();
             return;
@@ -145,7 +145,7 @@ public class LocationDialogController {
         // Leere Meldungsliste = gespeichert. Sonst (z. B. Standort existiert schon) bleibt der Dialog offen.
         if (!result.userMessages().isEmpty()) {
             System.getLogger(LocationDialogController.class.getName())
-                    .log(System.Logger.Level.WARNING, "Standort nicht gespeichert: " + result.userMessages());
+                    .log(System.Logger.Level.WARNING, "Location not saved: " + result.userMessages());
             new Alert(Alert.AlertType.ERROR,
                     DisplayTexts.text("ui.location.error.saveFailed")).showAndWait();
             return;

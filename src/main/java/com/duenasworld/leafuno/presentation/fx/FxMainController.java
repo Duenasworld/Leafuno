@@ -120,7 +120,7 @@ public class FxMainController {
         // Meldungen beim Laden (Katalog oder Bestandsdateien): Details ins Log, verständlicher Hinweis in der Oberfläche.
         if (!loadResult.userMessages().isEmpty()) {
             System.getLogger(FxMainController.class.getName())
-                    .log(System.Logger.Level.WARNING, "Meldungen beim Laden: " + loadResult.userMessages());
+                    .log(System.Logger.Level.WARNING, "Messages while loading: " + loadResult.userMessages());
             speciesSelectionLabel.setText(DisplayTexts.text("ui.main.error.loadProblems"));
         }
 
@@ -351,7 +351,7 @@ public class FxMainController {
         // Leere Meldungsliste = gelöscht. Sonst Details ins Log und eine verständliche Meldung anzeigen.
         if (!result.userMessages().isEmpty()) {
             System.getLogger(FxMainController.class.getName())
-                    .log(System.Logger.Level.WARNING, "Pflanze nicht gelöscht: " + result.userMessages());
+                    .log(System.Logger.Level.WARNING, "Plant not deleted: " + result.userMessages());
             new Alert(Alert.AlertType.ERROR,
                     DisplayTexts.text("ui.main.error.plantDeleteFailed")).showAndWait();
             return;
@@ -381,7 +381,7 @@ public class FxMainController {
         // Leere Meldungsliste = gespeichert. Sonst Details ins Log und eine verständliche Meldung anzeigen.
         if (!result.userMessages().isEmpty()) {
             System.getLogger(FxMainController.class.getName())
-                    .log(System.Logger.Level.WARNING, "Giessdatum nicht gespeichert: " + result.userMessages());
+                    .log(System.Logger.Level.WARNING, "Watering date not saved: " + result.userMessages());
             new Alert(Alert.AlertType.ERROR,
                     DisplayTexts.text("ui.main.error.wateringSaveFailed")).showAndWait();
             return;
@@ -443,7 +443,7 @@ public class FxMainController {
         // Leere Meldungsliste = gelöscht. Sonst Details ins Log und eine verständliche Meldung anzeigen.
         if (!result.userMessages().isEmpty()) {
             System.getLogger(FxMainController.class.getName())
-                    .log(System.Logger.Level.WARNING, "Standort nicht gelöscht: " + result.userMessages());
+                    .log(System.Logger.Level.WARNING, "Location not deleted: " + result.userMessages());
             new Alert(Alert.AlertType.ERROR,
                     DisplayTexts.text("ui.main.error.locationDeleteFailed")).showAndWait();
             return;
