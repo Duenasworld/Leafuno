@@ -107,10 +107,13 @@ public class FxMainController {
         );
 
         // Meldungen beim Laden (Katalog oder Bestandsdateien): Details ins Log, verständlicher Hinweis in der Oberfläche.
-        if (!loadResult.userMessages().isEmpty()) {
+        if (!loadResult.warnings().isEmpty()) {
             System.getLogger(FxMainController.class.getName())
-                    .log(System.Logger.Level.WARNING, "Meldungen beim Laden: " + loadResult.userMessages());
-            speciesSelectionLabel.setText("Beim Laden der Daten sind Probleme aufgetreten.");
+                    .log(System.Logger.Level.WARNING, "Recoverable data warnings: " + loadResult.warnings());
+            speciesSelectionLabel.setText(loadResult.warnings().stream()
+                    .map(warning -> DisplayTexts.text("userCode", warning.code())
+                            + (warning.context() == null ? "" : " (" + warning.context() + ")"))
+                    .collect(java.util.stream.Collectors.joining("\n")));
         }
 
         locationListView.setCellFactory(list -> new ListCell<Location>() {
@@ -221,8 +224,8 @@ public class FxMainController {
     private String formatLocation(Location location) {
         String spot = location.getSpotName();
         return spot == null || spot.isBlank()
-                ? location.getRoomName()
-                : location.getRoomName() + " – " + spot;
+                ? location.getLocationName()
+                : location.getLocationName() + " – " + spot;
     }
 
 

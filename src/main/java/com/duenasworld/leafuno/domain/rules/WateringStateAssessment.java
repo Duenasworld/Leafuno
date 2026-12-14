@@ -36,7 +36,7 @@ public class WateringStateAssessment {
     ) {
 
 
-        double daysTillNextWatering = Math.ceil(baseIntervall *
+        double daysTillNextWatering = Math.round(baseIntervall *
                 factorTemperature(temperatureLevel)
                 * factorLight(lightLevel));
 

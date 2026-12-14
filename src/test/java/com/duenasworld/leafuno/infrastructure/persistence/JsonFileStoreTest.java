@@ -1,8 +1,7 @@
 package com.duenasworld.leafuno.infrastructure.persistence;
 
-import com.duenasworld.leafuno.domain.errorHandling.OccuredAt;
+import com.duenasworld.leafuno.domain.errorHandling.StorageException;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
-import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.Plant;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -15,107 +14,85 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Checks safe JSON writes, backup rotation, and failure reporting.
- *
- * @author Patricia Lüthi
- */
+/** Checks JSON writes, backup rotation, and storage failures. */
 class JsonFileStoreTest {
 
     @TempDir
     File tempDirectory;
 
     @Test
-    void savesEntriesAndRotatesOldBackupToArchive() {
+    void savesEntriesAndArchivesThePreviousBackup() {
         File dataFolder = new File(tempDirectory, "data");
         File archiveFolder = new File(tempDirectory, "archive");
         JsonFileStore<Plant> store = createStore(dataFolder, archiveFolder);
 
-        assertTrue(store.save(List.of(plant("plant-1", "Moni"))).isEmpty());
+        store.save(List.of(plant("plant-1", "Moni")));
+        store.save(List.of(plant("plant-2", "Basil")));
+        store.save(List.of(plant("plant-3", "Pilea")));
+
         assertTrue(new File(dataFolder, "plant.json").isFile());
-
-        assertTrue(store.save(List.of(plant("plant-2", "Basil"))).isEmpty());
         assertTrue(new File(dataFolder, "plant.bak").isFile());
-
-        assertTrue(store.save(List.of(plant("plant-3", "Pilea"))).isEmpty());
-
-        File[] archivedBackups = archiveFolder.listFiles((directory, name) ->
+        File[] archived = archiveFolder.listFiles((dir, name) ->
                 name.matches("plant-\\d{8}_\\d{9}\\.json"));
-        assertTrue(archivedBackups != null && archivedBackups.length == 1);
-
-        JsonFileLoad<Plant> loader = new JsonFileLoad<>(
-                new JsonFileTarget("plant", dataFolder, new ObjectMapper()),
-                Plant.class,
-                OccuredAt.LOAD_PLANTS
-        );
-        assertEquals("plant-3", loader.load().items().getFirst().getId());
+        assertNotNull(archived);
+        assertEquals(1, archived.length);
+        assertEquals("plant-3", new JsonFileLoad<>(
+                new JsonFileTarget("plant", dataFolder, new ObjectMapper()), Plant.class)
+                .load().items().getFirst().getId());
     }
 
     @Test
-    void savesAnEmptyListAsAnEmptyJsonArray() {
+    void savesAnEmptyListAsAnEmptyJsonArray() throws Exception {
         File dataFolder = new File(tempDirectory, "data");
-        JsonFileStore<Plant> store = createStore(dataFolder, new File(tempDirectory, "archive"));
+        createStore(dataFolder, new File(tempDirectory, "archive")).save(List.of());
 
-        List<UserMessage> messages = store.save(List.of());
-
-        assertTrue(messages.isEmpty());
-        assertEquals("[]", readFile(new File(dataFolder, "plant.json")));
-        assertTrue(new JsonFileLoad<>(
-                new JsonFileTarget("plant", dataFolder, new ObjectMapper()),
-                Plant.class,
-                OccuredAt.LOAD_PLANTS
-        ).load().items().isEmpty());
+        assertEquals("[]", java.nio.file.Files.readString(
+                new File(dataFolder, "plant.json").toPath(), StandardCharsets.UTF_8));
     }
 
     @Test
-    void reportsInvalidDataFolderWithoutThrowing() throws Exception {
+    void throwsStorageExceptionWhenDataPathIsAFile() throws Exception {
         File dataPath = new File(tempDirectory, "not-a-folder");
         try (FileWriter writer = new FileWriter(dataPath, StandardCharsets.UTF_8)) {
             writer.write("occupied");
         }
 
-        JsonFileStore<Plant> store = createStore(dataPath, new File(tempDirectory, "archive"));
+        StorageException exception = assertThrows(StorageException.class,
+                () -> createStore(dataPath, new File(tempDirectory, "archive"))
+                        .save(List.of(plant("plant-1", "Moni"))));
 
-        List<UserMessage> messages = store.save(List.of(plant("plant-1", "Moni")));
-
-        assertEquals(1, messages.size());
-        assertEquals(UserMessage.Type.ERROR, messages.getFirst().getType());
-        assertEquals(UserCode.FOLDER_IS_FILE, messages.getFirst().getErrorCode());
+        assertEquals(UserCode.FOLDER_IS_FILE, exception.getErrorCodes().getFirst());
     }
 
     @Test
-    void leavesPreviousJsonUntouchedWhenWritingTemporaryFileFails() {
+    void keepsPreviousJsonWhenWritingTemporaryFileFails() {
         File dataFolder = new File(tempDirectory, "data");
-        File archiveFolder = new File(tempDirectory, "archive");
         JsonFileStore<Object> store = new JsonFileStore<>(
-                new JsonFileTarget("plant", dataFolder, archiveFolder, new ObjectMapper()),
-                OccuredAt.SAVE_STORE_NEW_PLANT_ENTRY
-        );
-
-        assertTrue(store.save(List.of("keep-this-value")).isEmpty());
-
+                new JsonFileTarget("plant", dataFolder, new File(tempDirectory, "archive"),
+                        new ObjectMapper()));
+        store.save(List.of("keep-this-value"));
         File temporaryPath = new File(dataFolder, "plant.tmp");
         assertTrue(temporaryPath.mkdir());
 
-        List<UserMessage> messages = store.save(List.of(plant("plant-2", "Pilea")));
+        StorageException exception = assertThrows(StorageException.class,
+                () -> store.save(List.of("replacement")));
 
-        assertEquals(1, messages.size());
-        assertEquals(UserCode.FILE_SAVE_ERROR, messages.getFirst().getErrorCode());
-
-        JsonFileLoad<String> loader = new JsonFileLoad<>(
-                new JsonFileTarget("plant", dataFolder, new ObjectMapper()),
-                String.class,
-                OccuredAt.LOAD_PLANTS
-        );
-        assertEquals(List.of("keep-this-value"), loader.load().items());
+        assertEquals(UserCode.FILE_SAVE_ERROR, exception.getErrorCodes().getFirst());
+        assertEquals(List.of("keep-this-value"), new JsonFileLoad<>(
+                new JsonFileTarget("plant", dataFolder, new ObjectMapper()), String.class)
+                .load().items());
         assertTrue(temporaryPath.isDirectory());
     }
 
+    @Test
+    void rejectsReadOnlyTargetWithoutArchiveFolder() {
+        JsonFileTarget target = new JsonFileTarget("plant", tempDirectory, new ObjectMapper());
+        assertThrows(IllegalArgumentException.class, () -> new JsonFileStore<Plant>(target));
+    }
+
     private JsonFileStore<Plant> createStore(File dataFolder, File archiveFolder) {
-        return new JsonFileStore<>(
-                new JsonFileTarget("plant", dataFolder, archiveFolder, new ObjectMapper()),
-                OccuredAt.SAVE_STORE_NEW_PLANT_ENTRY
-        );
+        return new JsonFileStore<>(new JsonFileTarget(
+                "plant", dataFolder, archiveFolder, new ObjectMapper()));
     }
 
     private Plant plant(String id, String name) {
@@ -124,21 +101,4 @@ class JsonFileStoreTest {
         plant.setPersonalName(name);
         return plant;
     }
-
-    private String readFile(File file) {
-        try {
-            return java.nio.file.Files.readString(file.toPath(), StandardCharsets.UTF_8);
-        } catch (java.io.IOException exception) {
-            throw new AssertionError("Could not read test file", exception);
-        }
-    }
-
-    @Test
-    void storeWithoutArchiveFolderIsRejected() {
-        JsonFileTarget readOnlyTarget = new JsonFileTarget("plant", tempDirectory, new ObjectMapper());
-
-        assertThrows(IllegalArgumentException.class,
-                () -> new JsonFileStore<Plant>(readOnlyTarget, OccuredAt.SAVE_STORE_NEW_PLANT_ENTRY));
-    }
-
 }

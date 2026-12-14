@@ -2,13 +2,13 @@
 sequenceDiagram
   actor User as Nutzende
   participant FX as FxMainController
-  participant S as InventoryService
+  participant S as Anwendungsdienste
   participant D as Domain-Regeln
   participant R as JsonPlantRepository
   participant API as PlantReadController
   participant W as Browser / app.js
   User->>FX: Pflanzenexemplar erfassen; Art aus lokalem Katalog wählen
-  FX->>S: createPlant(input)
+  FX->>S: PlantService.createPlant(input)
   S->>D: Eingaben validieren und Bewertungen berechnen
   D-->>S: Assessment und Fälligkeit
   S->>R: save(plant)
@@ -17,19 +17,19 @@ sequenceDiagram
   FX-->>User: Übersicht anzeigen
   User->>W: «Heute giessen» öffnen
   W->>API: Beispiel-GET /api/households/standard/watering/today
-  API->>S: getTodayWateringHints()
+  API->>S: PlantAssesssmentService.getPlantWateringStateForAllPlants()
   S->>D: Fälligkeit und Bewertungen berechnen
   D-->>S: Assessment und Fälligkeit
   S-->>API: WateringHintDto-Liste
   API-->>W: 200 und JSON-Antwort
   User->>FX: «Gegossen» auswählen
-  FX->>S: confirmWatering(plantId, today)
+  FX->>S: PlantService.setNewWateringDate(input)
   S->>R: Giessdatum aktualisieren und Bestand speichern
   R-->>S: Speichern erfolgreich
   S-->>FX: aktualisierter PlantDto
   User->>W: Webansicht neu laden
   W->>API: Beispiel-GET /api/households/standard/watering/today
-  API->>S: getTodayWateringHints()
+  API->>S: PlantAssesssmentService.getPlantWateringStateForAllPlants()
   S-->>API: aktualisierte WateringHintDto-Liste aus dem geladenen Bestand
   API-->>W: aktualisierte JSON-Antwort
 

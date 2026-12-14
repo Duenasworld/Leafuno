@@ -1,10 +1,9 @@
 package com.duenasworld.leafuno.application;
 
 import com.duenasworld.leafuno.application.dto.PlantWateringStateResult;
-import com.duenasworld.leafuno.domain.errorHandling.OccuredAt;
-import com.duenasworld.leafuno.domain.errorHandling.SystemException;
+import com.duenasworld.leafuno.domain.errorHandling.NotFoundException;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
-import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
+import com.duenasworld.leafuno.application.dto.ApplicationWarning;
 import com.duenasworld.leafuno.domain.model.*;
 import com.duenasworld.leafuno.domain.rules.LightAssessment;
 import com.duenasworld.leafuno.domain.rules.TemperatureAssessment;
@@ -49,7 +48,7 @@ public class PlantAssesssmentService {
         Plant plant = getPlantDetail(plantId);
         Optional<PlantSpecies> species = getPlantSpeciesDetail(plant);
         PlantSpecies foundSpecies = species.orElseThrow(
-                () -> new SystemException(UserCode.PLANT_SPECIES_NOT_FOUND)
+                () -> new NotFoundException(UserCode.PLANT_SPECIES_NOT_FOUND)
         );
         return foundSpecies.getTemperatureRequirement();
     }
@@ -90,7 +89,7 @@ public class PlantAssesssmentService {
         Plant plant = getPlantDetail(plantId);
         Optional<PlantSpecies> species = getPlantSpeciesDetail(plant);
         PlantSpecies foundSpecies = species.orElseThrow(
-                () -> new SystemException(UserCode.PLANT_SPECIES_NOT_FOUND)
+                () -> new NotFoundException(UserCode.PLANT_SPECIES_NOT_FOUND)
         );
         return foundSpecies.getLightRequirement();
     }
@@ -128,7 +127,7 @@ public class PlantAssesssmentService {
      */
     public PlantWateringStateResult getPlantWateringStateForAllPlants() {
 
-        List<UserMessage> messages = new ArrayList<>();
+        List<ApplicationWarning> warnings = new ArrayList<>();
         List<Plant> plants = plantRepository.findAllPlants();
         List<WateringStateResult> calculated = new ArrayList<>();
 
@@ -140,20 +139,16 @@ public class PlantAssesssmentService {
                 calculated.add(new WateringStateResult(plant,
                         WateringStateReason.UNKNOWN,
                         null));
-                messages.add(new UserMessage(UserMessage.Type.WARNING,
+                warnings.add(new ApplicationWarning(
                         UserCode.WATERING_STATE_SPECIES_NOT_FOUND,
-                        OccuredAt.WATERING_STATE_CALCULATION,
-                        "system",
-                        "Plant Name: " + plant.getPersonalName()));
+                        plant.getPersonalName()));
             } else {
                 Optional<Location> location = getLocationDetail(plant);
                 if (location.isEmpty()) {
                     calculated.add(new WateringStateResult(plant, WateringStateReason.UNKNOWN, null));
-                    messages.add(new UserMessage(UserMessage.Type.WARNING,
+                    warnings.add(new ApplicationWarning(
                             UserCode.WATERING_STATE_LOCATION_NOT_FOUND,
-                            OccuredAt.WATERING_STATE_CALCULATION,
-                            "system",
-                            "Plant Name: " + plant.getPersonalName()));
+                            plant.getPersonalName()));
                     continue;
                 }
 
@@ -164,7 +159,7 @@ public class PlantAssesssmentService {
                         plant, intervalDays.get(), lightLevel, temperatureLevel));
             }
         }
-        return new PlantWateringStateResult(calculated, messages);
+        return new PlantWateringStateResult(calculated, warnings);
     }
 
     /**
@@ -173,7 +168,7 @@ public class PlantAssesssmentService {
      */
     private Plant getPlantDetail(String plantId) {
         return plantRepository.findPlantById(plantId)
-                .orElseThrow(() -> new SystemException(UserCode.PLANT_NOT_FOUND));
+                .orElseThrow(() -> new NotFoundException(UserCode.PLANT_NOT_FOUND));
     }
 
     /**

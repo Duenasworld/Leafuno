@@ -1,7 +1,7 @@
 package com.duenasworld.leafuno.infrastructure.persistence;
 
 import com.duenasworld.leafuno.application.dto.LoadResult;
-import com.duenasworld.leafuno.domain.errorHandling.OccuredAt;
+import com.duenasworld.leafuno.domain.errorHandling.StorageException;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.model.Plant;
 import org.junit.jupiter.api.Test;
@@ -14,6 +14,7 @@ import java.io.FileWriter;
 import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -27,22 +28,19 @@ class JsonFileLoadTest {
     File tempDirectory;
 
     @Test
-    void missingFileReturnsEmptyItemsAndNoMessages() {
+    void missingFileReturnsEmptyItemsAndNoWarnings() {
         LoadResult<Plant> result = loader().load();
 
         assertTrue(result.items().isEmpty());
-        assertTrue(result.messages().isEmpty());
+        assertTrue(result.warnings().isEmpty());
     }
 
     @Test
-    void existingEmptyFileReturnsLoadErrorInsteadOfFailing() throws Exception {
+    void existingEmptyFileThrowsStorageException() throws Exception {
         writeJson("");
 
-        LoadResult<Plant> result = loader().load();
-
-        assertTrue(result.items().isEmpty());
-        assertEquals(1, result.messages().size());
-        assertEquals(UserCode.FILE_LOAD_ERROR, result.messages().getFirst().getErrorCode());
+        StorageException exception = assertThrows(StorageException.class, () -> loader().load());
+        assertEquals(UserCode.FILE_LOAD_ERROR_SOURCE_DAMAGED, exception.getErrorCodes().getFirst());
     }
 
     @Test
@@ -52,7 +50,7 @@ class JsonFileLoadTest {
         LoadResult<Plant> result = loader().load();
 
         assertTrue(result.items().isEmpty());
-        assertTrue(result.messages().isEmpty());
+        assertTrue(result.warnings().isEmpty());
     }
 
     @Test
@@ -66,37 +64,30 @@ class JsonFileLoadTest {
 
         assertEquals(1, result.items().size());
         assertEquals("valid-plant", result.items().getFirst().getId());
-        assertEquals(1, result.messages().size());
-        assertEquals(UserCode.FILE_ENTRY_INVALID, result.messages().getFirst().getErrorCode());
+        assertEquals(1, result.warnings().size());
+        assertEquals(UserCode.FILE_ENTRY_INVALID, result.warnings().getFirst().code());
     }
 
     @Test
-    void reportsInvalidRootStructure() throws Exception {
+    void rejectsInvalidRootStructure() throws Exception {
         writeJson("{\"plants\":[]}");
 
-        LoadResult<Plant> result = loader().load();
-
-        assertTrue(result.items().isEmpty());
-        assertEquals(1, result.messages().size());
-        assertEquals(UserCode.FILE_STRUCTURE_INVALID, result.messages().getFirst().getErrorCode());
+        StorageException exception = assertThrows(StorageException.class, () -> loader().load());
+        assertEquals(UserCode.FILE_STRUCTURE_INVALID, exception.getErrorCodes().getFirst());
     }
 
     @Test
-    void reportsMalformedJson() throws Exception {
+    void rejectsMalformedJson() throws Exception {
         writeJson("[");
 
-        LoadResult<Plant> result = loader().load();
-
-        assertTrue(result.items().isEmpty());
-        assertEquals(1, result.messages().size());
-        assertEquals(UserCode.FILE_LOAD_ERROR, result.messages().getFirst().getErrorCode());
+        StorageException exception = assertThrows(StorageException.class, () -> loader().load());
+        assertEquals(UserCode.FILE_LOAD_ERROR, exception.getErrorCodes().getFirst());
     }
 
     private JsonFileLoad<Plant> loader() {
         return new JsonFileLoad<>(
                 new JsonFileTarget("plant", tempDirectory, new ObjectMapper()),
-                Plant.class,
-                OccuredAt.LOAD_PLANTS
+                Plant.class
         );
     }
 

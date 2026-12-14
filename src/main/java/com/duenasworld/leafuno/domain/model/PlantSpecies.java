@@ -30,7 +30,6 @@ public class PlantSpecies {
     private String createdBy;                   // User or process that created the catalogue entry.
     private String updatedBy;                   // User or process that last updated the catalogue entry.
     private List<PlantSpeciesSource> sources;   // Sources used for the catalogue information.
-    private String origin;                      // is it from default or user added
     private Boolean active;                     // 1 is active / 0 not active
 
     /**
@@ -191,13 +190,6 @@ public class PlantSpecies {
         this.sources = sources;
     }
 
-    public String getOrigin() {
-        return origin;
-    }
-
-    public void setOrigin(String origin) {
-        this.origin = origin;
-    }
 
     public Boolean getActive() {
         return active;
@@ -228,9 +220,9 @@ public class PlantSpecies {
                 ", modificationDateTime=" + modificationDateTime +
                 ", createdBy='" + createdBy + '\'' +
                 ", updatedBy='" + updatedBy + '\'' +
+                ", active=" + active + '\'' +
                 ", sources=" + sources +
-                ", origin='" + origin + '\'' +
-                ", active=" + active +
+
                 '}';
     }
 }

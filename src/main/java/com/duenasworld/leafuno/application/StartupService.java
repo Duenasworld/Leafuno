@@ -1,14 +1,14 @@
 package com.duenasworld.leafuno.application;
 
 import com.duenasworld.leafuno.application.dto.LoadAllDataResult;
-import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
+import com.duenasworld.leafuno.application.dto.ApplicationWarning;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Loads startup data in dependency order and combines all non-fatal loading messages.
+ * Loads startup data in dependency order and combines recoverable loading warnings.
  * @implNote Requirement traceability: FA-15, FA-19, NFA-02.
  */
 @Service
@@ -29,10 +29,12 @@ public class StartupService {
      * @implNote Requirement traceability: FA-15, FA-19, NFA-02.
      */
     public LoadAllDataResult loadAllDataAtStart() {
-        List<UserMessage> messages = new ArrayList<>(catalog.getMessages());
-        messages.addAll(locationRepository.load());   // locations first: plants refer to them
-        messages.addAll(plantRepository.load());
+        var locationLoad = locationRepository.load();
+        var plantLoad = plantRepository.load();
+        List<ApplicationWarning> warnings = new ArrayList<>(catalog.getWarnings());
+        warnings.addAll(locationLoad.warnings());
+        warnings.addAll(plantLoad.warnings());
         return new LoadAllDataResult(catalog.getAllSpecies(), locationRepository.findAllLocations(),
-                plantRepository.findAllPlants(), messages);
+                plantRepository.findAllPlants(), warnings);
     }
 }

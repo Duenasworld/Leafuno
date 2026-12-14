@@ -8,7 +8,7 @@ import com.duenasworld.leafuno.domain.model.TemperatureLevel;
  * @implNote Requirement traceability: FA-01.
  */
 public record LocationCreateInput(
-        String roomName,
+        String locationName,
         String spotName,
         LightLevel lightLevel,
         TemperatureLevel temperatureLevel,

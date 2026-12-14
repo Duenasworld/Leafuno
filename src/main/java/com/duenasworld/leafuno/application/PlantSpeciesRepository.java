@@ -1,6 +1,6 @@
 package com.duenasworld.leafuno.application;
 
-import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
+import com.duenasworld.leafuno.application.dto.ApplicationWarning;
 import com.duenasworld.leafuno.domain.model.PlantSpecies;
 
 import java.util.List;
@@ -25,5 +25,5 @@ public interface PlantSpeciesRepository {
     /** Returns non-fatal messages collected while the catalogue was loaded.
      * @implNote Requirement traceability: FA-15, FA-19, SFA-01.
      */
-    List<UserMessage> getMessages();
+    List<ApplicationWarning> getWarnings();
 }

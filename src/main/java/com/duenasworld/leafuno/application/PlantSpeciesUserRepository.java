@@ -1,6 +1,6 @@
 package com.duenasworld.leafuno.application;
 
-import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
+import com.duenasworld.leafuno.application.dto.ApplicationWarning;
 import com.duenasworld.leafuno.domain.model.PlantSpecies;
 
 import java.util.List;
@@ -12,11 +12,11 @@ import java.util.List;
 public interface PlantSpeciesUserRepository extends PlantSpeciesRepository {
 
     /** @implNote Requirement traceability: SFA-01 (not implemented in the current repository). */
-    List<UserMessage> addPlantSpecies(PlantSpecies species);
+    List<ApplicationWarning> addPlantSpecies(PlantSpecies species);
 
     /** @implNote Requirement traceability: SFA-01 (not implemented in the current repository). */
-    List<UserMessage> updatePlantSpecies(PlantSpecies species);
+    List<ApplicationWarning> updatePlantSpecies(PlantSpecies species);
 
     /** @implNote Requirement traceability: SFA-01 (not implemented in the current repository). */
-    List<UserMessage> deletePlantSpecies(PlantSpecies species);
+    List<ApplicationWarning> deletePlantSpecies(PlantSpecies species);
 }

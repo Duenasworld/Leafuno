@@ -5,11 +5,10 @@ import com.duenasworld.leafuno.application.LocationService;
 import com.duenasworld.leafuno.application.PlantService;
 import com.duenasworld.leafuno.application.PlantSpeciesService;
 import com.duenasworld.leafuno.application.StartupService;
-import com.duenasworld.leafuno.application.dto.CRUDResult;
 import com.duenasworld.leafuno.application.dto.LoadAllDataResult;
 import com.duenasworld.leafuno.application.dto.LocationCreateInput;
 import com.duenasworld.leafuno.application.dto.PlantCreateInput;
-import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
+import com.duenasworld.leafuno.application.dto.ApplicationWarning;
 import com.duenasworld.leafuno.domain.model.*;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -59,7 +58,7 @@ public class PlantReadController {
     }
 
     @PostMapping("/location")
-    public CRUDResult<Location> addLocation(@RequestBody LocationCreateInput input) {
+    public Location addLocation(@RequestBody LocationCreateInput input) {
         return locationService.createLocation(input);
     }
 
@@ -69,7 +68,7 @@ public class PlantReadController {
     }
 
     @PostMapping("/plant")
-    public CRUDResult<Plant> addPlant(@RequestBody PlantCreateInput input) {
+    public Plant addPlant(@RequestBody PlantCreateInput input) {
         return plantService.createPlant(input);
     }
 
@@ -93,8 +92,8 @@ public class PlantReadController {
 
     /** Returns messages collected while the species catalogue was loaded. */
     @GetMapping("/catalog/messages")
-    public List<UserMessage> getCatalogMessages() {
-        return plantSpeciesService.getMessages();
+    public List<ApplicationWarning> getCatalogWarnings() {
+        return plantSpeciesService.getWarnings();
     }
     /* end testing */
 

@@ -4,10 +4,10 @@ flowchart LR
   Static["Statische Webdateien<br/>index.html · app.js · style.css"]
   Controller["PlantReadController<br/>GET-Endpunkte · JSON"]
   FX["JavaFX-Oberfläche<br/>FxMainController"]
-  Service["InventoryService<br/>Fachlogik, Validierung<br/>liest / ändert Bestand"]
-  Domain["Fachmodell<br/>Plant · PlantSpecies · Location<br/>WateringRule · Assessments"]
-  Port["PlantRepository"]
-  JsonRepo["JsonPlantRepository"]
+  Service["Anwendungsdienste<br/>PlantService · LocationService<br/>PlantSpeciesService · PlantAssesssmentService<br/>StartupService"]
+  Domain["Fachmodell<br/>Plant · PlantSpecies · Location<br/>WateringStateAssessment · LightAssessment · TemperatureAssessment"]
+  Port["Repository-Ports<br/>PlantRepository · LocationRepository · PlantSpeciesRepository"]
+  JsonRepo["JSON-Repository-Implementierungen<br/>Pflanzen · Standorte · Arten"]
   Files["JSON-Dateien (Beispiele)<br/>species.json · inventory.json"]
   Browser -->|"Webseite laden"| Static
   Browser -->|"HTTP GET"| Controller
