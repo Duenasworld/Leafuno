@@ -62,7 +62,9 @@ public enum UserCode {
 
     /** record validation mandatory input missing */
     INPUT_DATA_MISSING,
-    LAST_WATERED_DATE_IN_FUTURE,
+    LAST_WATERED_DATE_ERROR,
     NAME_TOO_LONG,
+    LIGHTLEVEL_MISSING,
+    TEMPERATURELEVEL_MISSING
 
 }

@@ -5,7 +5,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Represents a specific place in a room where one or more plants can be kept.
+ * Represents a specific location where one or more plants can be kept.
  * It stores the manually selected light and temperature conditions of that place.
  *
  * @author Patricia Lüthi
@@ -13,8 +13,8 @@ import java.util.UUID;
 public class Location {
 
     private String id;                          // Stable identifier used by plants to refer to this location.
-    private String roomName;                    // Name of the room, for example "Living room".
-    private String spotName;                    // Specific spot within the room, for example "Left windowsill".
+    private String locationName;                // Name of the location, for example "Kitchen".
+    private String spotName;                    // Specific spot within the declared location, for example "Left windowsill".
     private LightLevel lightLevel;              // Actual light category at this location.
     private TemperatureLevel temperatureLevel;  // Actual temperature category at this location.
     private String locationNotes;               // Optional notes entered by the user.
@@ -33,8 +33,8 @@ public class Location {
     /**
      * Creates a location and assigns it a new unique identifier.
      *
-     * @param roomName the name of the room
-     * @param spotName the specific spot within the room
+     * @param locationName the name of the location
+     * @param spotName the specific spot within the location
      * @param lightLevel the manually selected light category at the spot
      * @param temperatureLevel the manually selected temperature category at the spot
      * @param locationNotes optional notes about the location
@@ -44,7 +44,7 @@ public class Location {
      */
 
     public static Location createNew(
-            String roomName,
+            String locationName,
             String spotName,
             LightLevel lightLevel,
             TemperatureLevel temperatureLevel,
@@ -53,7 +53,7 @@ public class Location {
     ) {
         Location location = new Location();
         location.id = UUID.randomUUID().toString();
-        location.roomName = roomName;
+        location.locationName = locationName;
         location.spotName = spotName;
         location.lightLevel = lightLevel;
         location.temperatureLevel = temperatureLevel;
@@ -79,12 +79,12 @@ public class Location {
         this.id = id;
     }
 
-    public String getRoomName() {
-        return roomName;
+    public String getLocationName() {
+        return locationName;
     }
 
-    public void setRoomName(String roomName) {
-        this.roomName = roomName;
+    public void setLocationName(String locationName) {
+        this.locationName = locationName;
     }
 
     public String getSpotName() {
@@ -155,7 +155,7 @@ public class Location {
     public String toString() {
         return "Location{" +
                 "plantId='" + id + '\'' +
-                ", roomName='" + roomName + '\'' +
+                ", locationName='" + locationName + '\'' +
                 ", spotName='" + spotName + '\'' +
                 ", lightLevel=" + lightLevel +
                 ", temperatureLevel=" + temperatureLevel +
@@ -167,15 +167,4 @@ public class Location {
                 '}';
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        Location location = (Location) o;
-        return Objects.equals(getId(), location.getId()) && Objects.equals(getRoomName(), location.getRoomName()) && Objects.equals(getSpotName(), location.getSpotName()) && getLightLevel() == location.getLightLevel() && getTemperatureLevel() == location.getTemperatureLevel();
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(getId(), getRoomName(), getSpotName(), getLightLevel(), getTemperatureLevel());
-    }
 }

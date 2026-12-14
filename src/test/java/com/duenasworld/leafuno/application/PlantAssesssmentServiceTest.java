@@ -1,11 +1,12 @@
 package com.duenasworld.leafuno.application;
 
-import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
-import com.duenasworld.leafuno.application.dto.CRUDResult;
+import com.duenasworld.leafuno.application.dto.ApplicationWarning;
+import com.duenasworld.leafuno.application.dto.LoadResult;
 import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
 import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
 import com.duenasworld.leafuno.application.dto.PlantWateringConfirmationInput;
 import com.duenasworld.leafuno.domain.errorHandling.SystemException;
+import com.duenasworld.leafuno.domain.errorHandling.NotFoundException;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.model.*;
 import org.junit.jupiter.api.Test;
@@ -21,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /** Tests application-level assessment using plant, species, and location lookups. */
-class PlantAsesssmentServiceTest {
+class PlantAssesssmentServiceTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 13);
     private static final Clock TEST_CLOCK = Clock.fixed(
@@ -33,7 +34,7 @@ class PlantAsesssmentServiceTest {
         Plant plant = plant("species-1", "location-1");
         PlantSpecies species = species("species-1");
         Location location = location("location-1");
-        PlantAsesssmentService service = service(plant, species, location);
+        PlantAssesssmentService service = service(plant, species, location);
 
         assertEquals(new AssessmentResult(Suitability.SUITABLE, AssessmentReason.LIGHT_LEVEL_MATCH),
                 service.getLightAssessmentForPlant("plant-1"));
@@ -47,7 +48,7 @@ class PlantAsesssmentServiceTest {
     @Test
     void returnsNotAssessedWhenPlantLocationIsMissing() {
         Plant plant = plant("species-1", "missing-location");
-        PlantAsesssmentService service = service(plant, species("species-1"), null);
+        PlantAssesssmentService service = service(plant, species("species-1"), null);
 
         assertEquals(new AssessmentResult(Suitability.NOT_ASSESSED, AssessmentReason.PLANT_LOCATION_NOT_FOUND),
                 service.getLightAssessmentForPlant("plant-1"));
@@ -56,7 +57,7 @@ class PlantAsesssmentServiceTest {
     @Test
     void returnsNotAssessedWhenPlantSpeciesIsMissing() {
         Plant plant = plant("missing-species", "location-1");
-        PlantAsesssmentService service = service(plant, null, location("location-1"));
+        PlantAssesssmentService service = service(plant, null, location("location-1"));
 
         assertEquals(new AssessmentResult(Suitability.NOT_ASSESSED, AssessmentReason.PLANT_SPECIES_NOT_FOUND),
                 service.getTemperatureAssessmentForPlant("plant-1"));
@@ -64,45 +65,46 @@ class PlantAsesssmentServiceTest {
 
     @Test
     void throwsCodedExceptionWhenPlantDoesNotExist() {
-        PlantAsesssmentService service = service(plant("species-1", "location-1"), species("species-1"),
+        PlantAssesssmentService service = service(plant("species-1", "location-1"), species("species-1"),
                 location("location-1"));
 
-        SystemException exception = assertThrows(SystemException.class,
+        NotFoundException exception = assertThrows(NotFoundException.class,
                 () -> service.getLightAssessmentForPlant("missing-plant"));
 
-        assertEquals(UserCode.PLANT_NOT_FOUND, exception.getErrorCode());
+        assertEquals(UserCode.PLANT_NOT_FOUND, exception.getErrorCodes().getFirst());
     }
 
     @Test
     void usesLocationLevelsForWateringState() {
-        PlantAsesssmentService service = service(plant("species-1", "location-1"), species("species-1"),
-                location("location-1"));
+        Plant plant = plant("species-1", "location-1");
+        plant.setLastWateredDate(TODAY.minusDays(6));
+        PlantAssesssmentService service = service(plant, species("species-1"), location("location-1"));
 
         var result = service.getPlantWateringStateForAllPlants();
 
         assertEquals(1, result.results().size());
         assertEquals(WateringStateReason.DUE_TODAY, result.results().getFirst().reason());
         assertEquals(TODAY, result.results().getFirst().nextWateringDate());
-        assertEquals(List.of(), result.userMessages());
+        assertEquals(List.of(), result.warnings());
     }
 
     @Test
     void returnsUnknownWateringStateAndWarningWhenSpeciesIsMissing() {
-        PlantAsesssmentService service = service(plant("missing-species", "location-1"), null,
+        PlantAssesssmentService service = service(plant("missing-species", "location-1"), null,
                 location("location-1"));
 
         var result = service.getPlantWateringStateForAllPlants();
 
         assertEquals(1, result.results().size());
         assertEquals(WateringStateReason.UNKNOWN, result.results().getFirst().reason());
-        assertEquals(1, result.userMessages().size());
+        assertEquals(1, result.warnings().size());
         assertEquals(UserCode.WATERING_STATE_SPECIES_NOT_FOUND,
-                result.userMessages().getFirst().getErrorCode());
+                result.warnings().getFirst().code());
     }
 
     @Test
     void returnsUnknownWateringStateAndWarningWhenLocationIsMissing() {
-        PlantAsesssmentService service = service(
+        PlantAssesssmentService service = service(
                 plant("species-1", "missing-location"), species("species-1"), null);
 
         var result = service.getPlantWateringStateForAllPlants();
@@ -110,29 +112,27 @@ class PlantAsesssmentServiceTest {
         assertEquals(WateringStateReason.UNKNOWN, result.results().getFirst().reason());
         assertNull(result.results().getFirst().nextWateringDate());
         assertEquals(UserCode.WATERING_STATE_LOCATION_NOT_FOUND,
-                result.userMessages().getFirst().getErrorCode());
+                result.warnings().getFirst().code());
     }
-    private PlantAsesssmentService service(Plant plant, PlantSpecies species, Location location) {
+    private PlantAssesssmentService service(Plant plant, PlantSpecies species, Location location) {
         PlantRepository plants = new PlantRepository() {
-            @Override public List<UserMessage> load() { return List.of(); }
+            @Override public LoadResult<Plant> load() { return new LoadResult<>(List.of(), List.of()); }
             @Override public List<Plant> findAllPlants() { return List.of(plant); }
             @Override public Optional<Plant> findPlantById(String id) {
                 return "plant-1".equals(id) ? Optional.of(plant) : Optional.empty();
             }
-            @Override public List<UserMessage> addPlant(Plant item) { return List.of(); }
-            @Override public CRUDResult<Plant> updatePlant(Plant item, PlantUpdateDeleteInput input) {
-                return new CRUDResult<>(item, List.of());
+            @Override public Plant addPlant(Plant item) { return item; }
+            @Override public Plant updatePlant(Plant item, PlantUpdateDeleteInput input) {
+                return item;
             }
-            @Override public CRUDResult<Plant> deletePlant(Plant item, String modifiedBy) {
-                return new CRUDResult<>(null, List.of());
-            }
-            @Override public CRUDResult<Plant> updatePlantWateringDate(
+            @Override public void deletePlant(String plantId) { }
+            @Override public Plant updatePlantWateringDate(
                     Plant item, PlantWateringConfirmationInput input) {
-                return new CRUDResult<>(item, List.of());
+                return item;
             }
         };
         LocationRepository locations = new LocationRepository() {
-            @Override public List<UserMessage> load() { return List.of(); }
+            @Override public LoadResult<Location> load() { return new LoadResult<>(List.of(), List.of()); }
             @Override public List<Location> findAllLocations() {
                 return location == null ? List.of() : List.of(location);
             }
@@ -140,13 +140,11 @@ class PlantAsesssmentServiceTest {
                 return location != null && location.getId().equals(id)
                         ? Optional.of(location) : Optional.empty();
             }
-            @Override public List<UserMessage> addLocation(Location item) { return List.of(); }
-            @Override public CRUDResult<Location> updateLocation(Location item, LocationUpdateDeleteInput input) {
-                return new CRUDResult<>(item, List.of());
+            @Override public Location addLocation(Location item) { return item; }
+            @Override public Location updateLocation(Location item, LocationUpdateDeleteInput input) {
+                return item;
             }
-            @Override public CRUDResult<Location> deleteLocation(Location item, String modifiedBy) {
-                return new CRUDResult<>(null, List.of());
-            }
+            @Override public void deleteLocation(String id) { }
         };
         PlantSpeciesRepository defaults = new PlantSpeciesRepository() {
             @Override public List<PlantSpecies> findAllSpecies() {
@@ -156,17 +154,17 @@ class PlantAsesssmentServiceTest {
                 return species != null && species.getId().equals(id)
                         ? Optional.of(species) : Optional.empty();
             }
-            @Override public List<UserMessage> getMessages() { return List.of(); }
+            @Override public List<ApplicationWarning> getWarnings() { return List.of(); }
         };
         PlantSpeciesUserRepository userSpecies = new PlantSpeciesUserRepository() {
             @Override public List<PlantSpecies> findAllSpecies() { return List.of(); }
             @Override public Optional<PlantSpecies> findSpeciesById(String id) { return Optional.empty(); }
-            @Override public List<UserMessage> getMessages() { return List.of(); }
-            @Override public List<UserMessage> addPlantSpecies(PlantSpecies item) { return List.of(); }
-            @Override public List<UserMessage> updatePlantSpecies(PlantSpecies item) { return List.of(); }
-            @Override public List<UserMessage> deletePlantSpecies(PlantSpecies item) { return List.of(); }
+            @Override public List<ApplicationWarning> getWarnings() { return List.of(); }
+            @Override public List<ApplicationWarning> addPlantSpecies(PlantSpecies item) { return List.of(); }
+            @Override public List<ApplicationWarning> updatePlantSpecies(PlantSpecies item) { return List.of(); }
+            @Override public List<ApplicationWarning> deletePlantSpecies(PlantSpecies item) { return List.of(); }
         };
-        return new PlantAsesssmentService(
+        return new PlantAssesssmentService(
                 new PlantSpeciesService(defaults, userSpecies), locations, plants, TEST_CLOCK);
     }
 

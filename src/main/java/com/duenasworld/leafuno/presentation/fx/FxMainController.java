@@ -1,6 +1,6 @@
 package com.duenasworld.leafuno.presentation.fx;
 
-import com.duenasworld.leafuno.application.PlantAsesssmentService;
+import com.duenasworld.leafuno.application.PlantAssesssmentService;
 import com.duenasworld.leafuno.application.LocationService;
 import com.duenasworld.leafuno.application.PlantService;
 import com.duenasworld.leafuno.application.PlantSpeciesService;
@@ -52,7 +52,7 @@ public class FxMainController {
     private final PlantService plantService;
     private final LocationService locationService;
     private final PlantSpeciesService plantSpeciesService;
-    private final PlantAsesssmentService plantAsesssmentService;
+    private final PlantAssesssmentService plantAssesssmentService;
     private final StartupService startupService;
 
     // Name der Person, die die App benutzt (app.user.name in application.properties).
@@ -62,13 +62,13 @@ public class FxMainController {
     public FxMainController(PlantService plantService,
                             LocationService locationService,
                             PlantSpeciesService plantSpeciesService,
-                            PlantAsesssmentService plantAsesssmentService,
+                            PlantAssesssmentService plantAssesssmentService,
                             StartupService startupService,
                             @Value("${app.user.name:System}") String userName) {
         this.plantService = plantService;
         this.locationService = locationService;
         this.plantSpeciesService = plantSpeciesService;
-        this.plantAsesssmentService = plantAsesssmentService;
+        this.plantAssesssmentService = plantAssesssmentService;
         this.startupService = startupService;
         this.userName = userName;
     }
@@ -107,10 +107,13 @@ public class FxMainController {
         );
 
         // Meldungen beim Laden (Katalog oder Bestandsdateien): Details ins Log, verständlicher Hinweis in der Oberfläche.
-        if (!loadResult.userMessages().isEmpty()) {
+        if (!loadResult.warnings().isEmpty()) {
             System.getLogger(FxMainController.class.getName())
-                    .log(System.Logger.Level.WARNING, "Meldungen beim Laden: " + loadResult.userMessages());
-            speciesSelectionLabel.setText("Beim Laden der Daten sind Probleme aufgetreten.");
+                    .log(System.Logger.Level.WARNING, "Recoverable data warnings: " + loadResult.warnings());
+            speciesSelectionLabel.setText(loadResult.warnings().stream()
+                    .map(warning -> DisplayTexts.text("userCode", warning.code())
+                            + (warning.context() == null ? "" : " (" + warning.context() + ")"))
+                    .collect(java.util.stream.Collectors.joining("\n")));
         }
 
         locationListView.setCellFactory(list -> new ListCell<Location>() {
@@ -160,7 +163,7 @@ public class FxMainController {
 
             TreeItem<String> locationNode = locationNodes.get(plant.getLocationId());
             if (locationNode != null) {
-                var assessment = plantAsesssmentService.getLightAssessmentForPlant(plant.getId());
+                var assessment = plantAssesssmentService.getLightAssessmentForPlant(plant.getId());
                 String lightStatus = switch (assessment.suitability()) {
                     case SUITABLE -> "passt";
                     case PARTIALLY_SUITABLE -> "bedingt";
@@ -177,7 +180,7 @@ public class FxMainController {
                     default -> "Die Lichtbewertung ist nicht verfügbar";
                 };
 
-                var temperatureAssessment = plantAsesssmentService.getTemperatureAssessmentForPlant(plant.getId());
+                var temperatureAssessment = plantAssesssmentService.getTemperatureAssessmentForPlant(plant.getId());
                 String temperatureStatus = switch (temperatureAssessment.suitability()) {
                     case SUITABLE -> "passt";
                     case PARTIALLY_SUITABLE -> "bedingt";
@@ -221,8 +224,8 @@ public class FxMainController {
     private String formatLocation(Location location) {
         String spot = location.getSpotName();
         return spot == null || spot.isBlank()
-                ? location.getRoomName()
-                : location.getRoomName() + " – " + spot;
+                ? location.getLocationName()
+                : location.getLocationName() + " – " + spot;
     }
 
 

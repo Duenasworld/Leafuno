@@ -9,10 +9,11 @@ import com.duenasworld.leafuno.domain.model.TemperatureLevel;
  */
 public record LocationUpdateDeleteInput(
         String id,
-        String roomName,
+        String locationName,
         String spotName,
         LightLevel lightLevel,
         TemperatureLevel temperatureLevel,
+        String locationNotes,
         String updatedBy
 ) {
 }

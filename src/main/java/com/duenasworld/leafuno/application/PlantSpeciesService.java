@@ -1,6 +1,6 @@
 package com.duenasworld.leafuno.application;
 
-import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
+import com.duenasworld.leafuno.application.dto.ApplicationWarning;
 import com.duenasworld.leafuno.domain.model.PlantSpecies;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -45,10 +45,10 @@ public class PlantSpeciesService {
     /** Returns loading and persistence messages from both catalogue sources.
      * @implNote Requirement traceability: FA-15, FA-19, SFA-01.
      */
-    public List<UserMessage> getMessages() {
-        List<UserMessage> messages = new ArrayList<>(defaultCatalog.getMessages());
-        messages.addAll(userCatalog.getMessages());
-        return messages;
+    public List<ApplicationWarning> getWarnings() {
+        List<ApplicationWarning> warnings = new ArrayList<>(defaultCatalog.getWarnings());
+        warnings.addAll(userCatalog.getWarnings());
+        return List.copyOf(warnings);
     }
 
 
