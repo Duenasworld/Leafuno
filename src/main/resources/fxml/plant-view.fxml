@@ -21,13 +21,13 @@
             </padding>
 
             <Label text="Leafuno"/>
-            <Button text="Standort hinzufügen" onAction="#openLocationDialog"/>
-            <Button text="Pflanze hinzufügen" onAction="#openPlantDialog"/>
-            <Button text="Pflanze bearbeiten" onAction="#editSelectedPlant"/>
-            <Button text="Pflanze löschen" onAction="#deleteSelectedPlant"/>
-            <Button fx:id="wateredButton" text="Gegossen" disable="true" onAction="#markSelectedPlantWatered"/>
-            <Button text="Standort bearbeiten" onAction="#editSelectedLocation"/>
-            <Button fx:id="deleteLocationButton" text="Standort löschen" disable="true" onAction="#deleteSelectedLocation"/>
+            <Button text="%ui.main.button.addLocation" onAction="#openLocationDialog"/>
+            <Button text="%ui.main.button.addPlant" onAction="#openPlantDialog"/>
+            <Button text="%ui.main.button.editPlant" onAction="#editSelectedPlant"/>
+            <Button text="%ui.main.button.deletePlant" onAction="#deleteSelectedPlant"/>
+            <Button fx:id="wateredButton" text="%ui.main.button.watered" disable="true" onAction="#markSelectedPlantWatered"/>
+            <Button text="%ui.main.button.editLocation" onAction="#editSelectedLocation"/>
+            <Button fx:id="deleteLocationButton" text="%ui.main.button.deleteLocation" disable="true" onAction="#deleteSelectedLocation"/>
 
         </HBox>
     </top>
@@ -36,14 +36,14 @@
 
         <VBox alignment="CENTER" spacing="12">
 
-            <Label text="Pflanzenarten im Katalog"/>
-            <Label fx:id="speciesSelectionLabel" text="Wähle eine Pflanzenart."/>
+            <Label text="%ui.main.heading.catalog"/>
+            <Label fx:id="speciesSelectionLabel" text="%ui.main.hint.chooseSpecies"/>
             <ListView fx:id="speciesListView" VBox.vgrow="ALWAYS"/>
-            <Label text="Standort"/>
+            <Label text="%ui.main.heading.locations"/>
             <ListView fx:id="locationListView" VBox.vgrow="ALWAYS"/>
-            <Label text="Meine Pflanzen"/>
+            <Label text="%ui.main.heading.myPlants"/>
             <TreeView fx:id="plantTreeView" showRoot="false" VBox.vgrow="ALWAYS"/>
-            <Label fx:id="wateringDetailsLabel" text="Wähle eine Pflanze, um das letzte Giessdatum zu sehen."/>
+            <Label fx:id="wateringDetailsLabel" text="%ui.main.hint.choosePlantForWatering"/>
 
         </VBox>
 

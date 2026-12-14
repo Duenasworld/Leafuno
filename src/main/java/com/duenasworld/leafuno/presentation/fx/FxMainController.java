@@ -26,6 +26,7 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -120,7 +121,7 @@ public class FxMainController {
         if (!loadResult.userMessages().isEmpty()) {
             System.getLogger(FxMainController.class.getName())
                     .log(System.Logger.Level.WARNING, "Meldungen beim Laden: " + loadResult.userMessages());
-            speciesSelectionLabel.setText("Beim Laden der Daten sind Probleme aufgetreten.");
+            speciesSelectionLabel.setText(DisplayTexts.text("ui.main.error.loadProblems"));
         }
 
         locationListView.setCellFactory(list -> new ListCell<>() {
@@ -141,13 +142,15 @@ public class FxMainController {
                     // «Gegossen» ist nur aktiv, wenn eine Pflanze (nicht ein Standort) gewählt ist.
                     wateredButton.setDisable(plant == null);
                     if (plant == null) {
-                        wateringDetailsLabel.setText("Wähle eine Pflanze, um das letzte Giessdatum zu sehen.");
+                        wateringDetailsLabel.setText (DisplayTexts.text("ui.main.hint.choosePlantForWatering"));
                     } else {
                         var date = plant.getLastWateredDate();
                         wateringDetailsLabel.setText(
                                 date == null
-                                        ? "Kein Giessdatum erfasst."
-                                        : "Zuletzt gegossen: " + date.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
+                                        ? DisplayTexts.text("ui.main.watering.none")
+                                        // Datum im Format der Systemsprache, z. B. 13.12.2026 (de) oder 13 Dec 2026 (en).
+                                        : DisplayTexts.format("ui.main.watering.last",
+                                                date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)))
 
                         );
                     }
@@ -158,7 +161,7 @@ public class FxMainController {
 
     private void refreshPlants() {
         plantsbyNode.clear();
-        TreeItem<String> root = new TreeItem<>("Meine Pflanzen");
+        TreeItem<String> root = new TreeItem<>(DisplayTexts.text("ui.main.heading.myPlants"));
         root.setExpanded(true);
         Map<String, TreeItem<String>> locationNodes = new HashMap<>();
 
@@ -185,10 +188,9 @@ public class FxMainController {
                 String temperatureStatus = DisplayTexts.text("suitability", temperatureAssessment.suitability());
                 String temperatureReason = DisplayTexts.text("reason", temperatureAssessment.reason());
 
-                TreeItem<String> plantNode = new TreeItem<>(
-                        label + ". Licht: " + lightStatus + " _ " + lightReason
-                                + " . Temperatur: " + temperatureStatus + " _" + temperatureReason
-                );
+                // Aufbau der Zeile steht in messages*.properties (ui.main.plantLine), {0} bis {4} = diese fünf Werte.
+                TreeItem<String> plantNode = new TreeItem<>(DisplayTexts.format("ui.main.plantLine",
+                        label, lightStatus, lightReason, temperatureStatus, temperatureReason));
                 locationNode.getChildren().add(plantNode);
                 plantsbyNode.put(plantNode, plant);
 
@@ -249,14 +251,14 @@ public class FxMainController {
 
         if (locationService.getAllLocations().isEmpty()) {
             new Alert(Alert.AlertType.INFORMATION,
-                    "Lege zuerst über „Standort hinzufügen“ einen Standort an.")
+                    DisplayTexts.text("ui.main.info.noLocation"))
                     .showAndWait();
             return;
         }
 
         if (plantSpeciesService.getAllSpecies().isEmpty()) {
             new Alert(Alert.AlertType.WARNING,
-                    "Der Pflanzenartenkatalog enthält keine Arten.").showAndWait();
+                    DisplayTexts.text("ui.main.error.catalogEmpty")).showAndWait();
             return;
         }
 
@@ -287,7 +289,7 @@ public class FxMainController {
 
         if (plant == null) {
             new Alert(Alert.AlertType.INFORMATION,
-                    "Wähle unter „Meine Pflanzen“ eine Pflanze aus.").showAndWait();
+                    DisplayTexts.text("ui.main.info.choosePlant")).showAndWait();
             return;
         }
         showPlantDialog(plant);
@@ -300,7 +302,7 @@ public class FxMainController {
 
         if (location == null) {
             new Alert(Alert.AlertType.INFORMATION,
-                    "Wähle zuerst einen Standort aus.").showAndWait();
+                    DisplayTexts.text("ui.main.info.chooseLocation")).showAndWait();
             return;
         }
         showLocationDialog(location);
@@ -308,11 +310,11 @@ public class FxMainController {
     private boolean confirmPlantDeletion(Plant plant) {
         Alert confirmation = new Alert(
                 Alert.AlertType.CONFIRMATION,
-                "Möchtest du „" + plant.getPersonalName() + "“ wirklich löschen?",
+                DisplayTexts.format("ui.main.confirm.delete", plant.getPersonalName()),
                 ButtonType.OK,
                 ButtonType.CANCEL
         );
-        confirmation.setTitle("Pflanze löschen");
+        confirmation.setTitle(DisplayTexts.text("ui.main.button.deletePlant"));
         confirmation.setHeaderText(null);
         return confirmation.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
     }
@@ -325,7 +327,7 @@ public class FxMainController {
         Plant plant = getSelectedPlant();
         if (plant == null) {
             new Alert(Alert.AlertType.INFORMATION,
-                    "Wähle unter „Meine Pflanzen“ eine Pflanze aus.").showAndWait();
+                    DisplayTexts.text("ui.main.info.choosePlant")).showAndWait();
             return;
         }
 
@@ -350,7 +352,7 @@ public class FxMainController {
             System.getLogger(FxMainController.class.getName())
                     .log(System.Logger.Level.WARNING, "Pflanze nicht gelöscht: " + result.userMessages());
             new Alert(Alert.AlertType.ERROR,
-                    "Die Pflanze konnte nicht gelöscht werden.").showAndWait();
+                    DisplayTexts.text("ui.main.error.plantDeleteFailed")).showAndWait();
             return;
         }
 
@@ -366,7 +368,7 @@ public class FxMainController {
         Plant plant = getSelectedPlant();
         if (plant == null) {
             new Alert(Alert.AlertType.INFORMATION,
-                    "Wähle unter „Meine Pflanzen“ eine Pflanze aus.").showAndWait();
+                    DisplayTexts.text("ui.main.info.choosePlant")).showAndWait();
             return;
         }
 
@@ -380,7 +382,7 @@ public class FxMainController {
             System.getLogger(FxMainController.class.getName())
                     .log(System.Logger.Level.WARNING, "Giessdatum nicht gespeichert: " + result.userMessages());
             new Alert(Alert.AlertType.ERROR,
-                    "Das Giessdatum konnte nicht gespeichert werden.").showAndWait();
+                    DisplayTexts.text("ui.main.error.wateringSaveFailed")).showAndWait();
             return;
         }
 
@@ -410,7 +412,7 @@ public class FxMainController {
         Location location = locationListView.getSelectionModel().getSelectedItem();
         if (location == null) {
             new Alert(Alert.AlertType.INFORMATION,
-                    "Wähle zuerst einen Standort aus.").showAndWait();
+                    DisplayTexts.text("ui.main.info.chooseLocation")).showAndWait();
             return;
         }
 
@@ -442,7 +444,7 @@ public class FxMainController {
             System.getLogger(FxMainController.class.getName())
                     .log(System.Logger.Level.WARNING, "Standort nicht gelöscht: " + result.userMessages());
             new Alert(Alert.AlertType.ERROR,
-                    "Der Standort konnte nicht gelöscht werden.").showAndWait();
+                    DisplayTexts.text("ui.main.error.locationDeleteFailed")).showAndWait();
             return;
         }
 
@@ -457,11 +459,11 @@ public class FxMainController {
     private boolean confirmLocationDeletion(Location location) {
         Alert confirmation = new Alert(
                 Alert.AlertType.CONFIRMATION,
-                "Möchtest du „" + formatLocation(location) + "“ wirklich löschen?",
+                DisplayTexts.format("ui.main.confirm.delete", formatLocation(location)),
                 ButtonType.OK,
                 ButtonType.CANCEL
         );
-        confirmation.setTitle("Standort löschen");
+        confirmation.setTitle(DisplayTexts.text("ui.main.button.deleteLocation"));
         confirmation.setHeaderText(null);
         return confirmation.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
     }
