@@ -65,13 +65,14 @@ public class FxApplication extends Application {
      */
 
     private boolean showStartDialog(UserSettingsFile settingsFile) throws IOException {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/start-dialog.fxml"));
+        // Mit der Sprachdatei laden; DisplayTexts funktioniert auch ohne Spring, das hier noch nicht läuft.
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/start-dialog.fxml"), DisplayTexts.bundle());
         Scene scene = new Scene(loader.load());
         StartDialogController controller = loader.getController();
         controller.setSettingsFile(settingsFile);
 
         Stage dialog = new Stage();
-        dialog.setTitle("Leafuno einrichten");
+        dialog.setTitle(DisplayTexts.text("ui.start.title"));
         dialog.setScene(scene);
         dialog.showAndWait();
         return controller.isSaved();

@@ -16,6 +16,9 @@ import java.io.IOException;
  */
 public class StartDialogController {
 
+    // Höchstlänge für den Namen, wird geprüft und in der Fehlermeldung angezeigt.
+    private static final int MAX_NAME_LENGTH = 40;
+
     @FXML
     private TextField userNameField;
 
@@ -44,7 +47,7 @@ public class StartDialogController {
     @FXML
     private void chooseFolder() {
         DirectoryChooser chooser = new DirectoryChooser();
-        chooser.setTitle("Speicherort wählen");
+        chooser.setTitle(DisplayTexts.text("ui.start.chooser.title"));
 
         File start = new File(dataFolderField.getText());
         while (start != null && !start.isDirectory()) {
@@ -70,24 +73,24 @@ public class StartDialogController {
         String folderText = dataFolderField.getText().trim();
 
         if (name.isBlank()) {
-            showError("Bitte gib deinen Namen ein.");
+            showError(DisplayTexts.text("ui.start.error.nameMissing"));
             return;
         }
-        if (name.length() > 40) {
-            showError("Der Name darf höchstens 40 Zeichen lang sein.");
+        if (name.length() > MAX_NAME_LENGTH) {
+            showError(DisplayTexts.format("ui.start.error.nameTooLong", MAX_NAME_LENGTH));
             return;
         }
         if (folderText.isBlank()) {
-            showError("Bitte wähle einen Speicherort.");
+            showError(DisplayTexts.text("ui.start.error.folderMissing"));
             return;
         }
         File folder = new File(folderText);
         if (!folder.isAbsolute()) {
-            showError("Bitte gib einen vollständigen Pfad an.");
+            showError(DisplayTexts.text("ui.start.error.pathNotAbsolute"));
             return;
         }
         if (!isUsableFolder(folder)) {
-            showError("In diesen Ordner kann nicht geschrieben werden.");
+            showError(DisplayTexts.text("ui.start.error.folderNotWritable"));
             return;
         }
 
@@ -96,7 +99,7 @@ public class StartDialogController {
         } catch (IOException exception) {
             System.getLogger(StartDialogController.class.getName())
                     .log(System.Logger.Level.ERROR, "Einstellungen konnten nicht gespeichert werden.", exception);
-            showError("Die Einstellungen konnten nicht gespeichert werden.");
+            showError(DisplayTexts.text("ui.start.error.saveFailed"));
             return;
         }
 
