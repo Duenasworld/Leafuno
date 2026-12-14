@@ -27,7 +27,7 @@
             <Button text="Pflanze löschen" onAction="#deleteSelectedPlant"/>
             <Button fx:id="wateredButton" text="Gegossen" disable="true" onAction="#markSelectedPlantWatered"/>
             <Button text="Standort bearbeiten" onAction="#editSelectedLocation"/>
-            <Button text="Standort löschen" disable="true"/>
+            <Button fx:id="deleteLocationButton" text="Standort löschen" disable="true" onAction="#deleteSelectedLocation"/>
 
         </HBox>
     </top>

@@ -7,8 +7,10 @@ import com.duenasworld.leafuno.application.PlantSpeciesService;
 import com.duenasworld.leafuno.application.StartupService;
 import com.duenasworld.leafuno.application.dto.CRUDResult;
 import com.duenasworld.leafuno.application.dto.LoadAllDataResult;
+import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
 import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
 import com.duenasworld.leafuno.application.dto.PlantWateringConfirmationInput;
+import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.model.Location;
 import com.duenasworld.leafuno.domain.model.Plant;
 import javafx.fxml.FXML;
@@ -25,6 +27,7 @@ import javafx.stage.Stage;
 
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -93,6 +96,9 @@ public class FxMainController {
     Button wateredButton;
 
     @FXML
+    private Button deleteLocationButton;
+
+    @FXML
     private Label wateringDetailsLabel;
 
     private final Map<TreeItem<String>, Plant> plantsbyNode = new HashMap<>();
@@ -124,6 +130,11 @@ public class FxMainController {
             }
         });
         refreshLocations();
+
+        // «Standort löschen» ist nur aktiv, wenn in der Standortliste ein Standort gewählt ist.
+        locationListView.getSelectionModel().selectedItemProperty().addListener(
+                (observable, oldLocation, newLocation) -> deleteLocationButton.setDisable(newLocation == null));
+
         refreshPlants();
         plantTreeView.getSelectionModel().selectedItemProperty().addListener((observable, oldNode, newNode) -> {
                     Plant plant = getSelectedPlant();
@@ -387,5 +398,70 @@ public class FxMainController {
                 return;
             }
         }
+    }
+
+    /**
+     * Löscht den gewählten Standort nach einer Rückfrage («Standort löschen»-Button).
+     * Ein Standort, dem noch Pflanzen zugeordnet sind, wird nicht gelöscht.
+     */
+    @FXML
+    private void deleteSelectedLocation() {
+        Location location = locationListView.getSelectionModel().getSelectedItem();
+        if (location == null) {
+            new Alert(Alert.AlertType.INFORMATION,
+                    "Wähle zuerst einen Standort aus.").showAndWait();
+            return;
+        }
+
+        // Zuerst prüfen, ob noch Pflanzen am Standort stehen – dann gar nicht erst fragen.
+        List<String> plantNames = locationService.plantsAssignedToLocation(location.getId());
+        if (!plantNames.isEmpty()) {
+            new Alert(Alert.AlertType.INFORMATION,
+                    DisplayTexts.text("userCode", UserCode.LOCATION_HAS_STILL_PLANTS)
+                            + ": " + String.join(", ", plantNames)).showAndWait();
+            return;
+        }
+
+        if (!confirmLocationDeletion(location)) {
+            return;
+        }
+
+        LocationUpdateDeleteInput input = new LocationUpdateDeleteInput(
+                location.getId(),
+                location.getRoomName(),
+                location.getSpotName(),
+                location.getLightLevel(),
+                location.getTemperatureLevel(),
+                userName
+        );
+        CRUDResult<Location> result = locationService.deleteLocation(input);
+
+        // Leere Meldungsliste = gelöscht. Sonst Details ins Log und eine verständliche Meldung anzeigen.
+        if (!result.userMessages().isEmpty()) {
+            System.getLogger(FxMainController.class.getName())
+                    .log(System.Logger.Level.WARNING, "Standort nicht gelöscht: " + result.userMessages());
+            new Alert(Alert.AlertType.ERROR,
+                    "Der Standort konnte nicht gelöscht werden.").showAndWait();
+            return;
+        }
+
+        // Standortliste und «Meine Pflanzen» neu aufbauen, dort steht der Standort ebenfalls.
+        refreshLocations();
+        refreshPlants();
+    }
+
+    /**
+     * Fragt nach, ob der Standort wirklich gelöscht werden soll.
+     */
+    private boolean confirmLocationDeletion(Location location) {
+        Alert confirmation = new Alert(
+                Alert.AlertType.CONFIRMATION,
+                "Möchtest du „" + formatLocation(location) + "“ wirklich löschen?",
+                ButtonType.OK,
+                ButtonType.CANCEL
+        );
+        confirmation.setTitle("Standort löschen");
+        confirmation.setHeaderText(null);
+        return confirmation.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
     }
 }
