@@ -224,10 +224,11 @@ public class FxMainController {
 
     private void showLocationDialog(Location location) throws IOException {
 
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/location-dialog.fxml"));
+        // Mit der Sprachdatei laden: Texte mit % im FXML (z. B. %ui.location.label.name) werden übersetzt.
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/location-dialog.fxml"), DisplayTexts.bundle());
 
         Stage window = new Stage(); //Neues JavaFX-Fenster wird erzeugt
-        window.setTitle(location == null ? "Standort hinzufügen" : "Standort bearbeiten");
+        window.setTitle(DisplayTexts.text(location == null ? "ui.location.title.add" : "ui.location.title.edit"));
         window.setScene(new Scene(loader.load())); //setScene erstellt eine Szene und legt es in einer fenster fest.
         LocationDialogController locationDialogController = loader.getController();
         locationDialogController.setServices(locationService, userName);

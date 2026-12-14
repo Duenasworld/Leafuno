@@ -16,6 +16,9 @@ import javafx.util.StringConverter;
 
 public class LocationDialogController {
 
+    // Höchstlänge für den Standortnamen, wird geprüft und in der Fehlermeldung angezeigt.
+    private static final int MAX_NAME_LENGTH = 40;
+
     // Backend-Service für Standorte (wird vom FxMainController übergeben).
     private LocationService locationService;
     private String userName;
@@ -83,7 +86,7 @@ public class LocationDialogController {
 
     void fillForm(Location location) {
 
-        saveLocationButton.setText("Speichern");
+        saveLocationButton.setText(DisplayTexts.text("ui.common.save"));
         saveLocationButton.setDisable(true);
 
         locationNameField.setText(location.getRoomName());
@@ -105,12 +108,12 @@ public class LocationDialogController {
         String name = locationNameField.getText();
         if (name.isBlank()) {
             new Alert(Alert.AlertType.WARNING,
-                    "Bitte gib einen Standortnamen ein.").showAndWait();
+                    DisplayTexts.text("ui.location.error.nameMissing")).showAndWait();
             return;
         }
-        if (name.length() > 40) {
+        if (name.length() > MAX_NAME_LENGTH) {
             new Alert(Alert.AlertType.WARNING,
-                    "Der Standortname darf höchstens 40 Zeichen lang sein.").showAndWait();
+                    DisplayTexts.format("ui.location.error.nameTooLong", MAX_NAME_LENGTH)).showAndWait();
             return;
         }
 
@@ -120,7 +123,7 @@ public class LocationDialogController {
 
         if (lightLevel == null || temperatureLevel == null) {
             new Alert(Alert.AlertType.WARNING,
-                    "Bitte wähle eine Lichtstufe und eine Temperaturstufe.").showAndWait();
+                    DisplayTexts.text("ui.location.error.levelsMissing")).showAndWait();
             return;
         }
         // Notizen zum Standort gibt es im Dialog (noch) nicht, darum null.
@@ -135,7 +138,7 @@ public class LocationDialogController {
             System.getLogger(LocationDialogController.class.getName())
                     .log(System.Logger.Level.ERROR, "Standort konnte nicht gespeichert werden.", exception);
             new Alert(Alert.AlertType.ERROR,
-                    "Der Standort konnte nicht gespeichert werden.").showAndWait();
+                    DisplayTexts.text("ui.location.error.saveFailed")).showAndWait();
             return;
         }
 
@@ -144,7 +147,7 @@ public class LocationDialogController {
             System.getLogger(LocationDialogController.class.getName())
                     .log(System.Logger.Level.WARNING, "Standort nicht gespeichert: " + result.userMessages());
             new Alert(Alert.AlertType.ERROR,
-                    "Der Standort konnte nicht gespeichert werden.").showAndWait();
+                    DisplayTexts.text("ui.location.error.saveFailed")).showAndWait();
             return;
         }
 

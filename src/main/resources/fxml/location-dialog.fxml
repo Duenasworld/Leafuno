@@ -20,22 +20,22 @@
 
     </padding>
 
-    <Label text="Standortname"/>
-    <TextField fx:id="locationNameField" promptText="z.B Wohnzimmer"/>
+    <Label text="%ui.location.label.name"/>
+    <TextField fx:id="locationNameField" promptText="%ui.location.prompt.name"/>
 
-    <Label text="Platz im Raum"/>
-    <TextField fx:id="spotNameField" promptText="z.B. Fensterbank"/>
+    <Label text="%ui.location.label.spot"/>
+    <TextField fx:id="spotNameField" promptText="%ui.location.prompt.spot"/>
 
-    <Label text="Lichtstufe"/>
-    <ComboBox fx:id="lightLevelBox" promptText="Lichtstufe wählen"/>
+    <Label text="%ui.location.label.lightLevel"/>
+    <ComboBox fx:id="lightLevelBox" promptText="%ui.location.prompt.lightLevel"/>
 
-    <Label text="Temperaturstufe"/>
-    <ComboBox fx:id="temperatureLevelBox" promptText="Temperaturstufe wählen"/>
+    <Label text="%ui.location.label.temperatureLevel"/>
+    <ComboBox fx:id="temperatureLevelBox" promptText="%ui.location.prompt.temperatureLevel"/>
 
     <HBox spacing="12" alignment="CENTER_RIGHT">
 
-        <Button text="Abbrechen" onAction="#cancel"/>
-        <Button fx:id="saveLocationButton" text="Hinzufügen" onAction="#addLocation"/>
+        <Button text="%ui.common.cancel" onAction="#cancel"/>
+        <Button fx:id="saveLocationButton" text="%ui.common.add" onAction="#addLocation"/>
 
     </HBox>
 

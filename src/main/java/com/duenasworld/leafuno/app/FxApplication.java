@@ -1,5 +1,6 @@
 package com.duenasworld.leafuno.app;
 
+import com.duenasworld.leafuno.presentation.fx.DisplayTexts;
 import com.duenasworld.leafuno.presentation.fx.StartDialogController;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -45,8 +46,9 @@ public class FxApplication extends Application {
         // Erst jetzt starten: Spring liest dabei die gespeicherten Einstellungen.
         springContext = new SpringApplicationBuilder(LeafunoApplication.class).run();
 
+        // Mit der Sprachdatei laden: Texte mit % im FXML werden übersetzt.
         FXMLLoader loader = new FXMLLoader(
-                getClass().getResource("/fxml/plant-view.fxml"));
+                getClass().getResource("/fxml/plant-view.fxml"), DisplayTexts.bundle());
         loader.setControllerFactory(springContext::getBean);
         Scene scene = new Scene(loader.load(), 900, 600);
         stage.setScene(scene);
