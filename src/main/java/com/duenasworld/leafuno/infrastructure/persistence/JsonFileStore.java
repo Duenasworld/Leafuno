@@ -3,12 +3,17 @@ package com.duenasworld.leafuno.infrastructure.persistence;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.errorHandling.StorageException;
 import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
 
-import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -16,12 +21,13 @@ import java.util.List;
 /**
  * Stores a complete list of entries as JSON using a temporary file and backup.
  *
- * <p>The save sequence writes the candidate content to {@code .tmp}, archives an
- * older {@code .bak} if present, moves the current JSON to {@code .bak}, then moves
- * {@code .tmp} into place. If the final move fails, it attempts to restore the
- * previous JSON from {@code .bak}. Any failed step is reported as a
- * {@link StorageException}. This is a rollback strategy; it does not promise an
- * operating-system-level atomic replacement.</p>
+ * <p>The save sequence writes and verifies {@code .tmp}, preserves the current JSON
+ * as {@code .bak}, then atomically replaces the primary file. The primary is never
+ * intentionally removed before the replacement is ready, so a process interruption
+ * leaves either the prior or the new complete primary file. If the primary is absent
+ * (for example, after an interruption during an older two-step replacement),
+ * {@link JsonFileLoad} restores it from the backup. Any failed step is reported as a
+ * {@link StorageException}; unsupported atomic moves fail safely.</p>
  *
  * <p>The store is independent of domain classes. {@link JsonFileTarget} supplies
  * the file paths and mapper.</p>
@@ -70,7 +76,11 @@ public class JsonFileStore<T> {
             File bak = target.bak();
             File tmp = target.tmp();
 
-            write(tmp, List.copyOf(items));
+            // Use one immutable snapshot for writing and verification so a caller
+            // cannot change the candidate list between these two steps.
+            List<T> snapshot = List.copyOf(items);
+            write(tmp, snapshot);
+            verifyTemporaryFile(tmp, snapshot);
             archiveOldBackup(bak, archive);
             replace(json, bak, tmp);
         } catch (StoreFailure failure) {
@@ -122,9 +132,12 @@ public class JsonFileStore<T> {
     private void write(File file, Object data) {
         try {
             String text = target.mapper().writeValueAsString(data);
-            try (BufferedWriter writer = new BufferedWriter(
-                    new FileWriter(file, StandardCharsets.UTF_8, false))) {
-                writer.write(text);
+            byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+            try (FileChannel channel = FileChannel.open(file.toPath(),
+                    StandardOpenOption.CREATE, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING)) {
+                ByteBuffer buffer = ByteBuffer.wrap(bytes);
+                while (buffer.hasRemaining()) channel.write(buffer);
+                channel.force(true);
             }
         } catch (IOException | JacksonException e) {
             throw new StoreFailure(UserCode.FILE_SAVE_ERROR, file.getAbsolutePath() + " - " + e.getMessage());
@@ -132,8 +145,37 @@ public class JsonFileStore<T> {
     }
 
     /**
-     * Moves the previous backup into the archive using a timestamped filename,
-     * leaving the standard {@code .bak} path available for the current JSON file.
+     * Reads the bytes back from the temporary file before the current primary file is touched.
+     * Checks the top-level array, item count, and whether every saved item can be deserialized
+     * to the corresponding item's runtime type.
+     *
+     * @param file completed temporary JSON file
+     * @param expected items supplied to {@link #save(List)}
+     * @throws StoreFailure if the written candidate cannot be read back as the expected list
+     * @implNote Requirement traceability: NFA-02.
+     */
+    private void verifyTemporaryFile(File file, List<T> expected) {
+        try {
+            JsonNode root = target.mapper().readTree(file);
+            if (root == null || !root.isArray() || root.size() != expected.size()) {
+                throw new StoreFailure(UserCode.FILE_SAVE_ERROR,
+                        "Temporary JSON has an invalid array structure: " + file.getAbsolutePath());
+            }
+
+            for (int i = 0; i < expected.size(); i++) {
+                T item = expected.get(i);
+                // List.copyOf in save() guarantees that candidate items are non-null.
+                target.mapper().treeToValue(root.get(i), item.getClass());
+            }
+        } catch (JacksonException e) {
+            throw new StoreFailure(UserCode.FILE_SAVE_ERROR,
+                    "Temporary JSON could not be verified: " + file.getAbsolutePath() + " - " + e.getMessage());
+        }
+    }
+
+    /**
+     * Moves the previous backup into the archive using a unique timestamped filename,
+     * leaving the standard {@code .bak} path available for a copy of the current JSON file.
      *
      * @param bak current backup path
      * @param archive archive directory
@@ -141,55 +183,98 @@ public class JsonFileStore<T> {
      */
     private void archiveOldBackup(File bak, File archive) {
         if (!bak.exists()) return;
-        File archived = new File(archive,
-                target.baseName() + "-" + LocalDateTime.now().format(STAMP) + ".json");
-        renameTo(bak, archived, MOVE);
+        File archived = nextArchiveFile(archive);
+        moveAtomically(bak, archived, false, MOVE);
+    }
+
+    /** Finds a timestamped archive name that does not replace an earlier backup. */
+    private File nextArchiveFile(File archive) {
+        String stamp = LocalDateTime.now().format(STAMP);
+        File candidate = new File(archive, target.baseName() + "-" + stamp + ".json");
+        int sequence = 1;
+        while (candidate.exists()) {
+            candidate = new File(archive, target.baseName() + "-" + stamp + "-" + sequence++ + ".json");
+        }
+        return candidate;
     }
 
     /**
-     * Replaces the primary file using the prepared temporary file. If moving the
-     * temporary file into place fails after the old JSON was moved to {@code .bak},
-     * this method attempts to roll the backup back to the primary path.
+     * Copies the current primary to a prepared backup, then atomically replaces the primary
+     * with the verified temporary file. The current primary remains in place until replacement.
      *
      * @param json primary JSON path
      * @param bak backup path for the previous primary file
      * @param tmp fully written temporary file
-     * @throws StoreFailure if replacement or rollback fails
+     * @throws StoreFailure if backup preparation or atomic replacement fails
      * @implNote Requirement traceability: NFA-02, FA-19.
      */
     private void replace(File json, File bak, File tmp) {
-        boolean hadJson = json.exists();
-        if (hadJson) renameTo(json, bak, RENAME);
+        if (json.exists()) {
+            File backupTmp = target.backupTmp();
+            try {
+                Files.copy(json.toPath(), backupTmp.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                forceFile(backupTmp);
+                if (Files.mismatch(json.toPath(), backupTmp.toPath()) != -1) {
+                    throw new StoreFailure(UserCode.FILE_SAVE_ERROR,
+                            "Backup verification failed: " + backupTmp.getAbsolutePath());
+                }
+                moveAtomically(backupTmp, bak, true, RENAME);
+            } catch (IOException e) {
+                throw new StoreFailure(UserCode.FILE_SAVE_ERROR,
+                        "Could not prepare backup " + bak.getAbsolutePath() + " - " + e.getMessage());
+            }
+        }
+
         try {
-            renameTo(tmp, json, RENAME);
+            moveAtomically(tmp, json, true, RENAME);
         } catch (StoreFailure failure) {
-            if (hadJson && !bak.renameTo(json)) {
-                throw new StoreFailure(failure.code, failure.getMessage()
-                        + " (rollback failed, last valid data is in " + bak.getName() + ")");
+            if (!json.exists() && bak.exists()) {
+                try {
+                    moveAtomically(bak, json, false, RENAME);
+                } catch (StoreFailure recoveryFailure) {
+                    throw new StoreFailure(failure.code, failure.getMessage()
+                            + " (recovery failed; last valid data remains in " + bak.getName() + ")");
+                }
             }
             throw failure;
         }
     }
 
+    /** Forces a copied backup file's contents to the storage device before primary replacement. */
+    private void forceFile(File file) throws IOException {
+        try (FileChannel channel = FileChannel.open(file.toPath(), StandardOpenOption.WRITE)) {
+            channel.force(true);
+        }
+    }
+
     /**
-     * Moves a file using {@link File#renameTo(File)} after checking source and target.
-     * The returned boolean is checked because {@code renameTo} can fail without
-     * throwing an exception.
+     * Moves a file atomically after checking source and destination. It does not fall back
+     * to a non-atomic move: callers receive an error while the previous primary is still intact.
      *
      * @param source file to move
      * @param destination target path
+     * @param replaceExisting whether an existing destination may be replaced
      * @param op error codes for this kind of move
      * @throws StoreFailure if the source is missing, the target exists, or the move fails
      * @implNote Requirement traceability: NFA-02, FA-19.
      */
-    private void renameTo(File source, File destination, FileOp op) {
+    private void moveAtomically(File source, File destination, boolean replaceExisting, FileOp op) {
         String detail = "source=" + source.getAbsolutePath() + ", target=" + destination.getAbsolutePath();
         if (!source.exists()) throw new StoreFailure(op.sourceMissing(), detail);
-        if (destination.exists()) throw new StoreFailure(op.targetPresent(), detail);
+        if (!replaceExisting && destination.exists()) throw new StoreFailure(op.targetPresent(), detail);
         try {
-            if (!source.renameTo(destination)) throw new StoreFailure(op.failed(), detail);
-        } catch (SecurityException e) {
+            if (replaceExisting) {
+                Files.move(source.toPath(), destination.toPath(),
+                        StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } else {
+                Files.move(source.toPath(), destination.toPath(), StandardCopyOption.ATOMIC_MOVE);
+            }
+        } catch (AtomicMoveNotSupportedException e) {
+            throw new StoreFailure(op.failed(), detail + " - atomic move is not supported");
+        } catch (IOException | SecurityException e) {
             throw new StoreFailure(op.failed(), detail + " - " + e.getMessage());
+        } catch (UnsupportedOperationException e) {
+            throw new StoreFailure(op.failed(), detail + " - atomic move is not supported");
         }
     }
 

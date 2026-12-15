@@ -150,7 +150,7 @@ public class JsonPlantRepository implements PlantRepository {
         plantToUpdate.setLastWateredDate(input.lastWateredDate());
         plantToUpdate.setPlantNotes(input.plantNotes());
         plantToUpdate.setUpdatedBy(input.updatedBy());
-        plantToUpdate.setChangeDateTime(LocalDateTime.now());
+        plantToUpdate.setUpdateDateTime(LocalDateTime.now());
 
         // Preserve immutable creation metadata from the existing plant.
         plantToUpdate.setCreationDateTime(plant.getCreationDateTime());
@@ -186,7 +186,7 @@ public class JsonPlantRepository implements PlantRepository {
                 input.lastWateringDate().orElseGet(() -> LocalDate.now(clock))
         );
         plantToUpdate.setUpdatedBy(input.updatedBy());
-        plantToUpdate.setChangeDateTime(LocalDateTime.now());
+        plantToUpdate.setUpdateDateTime(LocalDateTime.now());
 
         // Preserve all plant data that a watering confirmation does not change.
         plantToUpdate.setId(plant.getId());
@@ -236,7 +236,7 @@ public class JsonPlantRepository implements PlantRepository {
     private record PlantKey(String name, String speciesId, String locationId) {
         /**
          * Creates a normalized key from a plant. Null names normalize to empty text.
-         * @param plant plant whose name, species ID, and location ID form the key
+         * @param p plant whose name, species ID, and location ID form the key
          * @return comparison key with the personal name trimmed and lowercased
          */
         static PlantKey of(Plant p) {

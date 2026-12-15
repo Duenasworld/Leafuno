@@ -39,6 +39,10 @@ class JsonLocationRepositoryTest {
         assertEquals(expected.getLightLevel(), actual.getLightLevel());
         assertEquals(expected.getTemperatureLevel(), actual.getTemperatureLevel());
         assertEquals(expected.getLocationNotes(), actual.getLocationNotes());
+        assertEquals(expected.getCreationDateTime(), actual.getCreationDateTime());
+        assertEquals(expected.getUpdateDateTime(), actual.getUpdateDateTime());
+        assertEquals(expected.getCreatedBy(), actual.getCreatedBy());
+        assertEquals(expected.getUpdatedBy(), actual.getUpdatedBy());
     }
 
     @Test
@@ -52,6 +56,21 @@ class JsonLocationRepositoryTest {
 
         assertEquals(UserCode.LOCATION_NAME_ALREADY_USED, exception.getErrorCodes().getFirst());
         assertEquals(1, repository.findAllLocations().size());
+    }
+
+    @Test
+    void treatsNullNamesAsEmptyOnlyForDuplicateComparison() {
+        JsonLocationRepository repository = repository(new File(tempDirectory, "data"),
+                new File(tempDirectory, "archive"));
+        Location first = location("location-1", null, null);
+        repository.addLocation(first);
+
+        ConflictException exception = assertThrows(ConflictException.class,
+                () -> repository.addLocation(location("location-2", "", "")));
+
+        assertEquals(UserCode.LOCATION_NAME_ALREADY_USED, exception.getErrorCodes().getFirst());
+        assertNull(first.getLocationName());
+        assertNull(first.getSpotName());
     }
 
     @Test
@@ -155,9 +174,10 @@ class JsonLocationRepositoryTest {
         location.setTemperatureLevel(TemperatureLevel.WARM);
         location.setLocationNotes("Notes");
         location.setCreationDateTime(LocalDateTime.of(2026, 11, 20, 9, 0));
-        location.setChangeDateTime(LocalDateTime.of(2026, 11, 22, 14, 45));
+        location.setUpdateDateTime(LocalDateTime.of(2026, 11, 22, 14, 45));
         location.setCreatedBy("Patricia");
         location.setUpdatedBy("Patricia");
         return location;
     }
 }
+

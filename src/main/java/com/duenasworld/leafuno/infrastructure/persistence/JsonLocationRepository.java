@@ -153,7 +153,7 @@ public class JsonLocationRepository implements LocationRepository {
         locationToUpdate.setTemperatureLevel(input.temperatureLevel());
         locationToUpdate.setLocationNotes(input.locationNotes());
         locationToUpdate.setUpdatedBy(input.updatedBy());
-        locationToUpdate.setChangeDateTime(LocalDateTime.now());
+        locationToUpdate.setUpdateDateTime(LocalDateTime.now());
 
         // Preserve creation metadata.
         locationToUpdate.setCreatedBy(location.getCreatedBy());

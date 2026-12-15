@@ -25,7 +25,7 @@ class StartupServiceTest {
     void loadsLocationsBeforePlantsAndCombinesAllResults() {
         List<String> calls = new ArrayList<>();
         PlantSpecies species = new PlantSpecies();
-        species.setId("species-1");
+        species.setSpeciesId("species-1");
         Plant plant = new Plant();
         plant.setId("plant-1");
         Location location = new Location();
@@ -35,9 +35,9 @@ class StartupServiceTest {
         ApplicationWarning locationWarning = new ApplicationWarning(UserCode.FILE_ENTRY_INVALID, "location-1");
         ApplicationWarning plantWarning = new ApplicationWarning(UserCode.FILE_ENTRY_INVALID, "plant-1");
 
-        PlantSpeciesRepository defaultSpecies = new FakeSpeciesRepository(List.of(species), List.of(catalogWarning));
-        PlantSpeciesUserRepository userSpecies = new FakeUserSpeciesRepository();
-        PlantSpeciesService catalog = new PlantSpeciesService(defaultSpecies, userSpecies);
+        PlantSpeciesDefaultRepository defaultSpecies = new FakeDefaultSpeciesRepository(List.of(species), List.of(catalogWarning));
+        PlantSpeciesRepository activeSpecies = new FakeActiveSpeciesRepository(List.of(species));
+        PlantSpeciesService catalog = new PlantSpeciesService(defaultSpecies, activeSpecies);
         LocationRepository locations = new FakeLocationRepository(location, locationWarning, calls);
         PlantRepository plants = new FakePlantRepository(plant, plantWarning, calls);
 
@@ -51,11 +51,11 @@ class StartupServiceTest {
         assertEquals(List.of(catalogWarning, locationWarning, plantWarning), result.warnings());
     }
 
-    private static class FakeSpeciesRepository implements PlantSpeciesRepository {
+    private static class FakeDefaultSpeciesRepository implements PlantSpeciesDefaultRepository {
         private final List<PlantSpecies> species;
         private final List<ApplicationWarning> warnings;
 
-        private FakeSpeciesRepository(List<PlantSpecies> species, List<ApplicationWarning> warnings) {
+        private FakeDefaultSpeciesRepository(List<PlantSpecies> species, List<ApplicationWarning> warnings) {
             this.species = species;
             this.warnings = warnings;
         }
@@ -65,12 +65,16 @@ class StartupServiceTest {
         @Override public List<ApplicationWarning> getWarnings() { return warnings; }
     }
 
-    private static final class FakeUserSpeciesRepository extends FakeSpeciesRepository
-            implements PlantSpeciesUserRepository {
-        private FakeUserSpeciesRepository() { super(List.of(), List.of()); }
+    private static final class FakeActiveSpeciesRepository implements PlantSpeciesRepository {
+        private final List<PlantSpecies> species;
+        private FakeActiveSpeciesRepository(List<PlantSpecies> species) { this.species = species; }
+        @Override public List<PlantSpecies> findAllSpecies() { return species; }
+        @Override public Optional<PlantSpecies> findSpeciesById(String id) { return Optional.empty(); }
+        @Override public List<ApplicationWarning> getWarnings() { return List.of(); }
         @Override public List<ApplicationWarning> addPlantSpecies(PlantSpecies species) { return List.of(); }
         @Override public List<ApplicationWarning> updatePlantSpecies(PlantSpecies species) { return List.of(); }
         @Override public List<ApplicationWarning> deletePlantSpecies(PlantSpecies species) { return List.of(); }
+        @Override public void replaceAllSpecies(List<PlantSpecies> replacement) { }
     }
 
     private static final class FakeLocationRepository implements LocationRepository {
@@ -121,3 +125,4 @@ class StartupServiceTest {
         }
     }
 }
+

@@ -21,6 +21,7 @@
             </padding>
 
             <Label text="Leafuno"/>
+            <Button fx:id="resetSpeciesCatalogButton" text="" onAction="#resetSpeciesCatalog"/>
             <Button text="Standort hinzufügen" onAction="#openLocationDialog"/>
             <Button text="Pflanze hinzufügen" onAction="#openPlantDialog"/>
             <Button text="Pflanze bearbeiten" onAction="#editSelectedPlant"/>

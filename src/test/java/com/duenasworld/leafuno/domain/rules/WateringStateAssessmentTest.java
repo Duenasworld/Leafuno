@@ -70,6 +70,29 @@ class WateringStateAssessmentTest {
         assertEquals(expectedNextDate, result.nextWateringDate());
     }
 
+    @Test
+    void usesTheConfiguredFactorForEveryLightLevel() {
+        assertNextDate(LightLevel.SHADE, TemperatureLevel.NORMAL, 12);
+        assertNextDate(LightLevel.PARTIAL_SHADE, TemperatureLevel.NORMAL, 10);
+        assertNextDate(LightLevel.BRIGHT, TemperatureLevel.NORMAL, 9);
+        assertNextDate(LightLevel.DIRECT_SUN, TemperatureLevel.NORMAL, 8);
+    }
+
+    @Test
+    void usesTheConfiguredFactorForEveryTemperatureLevel() {
+        assertNextDate(LightLevel.PARTIAL_SHADE, TemperatureLevel.COOL, 12);
+        assertNextDate(LightLevel.PARTIAL_SHADE, TemperatureLevel.NORMAL, 10);
+        assertNextDate(LightLevel.PARTIAL_SHADE, TemperatureLevel.WARM, 9);
+    }
+
+    private void assertNextDate(LightLevel light, TemperatureLevel temperature, int intervalDays) {
+        Plant plant = new Plant();
+        plant.setLastWateredDate(TODAY);
+
+        WateringStateResult result = assessment.assess(plant, 10, light, temperature);
+
+        assertEquals(TODAY.plusDays(intervalDays), result.nextWateringDate());
+    }
     private WateringStateResult assessForNextDate(LocalDate nextWateringDate) {
         Plant plant = new Plant();
         plant.setLastWateredDate(nextWateringDate.minusDays(BASE_INTERVAL_DAYS));
@@ -81,3 +104,4 @@ class WateringStateAssessmentTest {
         );
     }
 }
+

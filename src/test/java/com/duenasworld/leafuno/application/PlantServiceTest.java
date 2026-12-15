@@ -316,8 +316,8 @@ class PlantServiceTest {
         PlantSpecies speciesMonstera = species("monstera_deliciosa");
         PlantSpecies speciesPothos = species("pothos");
         PlantSpeciesService catalog = new PlantSpeciesService(
-                new FakeSpeciesRepository(List.of(speciesMonstera, speciesPothos)),
-                new FakeUserSpeciesRepository());
+                new FakeDefaultSpeciesRepository(List.of(speciesMonstera, speciesPothos)),
+                new FakeActiveSpeciesRepository(List.of(speciesMonstera, speciesPothos)));
         LocationRepository locations = new FakeLocationRepository(List.of(
                 location("location-1"), location("location-2")));
         PlantValidatorService validator = new PlantValidatorService(catalog, locations, TEST_CLOCK);
@@ -326,7 +326,7 @@ class PlantServiceTest {
 
     private static PlantSpecies species(String id) {
         PlantSpecies species = new PlantSpecies();
-        species.setId(id);
+        species.setSpeciesId(id);
         species.setName(id);
         return species;
     }
@@ -338,26 +338,27 @@ class PlantServiceTest {
         return location;
     }
 
-    private static class FakeSpeciesRepository implements PlantSpeciesRepository {
+    private static class FakeDefaultSpeciesRepository implements PlantSpeciesDefaultRepository {
         private final List<PlantSpecies> species;
 
-        private FakeSpeciesRepository(List<PlantSpecies> species) {
+        private FakeDefaultSpeciesRepository(List<PlantSpecies> species) {
             this.species = species;
         }
 
         @Override public List<PlantSpecies> findAllSpecies() { return species; }
         @Override public Optional<PlantSpecies> findSpeciesById(String id) {
-            return species.stream().filter(item -> item.getId().equals(id)).findFirst();
+            return species.stream().filter(item -> item.getSpeciesId().equals(id)).findFirst();
         }
         @Override public List<ApplicationWarning> getWarnings() { return List.of(); }
     }
 
-    private static final class FakeUserSpeciesRepository extends FakeSpeciesRepository
-            implements PlantSpeciesUserRepository {
-        private FakeUserSpeciesRepository() { super(List.of()); }
+    private static final class FakeActiveSpeciesRepository extends FakeDefaultSpeciesRepository
+            implements PlantSpeciesRepository {
+        private FakeActiveSpeciesRepository(List<PlantSpecies> species) { super(species); }
         @Override public List<ApplicationWarning> addPlantSpecies(PlantSpecies species) { return List.of(); }
         @Override public List<ApplicationWarning> updatePlantSpecies(PlantSpecies species) { return List.of(); }
         @Override public List<ApplicationWarning> deletePlantSpecies(PlantSpecies species) { return List.of(); }
+        @Override public void replaceAllSpecies(List<PlantSpecies> replacement) { }
     }
 
     private static final class FakeLocationRepository implements LocationRepository {
@@ -421,3 +422,4 @@ class PlantServiceTest {
         }
     }
 }
+
