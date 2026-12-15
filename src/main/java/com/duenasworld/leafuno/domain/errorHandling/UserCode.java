@@ -56,8 +56,15 @@ public enum UserCode {
     FILE_SAVE_ERROR_SOURCE_NOT_FOUND,
     FILE_SAVE_ERROR_TARGET_IS_PRESENT,
 
-
     /** Errors which can occur duing calculating and updating the next/last watering date */
     WATERING_STATE_SPECIES_NOT_FOUND,
+    WATERING_STATE_LOCATION_NOT_FOUND,
+
+    /** record validation mandatory input missing */
+    INPUT_DATA_MISSING,
+    LAST_WATERED_DATE_ERROR,
+    NAME_TOO_LONG,
+    LIGHTLEVEL_MISSING,
+    TEMPERATURELEVEL_MISSING
 
 }

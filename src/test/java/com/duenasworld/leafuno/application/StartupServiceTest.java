@@ -1,13 +1,12 @@
 package com.duenasworld.leafuno.application;
 
 import com.duenasworld.leafuno.application.dto.LoadAllDataResult;
-import com.duenasworld.leafuno.application.dto.CRUDResult;
+import com.duenasworld.leafuno.application.dto.ApplicationWarning;
+import com.duenasworld.leafuno.application.dto.LoadResult;
 import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
 import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
 import com.duenasworld.leafuno.application.dto.PlantWateringConfirmationInput;
-import com.duenasworld.leafuno.domain.errorHandling.OccuredAt;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
-import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.Location;
 import com.duenasworld.leafuno.domain.model.Plant;
 import com.duenasworld.leafuno.domain.model.PlantSpecies;
@@ -32,15 +31,15 @@ class StartupServiceTest {
         Location location = new Location();
         location.setId("location-1");
 
-        UserMessage catalogMessage = message(UserCode.CATALOG_NOT_FOUND, OccuredAt.LOAD_CATALOG);
-        UserMessage locationMessage = message(UserCode.FILE_LOAD_ERROR, OccuredAt.LOAD_LOCATIONS);
-        UserMessage plantMessage = message(UserCode.FILE_LOAD_ERROR, OccuredAt.LOAD_PLANTS);
+        ApplicationWarning catalogWarning = new ApplicationWarning(UserCode.CATALOG_NOT_FOUND);
+        ApplicationWarning locationWarning = new ApplicationWarning(UserCode.FILE_ENTRY_INVALID, "location-1");
+        ApplicationWarning plantWarning = new ApplicationWarning(UserCode.FILE_ENTRY_INVALID, "plant-1");
 
-        PlantSpeciesRepository defaultSpecies = new FakeSpeciesRepository(List.of(species), List.of(catalogMessage));
+        PlantSpeciesRepository defaultSpecies = new FakeSpeciesRepository(List.of(species), List.of(catalogWarning));
         PlantSpeciesUserRepository userSpecies = new FakeUserSpeciesRepository();
         PlantSpeciesService catalog = new PlantSpeciesService(defaultSpecies, userSpecies);
-        LocationRepository locations = new FakeLocationRepository(location, locationMessage, calls);
-        PlantRepository plants = new FakePlantRepository(plant, plantMessage, calls);
+        LocationRepository locations = new FakeLocationRepository(location, locationWarning, calls);
+        PlantRepository plants = new FakePlantRepository(plant, plantWarning, calls);
 
         StartupService service = new StartupService(catalog, locations, plants);
         LoadAllDataResult result = service.loadAllDataAtStart();
@@ -49,78 +48,76 @@ class StartupServiceTest {
         assertEquals(List.of(species), result.species());
         assertEquals(List.of(location), result.locations());
         assertEquals(List.of(plant), result.plants());
-        assertEquals(List.of(catalogMessage, locationMessage, plantMessage), result.userMessages());
-    }
-
-    private static UserMessage message(UserCode code, OccuredAt occurredAt) {
-        return new UserMessage(UserMessage.Type.WARNING, code, occurredAt, "test");
+        assertEquals(List.of(catalogWarning, locationWarning, plantWarning), result.warnings());
     }
 
     private static class FakeSpeciesRepository implements PlantSpeciesRepository {
         private final List<PlantSpecies> species;
-        private final List<UserMessage> messages;
+        private final List<ApplicationWarning> warnings;
 
-        private FakeSpeciesRepository(List<PlantSpecies> species, List<UserMessage> messages) {
+        private FakeSpeciesRepository(List<PlantSpecies> species, List<ApplicationWarning> warnings) {
             this.species = species;
-            this.messages = messages;
+            this.warnings = warnings;
         }
 
         @Override public List<PlantSpecies> findAllSpecies() { return species; }
         @Override public Optional<PlantSpecies> findSpeciesById(String id) { return Optional.empty(); }
-        @Override public List<UserMessage> getMessages() { return messages; }
+        @Override public List<ApplicationWarning> getWarnings() { return warnings; }
     }
 
     private static final class FakeUserSpeciesRepository extends FakeSpeciesRepository
             implements PlantSpeciesUserRepository {
         private FakeUserSpeciesRepository() { super(List.of(), List.of()); }
-        @Override public List<UserMessage> addPlantSpecies(PlantSpecies species) { return List.of(); }
-        @Override public List<UserMessage> updatePlantSpecies(PlantSpecies species) { return List.of(); }
-        @Override public List<UserMessage> deletePlantSpecies(PlantSpecies species) { return List.of(); }
+        @Override public List<ApplicationWarning> addPlantSpecies(PlantSpecies species) { return List.of(); }
+        @Override public List<ApplicationWarning> updatePlantSpecies(PlantSpecies species) { return List.of(); }
+        @Override public List<ApplicationWarning> deletePlantSpecies(PlantSpecies species) { return List.of(); }
     }
 
     private static final class FakeLocationRepository implements LocationRepository {
         private final Location location;
-        private final UserMessage message;
+        private final ApplicationWarning warning;
         private final List<String> calls;
-        private FakeLocationRepository(Location location, UserMessage message, List<String> calls) {
+        private FakeLocationRepository(Location location, ApplicationWarning warning, List<String> calls) {
             this.location = location;
-            this.message = message;
+            this.warning = warning;
             this.calls = calls;
         }
-        @Override public List<UserMessage> load() { calls.add("locations"); return List.of(message); }
+        @Override public LoadResult<Location> load() {
+            calls.add("locations");
+            return new LoadResult<>(List.of(location), List.of(warning));
+        }
         @Override public List<Location> findAllLocations() { return List.of(location); }
         @Override public Optional<Location> findLocationById(String id) { return Optional.empty(); }
-        @Override public List<UserMessage> addLocation(Location item) { return List.of(); }
-        @Override public CRUDResult<Location> updateLocation(Location item, LocationUpdateDeleteInput input) {
-            return new CRUDResult<>(item, List.of());
+        @Override public Location addLocation(Location item) { return item; }
+        @Override public Location updateLocation(Location item, LocationUpdateDeleteInput input) {
+            return item;
         }
-        @Override public CRUDResult<Location> deleteLocation(Location item, String modifiedBy) {
-            return new CRUDResult<>(null, List.of());
-        }
+        @Override public void deleteLocation(String id) { }
     }
 
     private static final class FakePlantRepository implements PlantRepository {
         private final Plant plant;
-        private final UserMessage message;
+        private final ApplicationWarning warning;
         private final List<String> calls;
-        private FakePlantRepository(Plant plant, UserMessage message, List<String> calls) {
+        private FakePlantRepository(Plant plant, ApplicationWarning warning, List<String> calls) {
             this.plant = plant;
-            this.message = message;
+            this.warning = warning;
             this.calls = calls;
         }
-        @Override public List<UserMessage> load() { calls.add("plants"); return List.of(message); }
+        @Override public LoadResult<Plant> load() {
+            calls.add("plants");
+            return new LoadResult<>(List.of(plant), List.of(warning));
+        }
         @Override public List<Plant> findAllPlants() { return List.of(plant); }
         @Override public Optional<Plant> findPlantById(String id) { return Optional.empty(); }
-        @Override public List<UserMessage> addPlant(Plant item) { return List.of(); }
-        @Override public CRUDResult<Plant> updatePlant(Plant item, PlantUpdateDeleteInput input) {
-            return new CRUDResult<>(item, List.of());
+        @Override public Plant addPlant(Plant item) { return item; }
+        @Override public Plant updatePlant(Plant item, PlantUpdateDeleteInput input) {
+            return item;
         }
-        @Override public CRUDResult<Plant> deletePlant(Plant item, String modifiedBy) {
-            return new CRUDResult<>(null, List.of());
-        }
-        @Override public CRUDResult<Plant> updatePlantWateringDate(
+        @Override public void deletePlant(String plantId) { }
+        @Override public Plant updatePlantWateringDate(
                 Plant item, PlantWateringConfirmationInput input) {
-            return new CRUDResult<>(item, List.of());
+            return item;
         }
     }
 }

@@ -1,28 +1,40 @@
 package com.duenasworld.leafuno.application;
 
-import com.duenasworld.leafuno.application.dto.CRUDResult;
+import com.duenasworld.leafuno.application.dto.ApplicationWarning;
+import com.duenasworld.leafuno.application.dto.LoadResult;
+import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
 import com.duenasworld.leafuno.application.dto.PlantCreateInput;
 import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
 import com.duenasworld.leafuno.application.dto.PlantWateringConfirmationInput;
+import com.duenasworld.leafuno.application.validation.PlantValidatorService;
+import com.duenasworld.leafuno.domain.errorHandling.NotFoundException;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
-import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
+import com.duenasworld.leafuno.domain.errorHandling.ValidationError;
+import com.duenasworld.leafuno.domain.errorHandling.ValidationException;
+import com.duenasworld.leafuno.domain.model.LightLevel;
+import com.duenasworld.leafuno.domain.model.Location;
 import com.duenasworld.leafuno.domain.model.Plant;
+import com.duenasworld.leafuno.domain.model.PlantSpecies;
+import com.duenasworld.leafuno.domain.model.TemperatureLevel;
 import org.junit.jupiter.api.Test;
 
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Tests each public PlantService operation independently. */
 class PlantServiceTest {
+
+    private static final LocalDate TODAY = LocalDate.of(2026, 12, 13);
+    private static final Clock TEST_CLOCK = Clock.fixed(
+            TODAY.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC);
 
     @Test
     void returnsAllPlantsFromRepository() {
@@ -30,9 +42,7 @@ class PlantServiceTest {
         Plant expected = plant("plant-1", "Moni");
         repository.plants.add(expected);
 
-        List<Plant> result = new PlantService(repository).getAllPlants();
-
-        assertEquals(List.of(expected), result);
+        assertEquals(List.of(expected), service(repository).getAllPlants());
     }
 
     @Test
@@ -41,176 +51,352 @@ class PlantServiceTest {
         Plant expected = plant("plant-1", "Moni");
         repository.plants.add(expected);
 
-        Optional<Plant> result = new PlantService(repository).findPlantById("plant-1");
-
-        assertTrue(result.isPresent());
-        assertSame(expected, result.orElseThrow());
+        assertSame(expected, service(repository).findPlantById("plant-1").orElseThrow());
     }
 
     @Test
-    void returnsEmptyWhenPlantIdDoesNotExist() {
+    void returnsEmptyForUnknownPlantId() {
+        assertTrue(service(new FakePlantRepository()).findPlantById("unknown").isEmpty());
+    }
+
+    @Test
+    void createsPlantAndReturnsItAfterSaving() {
+        FakePlantRepository repository = new FakePlantRepository();
+        PlantCreateInput input = createInput("Moni", "monstera_deliciosa", "location-1",
+                TODAY.minusDays(2));
+
+        Plant created = service(repository).createPlant(input);
+
+        assertEquals("Moni", created.getPersonalName());
+        assertEquals("monstera_deliciosa", created.getPlantSpeciesId());
+        assertEquals("location-1", created.getLocationId());
+        assertEquals(TODAY.minusDays(2), created.getLastWateredDate());
+        assertEquals(1, repository.addCalls);
+        assertSame(created, repository.plants.getFirst());
+    }
+
+    @Test
+    void defaultsMissingLastWateredDateToToday() {
+        Plant created = service(new FakePlantRepository()).createPlant(
+                createInput("Moni", "monstera_deliciosa", "location-1", null));
+
+        assertEquals(TODAY, created.getLastWateredDate());
+    }
+
+    @Test
+    void rejectsMissingPlantNameAndDoesNotSave() {
         FakePlantRepository repository = new FakePlantRepository();
 
-        Optional<Plant> result = new PlantService(repository).findPlantById("unknown-plantId");
+        ValidationException exception = assertThrows(ValidationException.class,
+                () -> service(repository).createPlant(
+                        createInput(" ", "monstera_deliciosa", "location-1", null)));
 
-        assertTrue(result.isEmpty());
+        assertErrors(exception,
+                new ValidationError("personalName", UserCode.INPUT_DATA_MISSING));
+        assertEquals(0, repository.addCalls);
     }
 
     @Test
-    void createsPlantAndReturnsRepositoryMessages() {
+    void rejectsUnknownSpeciesAndDoesNotSave() {
         FakePlantRepository repository = new FakePlantRepository();
-        PlantService service = new PlantService(repository);
-        PlantCreateInput input = new PlantCreateInput(
-                "Moni", "monstera_deliciosa", "location-1", LocalDate.of(2026, 12, 1),
-                "Near the window", "Patricia");
 
-        CRUDResult<Plant> result = service.createPlant(input);
+        ValidationException exception = assertThrows(ValidationException.class,
+                () -> service(repository).createPlant(
+                        createInput("Moni", "unknown-species", "location-1", null)));
 
-        assertNotNull(result.entity().getId());
-        assertEquals("Moni", result.entity().getPersonalName());
-        assertEquals("monstera_deliciosa", result.entity().getPlantSpeciesId());
-        assertEquals("location-1", result.entity().getLocationId());
-        assertEquals(input.lastWateredDate(), result.entity().getLastWateredDate());
-        assertEquals("Near the window", result.entity().getPlantNotes());
-        assertEquals(List.of(result.entity()), repository.plants);
-        assertTrue(result.userMessages().isEmpty());
+        assertErrors(exception,
+                new ValidationError("plantSpeciesId", UserCode.PLANT_SPECIES_NOT_FOUND));
+        assertEquals(0, repository.addCalls);
     }
 
     @Test
-    void updatesExistingPlantThroughRepository() {
+    void rejectsUnknownLocationAndDoesNotSave() {
+        FakePlantRepository repository = new FakePlantRepository();
+
+        ValidationException exception = assertThrows(ValidationException.class,
+                () -> service(repository).createPlant(
+                        createInput("Moni", "monstera_deliciosa", "unknown-location", null)));
+
+        assertErrors(exception,
+                new ValidationError("locationId", UserCode.LOCATION_NOT_FOUND));
+        assertEquals(0, repository.addCalls);
+    }
+
+    @Test
+    void rejectsFutureLastWateredDateAndDoesNotSave() {
+        FakePlantRepository repository = new FakePlantRepository();
+
+        ValidationException exception = assertThrows(ValidationException.class,
+                () -> service(repository).createPlant(
+                        createInput("Moni", "monstera_deliciosa", "location-1", TODAY.plusDays(1))));
+
+        assertErrors(exception,
+                new ValidationError("lastWateredDate", UserCode.LAST_WATERED_DATE_ERROR));
+        assertEquals(0, repository.addCalls);
+    }
+
+    @Test
+    void rejectsPlantNameLongerThanFortyCharacters() {
+        ValidationException exception = assertThrows(ValidationException.class,
+                () -> service(new FakePlantRepository()).createPlant(
+                        createInput("M".repeat(41), "monstera_deliciosa", "location-1", null)));
+
+        assertErrors(exception,
+                new ValidationError("personalName", UserCode.NAME_TOO_LONG));
+    }
+
+    @Test
+    void acceptsPlantNameAtFortyCharacterLimit() {
+        String name = "M".repeat(40);
+        Plant created = service(new FakePlantRepository()).createPlant(
+                createInput(name, "monstera_deliciosa", "location-1", null));
+
+        assertEquals(name, created.getPersonalName());
+    }
+
+    @Test
+    void updatesExistingPlant() {
         FakePlantRepository repository = new FakePlantRepository();
         Plant existing = plant("plant-1", "Old name");
         repository.plants.add(existing);
-        PlantUpdateDeleteInput input = new PlantUpdateDeleteInput(
-                "plant-1", "New name", "pothos", "location-2",
-                LocalDate.of(2026, 12, 2), "Updated note", "Patricia");
+        PlantUpdateDeleteInput input = updateInput(
+                "plant-1", "New name", "pothos", "location-2", TODAY.minusDays(1));
 
-        CRUDResult<Plant> result = new PlantService(repository).updatePlant(input);
+        Plant updated = service(repository).updatePlant(input);
 
+        assertSame(existing, updated);
+        assertEquals("New name", updated.getPersonalName());
+        assertEquals("pothos", updated.getPlantSpeciesId());
+        assertEquals("location-2", updated.getLocationId());
         assertEquals(1, repository.updateCalls);
-        assertSame(existing, result.entity());
-        assertEquals("New name", result.entity().getPersonalName());
-        assertEquals("pothos", result.entity().getPlantSpeciesId());
-        assertEquals("location-2", result.entity().getLocationId());
-        assertEquals(input.lastWateredDate(), result.entity().getLastWateredDate());
-        assertEquals("Updated note", result.entity().getPlantNotes());
-        assertTrue(result.userMessages().isEmpty());
     }
 
     @Test
-    void doesNotCallRepositoryUpdateWhenPlantDoesNotExist() {
+    void reportsUnknownPlantOnUpdate() {
+        NotFoundException exception = assertThrows(NotFoundException.class,
+                () -> service(new FakePlantRepository()).updatePlant(
+                        updateInput("missing", "Moni", "monstera_deliciosa", "location-1", TODAY)));
+
+        assertEquals(List.of(UserCode.PLANT_NOT_FOUND), exception.getErrorCodes());
+    }
+
+    @Test
+    void collectsSeveralUpdateErrorsAndDoesNotUpdate() {
         FakePlantRepository repository = new FakePlantRepository();
-        PlantUpdateDeleteInput input = new PlantUpdateDeleteInput(
-                "missing-plantId", "Moni", "monstera_deliciosa", "location-1",
-                LocalDate.of(2026, 12, 2), "Note", "Patricia");
+        repository.plants.add(plant("plant-1", "Moni"));
+        PlantUpdateDeleteInput input = updateInput(
+                "plant-1", "M".repeat(41), "unknown-species", "unknown-location", TODAY.plusDays(1));
 
-        CRUDResult<Plant> result = new PlantService(repository).updatePlant(input);
+        ValidationException exception = assertThrows(ValidationException.class,
+                () -> service(repository).updatePlant(input));
 
+        assertErrors(exception,
+                new ValidationError("lastWateredDate", UserCode.LAST_WATERED_DATE_ERROR),
+                new ValidationError("personalName", UserCode.NAME_TOO_LONG),
+                new ValidationError("plantSpeciesId", UserCode.PLANT_SPECIES_NOT_FOUND),
+                new ValidationError("locationId", UserCode.LOCATION_NOT_FOUND));
         assertEquals(0, repository.updateCalls);
-        assertNull(result.entity());
-        assertFalse(result.userMessages().isEmpty());
     }
 
     @Test
-    void deletesExistingPlantThroughRepository() {
+    void requiresPlantIdBeforeDeleting() {
         FakePlantRepository repository = new FakePlantRepository();
-        Plant existing = plant("plant-1", "Moni");
-        repository.plants.add(existing);
-        PlantUpdateDeleteInput input = new PlantUpdateDeleteInput(
-                "plant-1", "Moni", "monstera_deliciosa", "location-1",
-                LocalDate.of(2026, 12, 1), "Note", "Patricia");
 
-        CRUDResult<Plant> result = new PlantService(repository).deletePlant(input);
+        ValidationException exception = assertThrows(ValidationException.class,
+                () -> service(repository).deletePlant(
+                        updateInput(" ", "Moni", "monstera_deliciosa", "location-1", TODAY)));
+
+        assertErrors(exception, new ValidationError("plantId", UserCode.INPUT_DATA_MISSING));
+        assertEquals(0, repository.deleteCalls);
+    }
+
+    @Test
+    void deletesExistingPlant() {
+        FakePlantRepository repository = new FakePlantRepository();
+        repository.plants.add(plant("plant-1", "Moni"));
+
+        service(repository).deletePlant(
+                updateInput("plant-1", "Moni", "monstera_deliciosa", "location-1", TODAY));
 
         assertEquals(1, repository.deleteCalls);
-        assertNull(result.entity());
-        assertTrue(result.userMessages().isEmpty());
         assertTrue(repository.plants.isEmpty());
     }
 
     @Test
-    void doesNotCallRepositoryDeleteWhenPlantDoesNotExist() {
-        FakePlantRepository repository = new FakePlantRepository();
-        PlantUpdateDeleteInput input = new PlantUpdateDeleteInput(
-                "missing-plantId", "Moni", "monstera_deliciosa", "location-1",
-                LocalDate.of(2026, 12, 1), "Note", "Patricia");
+    void reportsUnknownPlantOnDelete() {
+        NotFoundException exception = assertThrows(NotFoundException.class,
+                () -> service(new FakePlantRepository()).deletePlant(
+                        updateInput("missing", "Moni", "monstera_deliciosa", "location-1", TODAY)));
 
-        CRUDResult<Plant> result = new PlantService(repository).deletePlant(input);
-
-        assertEquals(0, repository.deleteCalls);
-        assertNull(result.entity());
-        assertFalse(result.userMessages().isEmpty());
+        assertEquals(List.of(UserCode.PLANT_NOT_FOUND), exception.getErrorCodes());
     }
 
     @Test
-    void setsWateringDateThroughRepository() {
+    void confirmsWateringAndUsesSelectedDate() {
         FakePlantRepository repository = new FakePlantRepository();
         Plant existing = plant("plant-1", "Moni");
         repository.plants.add(existing);
         PlantWateringConfirmationInput input = new PlantWateringConfirmationInput(
-                "plant-1", "Patricia", Optional.of(LocalDate.of(2026, 12, 9)));
+                "plant-1", "Patricia", Optional.of(TODAY.minusDays(1)));
 
-        CRUDResult<Plant> result = new PlantService(repository).setNewWateringDate(input);
+        Plant result = service(repository).setNewWateringDate(input);
 
+        assertSame(existing, result);
+        assertEquals(TODAY.minusDays(1), result.getLastWateredDate());
         assertEquals(1, repository.wateringDateUpdateCalls);
-        assertSame(existing, repository.wateringPlant);
-        assertSame(input, repository.wateringInput);
-        assertEquals(LocalDate.of(2026, 12, 9), result.entity().getLastWateredDate());
-        assertTrue(result.userMessages().isEmpty());
     }
 
     @Test
-    void returnsPlantNotFoundMessageWhenConfirmingWateringForUnknownPlant() {
+    void usesTodayWhenWateringConfirmationHasNoDate() {
         FakePlantRepository repository = new FakePlantRepository();
-        PlantWateringConfirmationInput input = new PlantWateringConfirmationInput(
-                "unknown-plant", "Patricia", Optional.empty());
+        repository.plants.add(plant("plant-1", "Moni"));
 
-        CRUDResult<Plant> result = new PlantService(repository).setNewWateringDate(input);
+        Plant result = service(repository).setNewWateringDate(
+                new PlantWateringConfirmationInput("plant-1", "Patricia", Optional.empty()));
 
-        assertEquals(0, repository.wateringDateUpdateCalls);
-        assertNull(result.entity());
-        assertEquals(1, result.userMessages().size());
-        assertEquals(UserCode.PLANT_NOT_FOUND, result.userMessages().getFirst().getErrorCode());
+        assertEquals(TODAY, result.getLastWateredDate());
+    }
+
+    @Test
+    void rejectsFutureWateringConfirmationDate() {
+        ValidationException exception = assertThrows(ValidationException.class,
+                () -> service(new FakePlantRepository()).setNewWateringDate(
+                        new PlantWateringConfirmationInput(
+                                "plant-1", "Patricia", Optional.of(TODAY.plusDays(1)))));
+
+        assertErrors(exception,
+                new ValidationError("lastWateringDate", UserCode.LAST_WATERED_DATE_ERROR));
+    }
+
+    @Test
+    void reportsUnknownPlantOnWateringConfirmation() {
+        NotFoundException exception = assertThrows(NotFoundException.class,
+                () -> service(new FakePlantRepository()).setNewWateringDate(
+                        new PlantWateringConfirmationInput("missing", "Patricia", Optional.empty())));
+
+        assertEquals(List.of(UserCode.PLANT_NOT_FOUND), exception.getErrorCodes());
+    }
+
+    private static void assertErrors(
+            ValidationException exception,
+            ValidationError... expected
+    ) {
+        assertEquals(List.of(expected), exception.getValidationErrors());
+    }
+
+    private static PlantCreateInput createInput(
+            String name,
+            String speciesId,
+            String locationId,
+            LocalDate lastWateredDate
+    ) {
+        return new PlantCreateInput(name, speciesId, locationId,
+                lastWateredDate, "Notes", "Patricia");
+    }
+
+    private static PlantUpdateDeleteInput updateInput(
+            String id,
+            String name,
+            String speciesId,
+            String locationId,
+            LocalDate lastWateredDate
+    ) {
+        return new PlantUpdateDeleteInput(id, name, speciesId, locationId,
+                lastWateredDate, "Notes", "Patricia");
     }
 
     private static Plant plant(String id, String name) {
         Plant plant = Plant.createNew(name, "monstera_deliciosa", "location-1",
-                LocalDate.of(2026, 12, 1), "Note", "Patricia");
+                TODAY, "Notes", "Patricia", TEST_CLOCK);
         plant.setId(id);
         return plant;
     }
 
+    private static PlantService service(FakePlantRepository repository) {
+        PlantSpecies speciesMonstera = species("monstera_deliciosa");
+        PlantSpecies speciesPothos = species("pothos");
+        PlantSpeciesService catalog = new PlantSpeciesService(
+                new FakeSpeciesRepository(List.of(speciesMonstera, speciesPothos)),
+                new FakeUserSpeciesRepository());
+        LocationRepository locations = new FakeLocationRepository(List.of(
+                location("location-1"), location("location-2")));
+        PlantValidatorService validator = new PlantValidatorService(catalog, locations, TEST_CLOCK);
+        return new PlantService(repository, validator, TEST_CLOCK);
+    }
+
+    private static PlantSpecies species(String id) {
+        PlantSpecies species = new PlantSpecies();
+        species.setId(id);
+        species.setName(id);
+        return species;
+    }
+
+    private static Location location(String id) {
+        Location location = Location.createNew("Location", id,
+                LightLevel.PARTIAL_SHADE, TemperatureLevel.NORMAL, null, "test");
+        location.setId(id);
+        return location;
+    }
+
+    private static class FakeSpeciesRepository implements PlantSpeciesRepository {
+        private final List<PlantSpecies> species;
+
+        private FakeSpeciesRepository(List<PlantSpecies> species) {
+            this.species = species;
+        }
+
+        @Override public List<PlantSpecies> findAllSpecies() { return species; }
+        @Override public Optional<PlantSpecies> findSpeciesById(String id) {
+            return species.stream().filter(item -> item.getId().equals(id)).findFirst();
+        }
+        @Override public List<ApplicationWarning> getWarnings() { return List.of(); }
+    }
+
+    private static final class FakeUserSpeciesRepository extends FakeSpeciesRepository
+            implements PlantSpeciesUserRepository {
+        private FakeUserSpeciesRepository() { super(List.of()); }
+        @Override public List<ApplicationWarning> addPlantSpecies(PlantSpecies species) { return List.of(); }
+        @Override public List<ApplicationWarning> updatePlantSpecies(PlantSpecies species) { return List.of(); }
+        @Override public List<ApplicationWarning> deletePlantSpecies(PlantSpecies species) { return List.of(); }
+    }
+
+    private static final class FakeLocationRepository implements LocationRepository {
+        private final List<Location> locations;
+
+        private FakeLocationRepository(List<Location> locations) {
+            this.locations = locations;
+        }
+
+        @Override public LoadResult<Location> load() { return new LoadResult<>(List.of(), List.of()); }
+        @Override public List<Location> findAllLocations() { return List.copyOf(locations); }
+        @Override public Optional<Location> findLocationById(String id) {
+            return locations.stream().filter(item -> item.getId().equals(id)).findFirst();
+        }
+        @Override public Location addLocation(Location location) { return location; }
+        @Override public Location updateLocation(Location location, LocationUpdateDeleteInput input) {
+            return location;
+        }
+        @Override public void deleteLocation(String id) { }
+    }
+
     private static final class FakePlantRepository implements PlantRepository {
         private final List<Plant> plants = new ArrayList<>();
+        private int addCalls;
         private int updateCalls;
         private int deleteCalls;
         private int wateringDateUpdateCalls;
-        private Plant wateringPlant;
-        private PlantWateringConfirmationInput wateringInput;
 
-        @Override
-        public List<UserMessage> load() {
-            return List.of();
-        }
-
-        @Override
-        public List<Plant> findAllPlants() {
-            return List.copyOf(plants);
-        }
-
-        @Override
-        public Optional<Plant> findPlantById(String id) {
+        @Override public LoadResult<Plant> load() { return new LoadResult<>(List.of(), List.of()); }
+        @Override public List<Plant> findAllPlants() { return List.copyOf(plants); }
+        @Override public Optional<Plant> findPlantById(String id) {
             return plants.stream().filter(plant -> plant.getId().equals(id)).findFirst();
         }
-
-        @Override
-        public List<UserMessage> addPlant(Plant plant) {
+        @Override public Plant addPlant(Plant plant) {
+            addCalls++;
             plants.add(plant);
-            return List.of();
+            return plant;
         }
-
-        @Override
-        public CRUDResult<Plant> updatePlant(Plant plant, PlantUpdateDeleteInput input) {
+        @Override public Plant updatePlant(Plant plant, PlantUpdateDeleteInput input) {
             updateCalls++;
             plant.setPersonalName(input.personalName());
             plant.setPlantSpeciesId(input.plantSpeciesId());
@@ -218,27 +404,20 @@ class PlantServiceTest {
             plant.setLastWateredDate(input.lastWateredDate());
             plant.setPlantNotes(input.plantNotes());
             plant.setUpdatedBy(input.updatedBy());
-            return new CRUDResult<>(plant, List.of());
+            return plant;
         }
-
-        @Override
-        public CRUDResult<Plant> deletePlant(Plant plant, String modifiedBy) {
+        @Override public void deletePlant(String plantId) {
             deleteCalls++;
-            plants.removeIf(existing -> existing.getId().equals(plant.getId()));
-            return new CRUDResult<>(null, List.of());
+            plants.removeIf(plant -> plant.getId().equals(plantId));
         }
-
-        @Override
-        public CRUDResult<Plant> updatePlantWateringDate(
+        @Override public Plant updatePlantWateringDate(
                 Plant plant,
                 PlantWateringConfirmationInput input
         ) {
             wateringDateUpdateCalls++;
-            wateringPlant = plant;
-            wateringInput = input;
-            plant.setLastWateredDate(input.lastWateringDate().orElseGet(LocalDate::now));
+            plant.setLastWateredDate(input.lastWateringDate().orElse(TODAY));
             plant.setUpdatedBy(input.updatedBy());
-            return new CRUDResult<>(plant, List.of());
+            return plant;
         }
     }
 }

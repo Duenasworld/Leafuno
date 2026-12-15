@@ -26,6 +26,7 @@ class JsonFileTargetTest {
         assertEquals(new File(tempDirectory, "plant.json"), target.json());
         assertEquals(new File(tempDirectory, "plant.bak"), target.bak());
         assertEquals(new File(tempDirectory, "plant.tmp"), target.tmp());
+        assertEquals(new File(tempDirectory, "plant_defect.json"), target.defect());
         assertNull(target.archiveFolder());
     }
 }

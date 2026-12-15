@@ -3,7 +3,6 @@ package com.duenasworld.leafuno.presentation.fx;
 import com.duenasworld.leafuno.application.LocationService;
 import com.duenasworld.leafuno.application.PlantService;
 import com.duenasworld.leafuno.application.PlantSpeciesService;
-import com.duenasworld.leafuno.application.dto.CRUDResult;
 import com.duenasworld.leafuno.application.dto.PlantCreateInput;
 import com.duenasworld.leafuno.domain.model.Location;
 import com.duenasworld.leafuno.domain.model.Plant;
@@ -75,8 +74,8 @@ public class PlantDialogController {
                 }
                 String spot = location.getSpotName();
                 return spot == null || spot.isBlank()
-                        ? location.getRoomName()
-                        : location.getRoomName() + " - " + spot;
+                        ? location.getLocationName()
+                        : location.getLocationName() + " - " + spot;
             }
 
             public Location fromString(String text) {
@@ -147,28 +146,12 @@ public class PlantDialogController {
                 name, species.getId(), location.getId(), lastWateredDate, ownNotes, userName
         );
 
-        CRUDResult<Plant> result;
         try {
-            result = plantService.createPlant(input);
+            plantService.createPlant(input);
         } catch (RuntimeException exception) {
-            // Unerwarteter Fehler: Details nur ins Log, allgemeine Meldung für die Person.
-            System.getLogger(PlantDialogController.class.getName())
-                    .log(System.Logger.Level.ERROR, "Plant could not be saved.", exception);
-            new Alert(Alert.AlertType.ERROR,
-                    DisplayTexts.text("ui.plant.error.saveFailed")).showAndWait();
+            FxExceptionHandler.show(exception);
             return;
         }
-
-        // Das Backend meldet Probleme (z. B. Name schon vergeben, Speicherfehler) als Liste von Meldungen.
-        // Leere Liste = gespeichert. Sonst bleibt der Dialog offen.
-        if (!result.userMessages().isEmpty()) {
-            System.getLogger(PlantDialogController.class.getName())
-                    .log(System.Logger.Level.WARNING, "Plant not saved: " + result.userMessages());
-            new Alert(Alert.AlertType.ERROR,
-                    DisplayTexts.text("ui.plant.error.saveFailed")).showAndWait();
-            return;
-        }
-
         cancel();
     }
 }

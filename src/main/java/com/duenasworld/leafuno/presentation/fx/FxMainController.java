@@ -1,11 +1,10 @@
 package com.duenasworld.leafuno.presentation.fx;
 
-import com.duenasworld.leafuno.application.DataAssessment;
+import com.duenasworld.leafuno.application.PlantAssesssmentService;
 import com.duenasworld.leafuno.application.LocationService;
 import com.duenasworld.leafuno.application.PlantService;
 import com.duenasworld.leafuno.application.PlantSpeciesService;
 import com.duenasworld.leafuno.application.StartupService;
-import com.duenasworld.leafuno.application.dto.CRUDResult;
 import com.duenasworld.leafuno.application.dto.LoadAllDataResult;
 import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
 import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
@@ -60,7 +59,7 @@ public class FxMainController {
     private final PlantService plantService;
     private final LocationService locationService;
     private final PlantSpeciesService plantSpeciesService;
-    private final DataAssessment dataAssessment;
+    private final PlantAssesssmentService plantAssesssmentService;
     private final StartupService startupService;
 
     // Name der Person, die die App benutzt (app.user.name in application.properties).
@@ -70,13 +69,13 @@ public class FxMainController {
     public FxMainController(PlantService plantService,
                             LocationService locationService,
                             PlantSpeciesService plantSpeciesService,
-                            DataAssessment dataAssessment,
+                            PlantAssesssmentService plantAssesssmentService,
                             StartupService startupService,
                             @Value("${app.user.name:System}") String userName) {
         this.plantService = plantService;
         this.locationService = locationService;
         this.plantSpeciesService = plantSpeciesService;
-        this.dataAssessment = dataAssessment;
+        this.plantAssesssmentService = plantAssesssmentService;
         this.startupService = startupService;
         this.userName = userName;
     }
@@ -118,10 +117,13 @@ public class FxMainController {
         );
 
         // Meldungen beim Laden (Katalog oder Bestandsdateien): Details ins Log, verständlicher Hinweis in der Oberfläche.
-        if (!loadResult.userMessages().isEmpty()) {
+        if (!loadResult.warnings().isEmpty()) {
             System.getLogger(FxMainController.class.getName())
-                    .log(System.Logger.Level.WARNING, "Messages while loading: " + loadResult.userMessages());
-            speciesSelectionLabel.setText(DisplayTexts.text("ui.main.error.loadProblems"));
+                    .log(System.Logger.Level.WARNING, "Recoverable data warnings: " + loadResult.warnings());
+            speciesSelectionLabel.setText(loadResult.warnings().stream()
+                    .map(warning -> DisplayTexts.text("userCode", warning.code())
+                            + (warning.context() == null ? "" : " (" + warning.context() + ")"))
+                    .collect(java.util.stream.Collectors.joining("\n")));
         }
 
         locationListView.setCellFactory(list -> new ListCell<>() {
@@ -180,11 +182,11 @@ public class FxMainController {
 
             TreeItem<String> locationNode = locationNodes.get(plant.getLocationId());
             if (locationNode != null) {
-                var assessment = dataAssessment.getLightAssessmentForPlant(plant.getId());
+                var assessment = plantAssesssmentService.getLightAssessmentForPlant(plant.getId());
                 String lightStatus = DisplayTexts.text("suitability", assessment.suitability());
                 String lightReason = DisplayTexts.text("reason", assessment.reason());
 
-                var temperatureAssessment = dataAssessment.getTemperatureAssessmentForPlant(plant.getId());
+                var temperatureAssessment = plantAssesssmentService.getTemperatureAssessmentForPlant(plant.getId());
                 String temperatureStatus = DisplayTexts.text("suitability", temperatureAssessment.suitability());
                 String temperatureReason = DisplayTexts.text("reason", temperatureAssessment.reason());
 
@@ -213,8 +215,8 @@ public class FxMainController {
     private String formatLocation(Location location) {
         String spot = location.getSpotName();
         return spot == null || spot.isBlank()
-                ? location.getRoomName()
-                : location.getRoomName() + " – " + spot;
+                ? location.getLocationName()
+                : location.getLocationName() + " – " + spot;
     }
 
 
@@ -346,14 +348,11 @@ public class FxMainController {
                 plant.getPlantNotes(),
                 userName
         );
-        CRUDResult<Plant> result = plantService.deletePlant(input);
-
-        // Leere Meldungsliste = gelöscht. Sonst Details ins Log und eine verständliche Meldung anzeigen.
-        if (!result.userMessages().isEmpty()) {
-            System.getLogger(FxMainController.class.getName())
-                    .log(System.Logger.Level.WARNING, "Plant not deleted: " + result.userMessages());
-            new Alert(Alert.AlertType.ERROR,
-                    DisplayTexts.text("ui.main.error.plantDeleteFailed")).showAndWait();
+        // Bei einem Problem wirft das Backend eine Exception; FxExceptionHandler zeigt die passende Meldung an.
+        try {
+            plantService.deletePlant(input);
+        } catch (RuntimeException exception) {
+            FxExceptionHandler.show(exception);
             return;
         }
 
@@ -376,14 +375,11 @@ public class FxMainController {
         // Optional.empty(): kein eigenes Datum mitgeben, das Backend nimmt dann das heutige Datum.
         PlantWateringConfirmationInput input =
                 new PlantWateringConfirmationInput(plant.getId(), userName, Optional.empty());
-        CRUDResult<Plant> result = plantService.setNewWateringDate(input);
-
-        // Leere Meldungsliste = gespeichert. Sonst Details ins Log und eine verständliche Meldung anzeigen.
-        if (!result.userMessages().isEmpty()) {
-            System.getLogger(FxMainController.class.getName())
-                    .log(System.Logger.Level.WARNING, "Watering date not saved: " + result.userMessages());
-            new Alert(Alert.AlertType.ERROR,
-                    DisplayTexts.text("ui.main.error.wateringSaveFailed")).showAndWait();
+        // Bei einem Problem wirft das Backend eine Exception; FxExceptionHandler zeigt die passende Meldung an.
+        try {
+            plantService.setNewWateringDate(input);
+        } catch (RuntimeException exception) {
+            FxExceptionHandler.show(exception);
             return;
         }
 
@@ -432,20 +428,19 @@ public class FxMainController {
 
         LocationUpdateDeleteInput input = new LocationUpdateDeleteInput(
                 location.getId(),
-                location.getRoomName(),
+                location.getLocationName(),
                 location.getSpotName(),
                 location.getLightLevel(),
                 location.getTemperatureLevel(),
+                location.getLocationNotes(),
                 userName
         );
-        CRUDResult<Location> result = locationService.deleteLocation(input);
 
-        // Leere Meldungsliste = gelöscht. Sonst Details ins Log und eine verständliche Meldung anzeigen.
-        if (!result.userMessages().isEmpty()) {
-            System.getLogger(FxMainController.class.getName())
-                    .log(System.Logger.Level.WARNING, "Location not deleted: " + result.userMessages());
-            new Alert(Alert.AlertType.ERROR,
-                    DisplayTexts.text("ui.main.error.locationDeleteFailed")).showAndWait();
+        // Bei einem Problem wirft das Backend eine Exception; FxExceptionHandler zeigt die passende Meldung an.
+        try {
+            locationService.deleteLocation(input);
+        } catch (RuntimeException exception) {
+            FxExceptionHandler.show(exception);
             return;
         }
 

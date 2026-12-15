@@ -77,7 +77,7 @@ leafuno/
 - `PlantSpeciesService` joins the bundled, read-only catalogue with the user catalogue and provides lookups.
 - `PlantService` coordinates the currently available plant operations: list, find, and create. These operations are not yet wired to the JavaFX or HTTP presentation layer.
 - `LocationService` coordinates the currently available location operations: list, find, and create. These operations are not yet wired to the JavaFX or HTTP presentation layer.
-- `DataAssessment` obtains plant, species, and location data and delegates light/temperature comparisons to domain rules. It currently has tests but no UI or HTTP caller.
+- `PlantAssesssmentService` obtains plant, species, and location data and delegates light/temperature comparisons to domain rules. It currently has tests but no UI or HTTP caller.
 - `StartupService` loads the catalogues, locations, and plants and returns them together with collected messages in `LoadAllDataResult`.
 - `PlantRepository`, `LocationRepository`, and `PlantSpeciesRepository` are interfaces used by application services. Their JSON implementations are in `infrastructure/persistence`.
 - `PlantSpeciesUserRepository` extends species lookup with future user-catalogue modifications. Its current JSON implementation is a placeholder; create/update/delete are not implemented yet.
@@ -145,4 +145,4 @@ The current repositories build generic `JsonFileLoad` and `JsonFileStore` instan
 
 `PlantUpdateDeleteInput` and `LocationUpdateDeleteInput` are currently scaffolding: no update/delete service or repository operation consumes them yet. Keep them as a reminder of planned work, or remove them until those operations are implemented; they do not represent working functionality.
 
-The next useful test packages are `application/` for `PlantSpeciesService`, `StartupService`, `PlantService`, `LocationService`, and `DataAssessment`, and `domain/rules/` for light and temperature assessment cases. Add update/delete tests when those operations are actually implemented.
+The next useful test packages are `application/` for `PlantSpeciesService`, `StartupService`, `PlantService`, `LocationService`, and `PlantAssesssmentService`, and `domain/rules/` for light and temperature assessment cases. Add update/delete tests when those operations are actually implemented.

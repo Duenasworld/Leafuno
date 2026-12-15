@@ -1,19 +1,23 @@
 package com.duenasworld.leafuno.application.dto;
 
-import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
 import com.duenasworld.leafuno.domain.model.WateringStateResult;
 
 import java.util.List;
 
 /**
- * Returns the list of all plants and its next watering state information and the calculated date
- * @param results   contains the reocord WateringStateResult which in itself holds the Plant, the state and the date
- * @param userMessages  any messages or errors found while trying to figure out the next date
+ * Returns watering states and non-fatal warnings for plants that could not be assessed.
+ * @param results calculated watering states
+ * @param warnings non-fatal reasons why one or more watering states could not be calculated
+ * @implNote Requirement traceability: FA-10, FA-12, FA-19.
  */
 
 public record PlantWateringStateResult(
         List<WateringStateResult> results,
-        List<UserMessage> userMessages
+        List<ApplicationWarning> warnings
 
 ) {
+    public PlantWateringStateResult {
+        results = List.copyOf(results);
+        warnings = List.copyOf(warnings);
+    }
 }

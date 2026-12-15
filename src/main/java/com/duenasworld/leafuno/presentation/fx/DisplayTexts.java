@@ -52,7 +52,7 @@ public final class DisplayTexts {
 
     /**
      * Holt den Text zum Schlüssel und setzt die Werte für {0}, {1} … ein,
-     * z. B. format("ui.location.error.nameTooLong", 40).
+     * z. B. format("ui.plant.error.nameTooLong", 40).
      */
     public static String format(String key, Object... values) {
         return MessageFormat.format(text(key), values);

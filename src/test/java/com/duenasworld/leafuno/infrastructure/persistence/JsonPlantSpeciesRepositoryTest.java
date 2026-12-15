@@ -1,7 +1,7 @@
 package com.duenasworld.leafuno.infrastructure.persistence;
 
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
-import com.duenasworld.leafuno.domain.errorHandling.UserMessage;
+import com.duenasworld.leafuno.application.dto.ApplicationWarning;
 import com.duenasworld.leafuno.domain.model.PlantSpecies;
 import com.duenasworld.leafuno.domain.model.PlantSpeciesSource;
 import org.junit.jupiter.api.Test;
@@ -13,6 +13,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Verifies that catalogue loading keeps valid species and reports non-fatal catalogue problems.
@@ -43,7 +44,7 @@ class JsonPlantSpeciesRepositoryTest {
         assertEquals(1, sources.size());
         assertEquals("Testquelle", sources.getFirst().getName());
         assertEquals("https://example.org/plants", sources.getFirst().getUrl());
-        assertTrue(repository.getMessages().isEmpty());
+        assertTrue(repository.getWarnings().isEmpty());
     }
 
     @Test
@@ -51,8 +52,8 @@ class JsonPlantSpeciesRepositoryTest {
         JsonPlantSpeciesDefaultRepository repository = repository("/catalog-tests/catalog-missing.json");
 
         assertTrue(repository.findAllSpecies().isEmpty());
-        assertEquals(1, repository.getMessages().size());
-        assertEquals(UserCode.CATALOG_NOT_FOUND, repository.getMessages().getFirst().getErrorCode());
+        assertEquals(1, repository.getWarnings().size());
+        assertEquals(UserCode.CATALOG_NOT_FOUND, repository.getWarnings().getFirst().code());
     }
 
     @Test
@@ -60,8 +61,8 @@ class JsonPlantSpeciesRepositoryTest {
         JsonPlantSpeciesDefaultRepository repository = repository("/catalog-tests/catalog-invalid-json.json");
 
         assertTrue(repository.findAllSpecies().isEmpty());
-        assertEquals(1, repository.getMessages().size());
-        assertEquals(UserCode.CATALOG_JSON_INVALID, repository.getMessages().getFirst().getErrorCode());
+        assertEquals(1, repository.getWarnings().size());
+        assertEquals(UserCode.CATALOG_JSON_INVALID, repository.getWarnings().getFirst().code());
     }
 
     @Test
@@ -71,15 +72,14 @@ class JsonPlantSpeciesRepositoryTest {
         );
 
         List<PlantSpecies> species = repository.findAllSpecies();
-        List<UserMessage> messages = repository.getMessages();
+        List<ApplicationWarning> warnings = repository.getWarnings();
 
         assertEquals(1, species.size());
         assertEquals("valid_species", species.getFirst().getId());
         assertEquals("Testquelle", species.getFirst().getSources().getFirst().getName());
-        assertEquals(1, messages.size());
-        assertEquals(UserMessage.Type.WARNING, messages.getFirst().getType());
-        assertEquals(UserCode.SPECIES_ENTRY_INVALID, messages.getFirst().getErrorCode());
-        assertEquals("invalid_species", messages.getFirst().getAdditionalInformation());
+        assertEquals(1, warnings.size());
+        assertEquals(UserCode.SPECIES_ENTRY_INVALID, warnings.getFirst().code());
+        assertEquals("invalid_species", warnings.getFirst().context());
     }
 
     @Test
@@ -89,8 +89,34 @@ class JsonPlantSpeciesRepositoryTest {
         );
 
         assertTrue(repository.findAllSpecies().isEmpty());
-        assertFalse(repository.getMessages().isEmpty());
-        assertEquals(UserCode.CATALOG_STRUCTURE_INVALID, repository.getMessages().getFirst().getErrorCode());
+        assertFalse(repository.getWarnings().isEmpty());
+        assertEquals(UserCode.CATALOG_STRUCTURE_INVALID, repository.getWarnings().getFirst().code());
+    }
+
+    @Test
+    void findsSpeciesByIdAndReturnsEmptyForUnknownId() {
+        JsonPlantSpeciesDefaultRepository repository = repository("/catalog-tests/catalog-valid.json");
+
+        assertTrue(repository.findSpeciesById("test_species").isPresent());
+        assertTrue(repository.findSpeciesById("unknown_species").isEmpty());
+    }
+
+    @Test
+    void treatsEmptyCatalogContentAsInvalidJsonWithoutCrashing() {
+        JsonPlantSpeciesDefaultRepository repository = repository("/catalog-tests/catalog-empty.json");
+
+        assertTrue(repository.findAllSpecies().isEmpty());
+        assertEquals(UserCode.CATALOG_JSON_INVALID, repository.getWarnings().getFirst().code());
+    }
+
+    @Test
+    void returnsImmutableSpeciesAndWarningLists() {
+        JsonPlantSpeciesDefaultRepository repository = repository("/catalog-tests/catalog-valid.json");
+
+        assertThrows(UnsupportedOperationException.class,
+                () -> repository.findAllSpecies().clear());
+        assertThrows(UnsupportedOperationException.class,
+                () -> repository.getWarnings().add(new ApplicationWarning(UserCode.CATALOG_NOT_FOUND)));
     }
 
     private JsonPlantSpeciesDefaultRepository repository(String resourceLocation) {
