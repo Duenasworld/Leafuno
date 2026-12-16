@@ -1,5 +1,6 @@
 package com.duenasworld.leafuno.application;
 
+import com.duenasworld.leafuno.application.validation.PlantSpeciesValidatorService;
 import com.duenasworld.leafuno.application.dto.ApplicationWarning;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.model.PlantSpecies;
@@ -8,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mockito.Mockito.mock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -20,8 +22,8 @@ class PlantSpeciesServiceTest {
         PlantSpecies userDefined = species("custom");
         PlantSpeciesService service = new PlantSpeciesService(
                 new FakeDefaultSpeciesRepository(List.of(bundled)),
-                new FakeActiveSpeciesRepository(List.of(userDefined))
-        );
+                new FakeActiveSpeciesRepository(List.of(userDefined)),
+                mock(PlantRepository.class), new PlantSpeciesValidatorService());
 
         assertEquals(List.of(userDefined), service.getAllSpecies());
         assertTrue(service.findSpeciesById("bundled").isEmpty());
@@ -35,7 +37,8 @@ class PlantSpeciesServiceTest {
         ApplicationWarning userWarning = new ApplicationWarning(UserCode.CATALOG_READ_FAILED);
         PlantSpeciesService service = new PlantSpeciesService(
                 new FakeDefaultSpeciesRepository(List.of(), List.of(bundledWarning)),
-                new FakeActiveSpeciesRepository(List.of(), List.of(userWarning)));
+                new FakeActiveSpeciesRepository(List.of(), List.of(userWarning)),
+                mock(PlantRepository.class), new PlantSpeciesValidatorService());
 
         assertEquals(List.of(bundledWarning, userWarning), service.getWarnings());
     }
