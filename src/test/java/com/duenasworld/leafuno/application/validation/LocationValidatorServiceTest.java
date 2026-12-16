@@ -24,14 +24,14 @@ class LocationValidatorServiceTest {
         assertDoesNotThrow(() -> validator.validateCreateLocation(
                 new LocationCreateInput(
                         "Living room", null, LightLevel.BRIGHT,
-                        TemperatureLevel.NORMAL, null, "Patricia")));
+                        TemperatureLevel.NORMAL, null, "User-1")));
     }
 
     @Test
     void reportsEachMissingRequiredCreateField() {
         ValidationException exception = assertThrows(ValidationException.class,
                 () -> validator.validateCreateLocation(
-                        new LocationCreateInput(" ", null, null, null, null, "Patricia")));
+                        new LocationCreateInput(" ", null, null, null, null, "User-1")));
 
         assertEquals(List.of(
                 new ValidationError("locationName", UserCode.INPUT_DATA_MISSING),
@@ -45,7 +45,7 @@ class LocationValidatorServiceTest {
         assertDoesNotThrow(() -> validator.validateCreateLocation(
                 new LocationCreateInput(
                         "L".repeat(40), "S".repeat(40), LightLevel.BRIGHT,
-                        TemperatureLevel.NORMAL, null, "Patricia")));
+                        TemperatureLevel.NORMAL, null, "User-1")));
     }
 
     @Test
@@ -54,7 +54,7 @@ class LocationValidatorServiceTest {
                 () -> validator.validateCreateLocation(
                         new LocationCreateInput(
                                 "L".repeat(41), null, LightLevel.BRIGHT,
-                                TemperatureLevel.NORMAL, null, "Patricia")));
+                                TemperatureLevel.NORMAL, null, "User-1")));
 
         assertEquals(List.of(new ValidationError("locationName", UserCode.NAME_TOO_LONG)),
                 exception.getValidationErrors());
@@ -66,7 +66,7 @@ class LocationValidatorServiceTest {
                 () -> validator.validateCreateLocation(
                         new LocationCreateInput(
                                 "Living room", "S".repeat(41), LightLevel.BRIGHT,
-                                TemperatureLevel.NORMAL, null, "Patricia")));
+                                TemperatureLevel.NORMAL, null, "User-1")));
 
         assertEquals(List.of(new ValidationError("spotName", UserCode.NAME_TOO_LONG)),
                 exception.getValidationErrors());
@@ -77,7 +77,7 @@ class LocationValidatorServiceTest {
         ValidationException exception = assertThrows(ValidationException.class,
                 () -> validator.validateUpdateLocation(
                         new LocationUpdateDeleteInput(
-                                " ", " ", null, null, null, null, "Patricia")));
+                                " ", " ", null, null, null, null, "User-1")));
 
         assertEquals(List.of(
                 new ValidationError("id", UserCode.INPUT_DATA_MISSING),

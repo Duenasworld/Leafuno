@@ -87,8 +87,8 @@ class JsonPlantSpeciesActiveRepositoryTest {
         expected.setCareNote("Avoid waterlogging");
         expected.setCreationDateTime(LocalDateTime.of(2026, 11, 20, 10, 15));
         expected.setUpdateDateTime(LocalDateTime.of(2026, 11, 22, 11, 30));
-        expected.setCreatedBy("Patricia");
-        expected.setUpdatedBy("Patricia");
+        expected.setCreatedBy("User-1");
+        expected.setUpdatedBy("User-1");
         expected.setSources(List.of(source));
 
         repository.addPlantSpecies(expected);

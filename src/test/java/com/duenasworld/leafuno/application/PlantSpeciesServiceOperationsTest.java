@@ -65,7 +65,7 @@ class PlantSpeciesServiceOperationsTest {
         assertEquals("New name", updated.getName());
         assertEquals(createdAt, updated.getCreationDateTime());
         assertEquals("Original creator", updated.getCreatedBy());
-        assertEquals("Patricia", updated.getUpdatedBy());
+        assertEquals("User-1", updated.getUpdatedBy());
         assertEquals(1, fixture.activeRepository.updateCalls);
     }
 
@@ -160,7 +160,7 @@ class PlantSpeciesServiceOperationsTest {
         return new PlantSpeciesCreateInput(
                 "Bogenhanf", "Dracaena trifasciata", List.of(), null,
                 LightLevel.BRIGHT, TemperatureLevel.NORMAL, null, 14,
-                null, null, null, null, null, null, "Patricia", List.of());
+                null, null, null, null, null, null, "User-1", List.of());
     }
 
     private static PlantSpeciesCreateInput createInput(String name, String botanicalName) {
@@ -175,12 +175,12 @@ class PlantSpeciesServiceOperationsTest {
     private static PlantSpeciesUpdateDeleteInput updateInput(String id, String name) {
         return new PlantSpeciesUpdateDeleteInput(id, name, "Dracaena trifasciata", List.of(), null,
                 LightLevel.BRIGHT, TemperatureLevel.NORMAL, null, 14,
-                null, null, null, null, null, null, "Patricia", List.of());
+                null, null, null, null, null, null, "User-1", List.of());
     }
 
     private static PlantSpeciesUpdateDeleteInput deleteInput(String id) {
         return new PlantSpeciesUpdateDeleteInput(id, null, null, null, null,
-                null, null, null, null, null, null, null, null, null, null, "Patricia", null);
+                null, null, null, null, null, null, null, null, null, null, "User-1", null);
     }
 
     private static PlantSpecies species(String id, String name) {

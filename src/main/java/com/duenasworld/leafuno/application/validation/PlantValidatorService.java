@@ -142,7 +142,6 @@ public class PlantValidatorService {
         List<ValidationError> errors = new ArrayList<>();
 
         validateRequired("plantId", input.plantId(), errors);
-        validateOptionalWateringDate("lastWateringDate", input.lastWateringDate().orElse(null), errors);
         validateRequired("updatedBy", input.updatedBy(), errors);
 
         throwIfInvalid(errors);
