@@ -16,21 +16,21 @@
         <Insets top="16" right="16" bottom="16" left="16"/>
     </padding>
 
-    <Label text="Willkommen bei Leafuno! Bitte richtet die App einmalig ein."/>
+    <Label text="%ui.start.welcome"/>
 
-    <Label text="Dein Name"/>
-    <TextField fx:id="userNameField" promptText="z.B. Max"/>
+    <Label text="%ui.start.label.name"/>
+    <TextField fx:id="userNameField" promptText="%ui.start.prompt.name"/>
 
-    <Label text="Speicherort für deine Daten"/>
+    <Label text="%ui.start.label.folder"/>
     <HBox spacing="8">
         <TextField fx:id="dataFolderField" HBox.hgrow="ALWAYS"/>
-        <Button text="Ordner wählen..." onAction="#chooseFolder"/>
+        <Button text="%ui.start.button.chooseFolder" onAction="#chooseFolder"/>
     </HBox>
-    <Label text="Beim Auswählen wird im gewählten Ordner ein Unterordner «Leafuno» verwendet." wrapText="true"/>
+    <Label text="%ui.start.hint.subfolder" wrapText="true"/>
 
     <HBox spacing="12" alignment="CENTER_RIGHT">
-        <Button text="Abbrechen" onAction="#cancel"/>
-        <Button fx:id="saveButton" text="Speichern und starten" onAction="#save"/>
+        <Button text="%ui.common.cancel" onAction="#cancel"/>
+        <Button fx:id="saveButton" text="%ui.start.button.saveAndStart" onAction="#save"/>
     </HBox>
 
 </VBox>

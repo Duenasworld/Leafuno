@@ -1,5 +1,6 @@
 package com.duenasworld.leafuno.app;
 
+import com.duenasworld.leafuno.presentation.fx.DisplayTexts;
 import com.duenasworld.leafuno.presentation.fx.StartDialogController;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -45,8 +46,9 @@ public class FxApplication extends Application {
         // Erst jetzt starten: Spring liest dabei die gespeicherten Einstellungen.
         springContext = new SpringApplicationBuilder(LeafunoApplication.class).run();
 
+        // Mit der Sprachdatei laden: Texte mit % im FXML werden übersetzt.
         FXMLLoader loader = new FXMLLoader(
-                getClass().getResource("/fxml/plant-view.fxml"));
+                getClass().getResource("/fxml/plant-view.fxml"), DisplayTexts.bundle());
         loader.setControllerFactory(springContext::getBean);
         Scene scene = new Scene(loader.load(), 900, 600);
         stage.setScene(scene);
@@ -63,13 +65,14 @@ public class FxApplication extends Application {
      */
 
     private boolean showStartDialog(UserSettingsFile settingsFile) throws IOException {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/start-dialog.fxml"));
+        // Mit der Sprachdatei laden; DisplayTexts funktioniert auch ohne Spring, das hier noch nicht läuft.
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/start-dialog.fxml"), DisplayTexts.bundle());
         Scene scene = new Scene(loader.load());
         StartDialogController controller = loader.getController();
         controller.setSettingsFile(settingsFile);
 
         Stage dialog = new Stage();
-        dialog.setTitle("Leafuno einrichten");
+        dialog.setTitle(DisplayTexts.text("ui.start.title"));
         dialog.setScene(scene);
         dialog.showAndWait();
         return controller.isSaved();

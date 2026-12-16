@@ -17,6 +17,9 @@ import java.time.LocalDate;
 
 public class PlantDialogController {
 
+    // Höchstlänge für den Pflanzennamen, wird geprüft und in der Fehlermeldung angezeigt.
+    private static final int MAX_NAME_LENGTH = 40;
+
     @FXML
     TextField personalNameField;
 
@@ -54,7 +57,7 @@ public class PlantDialogController {
         this.plantSpeciesService = plantSpeciesService;
         this.locationService = locationService;
         this.userName = userName;
-        speciesBox.setConverter(new StringConverter<PlantSpecies>() {
+        speciesBox.setConverter(new StringConverter<>() {
             public String toString(PlantSpecies species) {
                 return species == null ? "" : species.getName();
             }
@@ -64,7 +67,7 @@ public class PlantDialogController {
             }
         });
         speciesBox.getItems().setAll(plantSpeciesService.getAllSpecies());
-        locationBox.setConverter(new StringConverter<Location>() {
+        locationBox.setConverter(new StringConverter<>() {
             public String toString(Location location) {
                 if (location == null) {
                     return "";
@@ -85,7 +88,7 @@ public class PlantDialogController {
 
     void fillForm(Plant plant) {
 
-        savePlantButton.setText("Speichern");
+        savePlantButton.setText(DisplayTexts.text("ui.common.save"));
         savePlantButton.setDisable(true);
 
 
@@ -111,14 +114,14 @@ public class PlantDialogController {
 
         if (name.isBlank()) {
             new Alert(Alert.AlertType.WARNING,
-                    "Bitte gib einen Pflanzennamen ein").showAndWait();
+                    DisplayTexts.text("ui.plant.error.nameMissing")).showAndWait();
             return;
 
         }
 
-        if (name.length() > 40) {
+        if (name.length() > MAX_NAME_LENGTH) {
             new Alert(Alert.AlertType.WARNING,
-                    "Der Pflanzenname darf höchstens 40 Zeichen lang sein.").showAndWait();
+                    DisplayTexts.format("ui.plant.error.nameTooLong", MAX_NAME_LENGTH)).showAndWait();
             return;
         }
 
@@ -128,7 +131,7 @@ public class PlantDialogController {
 
         if (lastWateredDate != null && lastWateredDate.isAfter(LocalDate.now())) {
             new Alert(Alert.AlertType.WARNING,
-                    "Das letzte Giessdatum darf nicht in der Zukunft liegen.").showAndWait();
+                    DisplayTexts.text("ui.plant.error.wateredInFuture")).showAndWait();
             return;
         }
 
@@ -136,7 +139,7 @@ public class PlantDialogController {
 
         if (species == null || location == null) {
             new Alert(Alert.AlertType.WARNING,
-                    "Bitte wähle eine Pflanzenart und einen Standort.").showAndWait();
+                    DisplayTexts.text("ui.plant.error.speciesOrLocationMissing")).showAndWait();
             return;
         }
         PlantCreateInput input = new PlantCreateInput(

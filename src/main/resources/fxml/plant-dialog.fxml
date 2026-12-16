@@ -12,20 +12,20 @@
 <VBox xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.duenasworld.leafuno.presentation.fx.PlantDialogController">
 
-    <Label text="Pflanzenname"/>
-    <TextField fx:id="personalNameField" promptText=" z.B. Monsti"/>
-    <Label text="Pflanzenart"/>
-    <ComboBox fx:id="speciesBox" promptText="Pflanzenart wählen"/>
-    <Label text="Standort"/>
-    <ComboBox fx:id="locationBox" promptText="Standort wählen"/>
-    <Label text="Zuletzt gegossen"/>
-    <DatePicker fx:id="lastWateredDatePicker" promptText="Datum wählen"/>
-    <Label text="Eigene Notizen"/>
-    <TextArea fx:id="ownNotesArea" promptText="Notizen zur Pflanze" prefRowCount="3"/>
+    <Label text="%ui.plant.label.name"/>
+    <TextField fx:id="personalNameField" promptText="%ui.plant.prompt.name"/>
+    <Label text="%ui.plant.label.species"/>
+    <ComboBox fx:id="speciesBox" promptText="%ui.plant.prompt.species"/>
+    <Label text="%ui.plant.label.location"/>
+    <ComboBox fx:id="locationBox" promptText="%ui.plant.prompt.location"/>
+    <Label text="%ui.plant.label.lastWatered"/>
+    <DatePicker fx:id="lastWateredDatePicker" promptText="%ui.plant.prompt.lastWatered"/>
+    <Label text="%ui.plant.label.notes"/>
+    <TextArea fx:id="ownNotesArea" promptText="%ui.plant.prompt.notes" prefRowCount="3"/>
 
     <HBox spacing="12" alignment="CENTER_LEFT">
-        <Button text="Abbrechen" onAction="#cancel"/>
-        <Button fx:id="savePlantButton" text="Hinzufügen" onAction="#addPlant"/>
+        <Button text="%ui.common.cancel" onAction="#cancel"/>
+        <Button fx:id="savePlantButton" text="%ui.common.add" onAction="#addPlant"/>
     </HBox>
 
 </VBox>
