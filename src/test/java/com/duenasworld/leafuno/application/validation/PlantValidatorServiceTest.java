@@ -1,5 +1,6 @@
 package com.duenasworld.leafuno.application.validation;
 
+import com.duenasworld.leafuno.application.PlantRepository;
 import com.duenasworld.leafuno.application.LocationRepository;
 import com.duenasworld.leafuno.application.PlantSpeciesDefaultRepository;
 import com.duenasworld.leafuno.application.PlantSpeciesRepository;
@@ -20,10 +21,10 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Optional;
 
+import static org.mockito.Mockito.mock;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -46,7 +47,8 @@ class PlantValidatorServiceTest {
         when(speciesRepository.findSpeciesById("species-1")).thenReturn(Optional.of(new PlantSpecies()));
         when(locationRepository.findLocationById("location-1")).thenReturn(Optional.of(new Location()));
         validator = new PlantValidatorService(
-                new PlantSpeciesService(defaults, speciesRepository), locationRepository, CLOCK);
+                new PlantSpeciesService(defaults, speciesRepository,
+                mock(PlantRepository.class), new PlantSpeciesValidatorService()), locationRepository, CLOCK);
     }
 
     @Test

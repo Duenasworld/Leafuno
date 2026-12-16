@@ -1,5 +1,6 @@
 package com.duenasworld.leafuno.application;
 
+import com.duenasworld.leafuno.application.validation.PlantSpeciesValidatorService;
 import com.duenasworld.leafuno.application.dto.LoadAllDataResult;
 import com.duenasworld.leafuno.application.dto.ApplicationWarning;
 import com.duenasworld.leafuno.application.dto.LoadResult;
@@ -16,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mockito.Mockito.mock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Tests that startup loading follows dependencies and combines loaded data and messages. */
@@ -37,7 +39,8 @@ class StartupServiceTest {
 
         PlantSpeciesDefaultRepository defaultSpecies = new FakeDefaultSpeciesRepository(List.of(species), List.of(catalogWarning));
         PlantSpeciesRepository activeSpecies = new FakeActiveSpeciesRepository(List.of(species));
-        PlantSpeciesService catalog = new PlantSpeciesService(defaultSpecies, activeSpecies);
+        PlantSpeciesService catalog = new PlantSpeciesService(defaultSpecies, activeSpecies,
+                mock(PlantRepository.class), new PlantSpeciesValidatorService());
         LocationRepository locations = new FakeLocationRepository(location, locationWarning, calls);
         PlantRepository plants = new FakePlantRepository(plant, plantWarning, calls);
 

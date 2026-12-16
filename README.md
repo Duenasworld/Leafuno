@@ -1,21 +1,22 @@
 # Leafuno
 
-Leafuno is a local desktop application for keeping track of houseplants. The current application combines a JavaFX desktop window with an embedded Spring Boot web server in one Java process. The desktop window currently lists the bundled plant species catalogue. The browser endpoint is still a simple read-only foundation and is not yet a finished plant overview.
+Leafuno is a local application for keeping track of houseplants. JavaFX and an embedded Spring Boot server run in the same Java process. The desktop application manages the plant inventory; the web interface provides a basic inventory view and HTTP endpoints.
 
 ## Current implementation
 
-- JavaFX and Spring Boot start and stop together through the JavaFX application lifecycle.
-- The bundled species catalogue is read from `src/main/resources/data/plant-species-seed.json`. Invalid catalogue entries are reported as user messages; valid entries can still be loaded.
-- The application layer has separate services for catalogue access, plants, locations, startup loading, and light/temperature assessment. Plant and location services support create, update, and delete operations.
-- Plant and location repositories hold data in memory and persist changes to JSON files, using a temporary file and backup rotation. In-memory data is changed only after a successful save.
-- Duplicate plants are identified by normalized personal name, species ID, and location ID. Duplicate locations are identified by normalized room name and spot name. Updating an entry to a key already used by another entry is rejected.
-- A location cannot be deleted while plants refer to it; the service returns the names of the assigned plants in the message context.
-- The JavaFX view displays the species catalogue, locations, and plants with light and temperature assessments. It currently supports creating plants and locations; update and delete are not yet available through the GUI.
-- `GET /` returns the current initial-data result as JSON. Dedicated read endpoints and the completed browser view are still to be implemented.
-- The browser `index.html`, JavaScript, and CSS files are empty placeholders at this stage.
-- User-defined species storage is currently a placeholder. Plant and location update/delete flows are also not yet implemented.
+- The bundled species catalogue is loaded from `src/main/resources/data/plant-species-seed.json` when the active catalogue is initialized. The active catalogue is stored in `species.json`. Invalid individual entries in the bundled catalogue are reported while valid entries remain available.
+- The backend supports creating, updating and deleting species. Species still referenced by plants cannot be deleted. The desktop view can reset the catalogue to the bundled defaults when no plants remain in the inventory.
+- Plants and locations can be created, edited and deleted in JavaFX. A plant can be marked as watered. Locations with assigned plants cannot be deleted.
+- Light and temperature assessments compare species requirements with location conditions. The watering calculation uses the species base interval and factors from the actual location levels, rounded to whole days. The calculated date is a reminder to check the substrate.
+- Plants, locations and the active species catalogue are stored in separate JSON files. Saving verifies a temporary file and a backup before atomically replacing the primary file. The loader can restore a missing primary file from its backup and archive a damaged file under a distinct name.
+- Duplicate checks compare names without regard to case and collapse repeated whitespace. Species use the botanical name; plants also use species and location IDs, and locations use the location and optional spot names. UUIDs identify records independently of their names.
+- The interface text is available in German, English, French and Italian through resource bundles.
 
-The codebase and its identifiers are written in English. The visible application text is currently German. User-facing translations should be kept outside domain logic so additional interface languages can be added later.
+## Web access
+
+The embedded server exposes JSON endpoints. `GET /` returns the startup data, `GET /plant` and `GET /location` return the current inventory and locations. `POST /plant` and `POST /location` create entries. Additional endpoints provide light and temperature requirements and assessments for a plant.
+
+The basic HTML view is available at `/index.html` and loads plant names from `/plant`. It is still under development.
 
 ## Start the application
 
@@ -36,7 +37,7 @@ The desktop window opens and the local web server listens on the configured port
 - On the same computer: <http://localhost:8080/>
 - From another device on the same WLAN: use the computer's local IP address and port, for example `http://192.168.1.20:8080/`.
 
-The browser endpoint currently returns initial data as JSON. It is not yet the completed read-only HTML plant view.
+The root URL returns JSON. Open <http://localhost:8080/index.html> for the basic HTML inventory view.
 
 ## Data files and configuration
 
@@ -50,7 +51,7 @@ Do not put private user data in `src/main/resources/static`; files there are ser
 
 On first start, the app shows a start dialog that asks for a name and a data folder inside the user's home directory. The values are saved in `<user home>/Leafuno/application-user.properties` and override the defaults in `application.properties`. A local developer file `src/main/resources/application-user.properties` is still read first, but the start dialog file takes precedence. Do not commit this local file. To show the start dialog again, delete `<user home>/Leafuno/application-user.properties`.
 
-Plant and location data use separate JSON files, currently named `plant.json` and `location.json` by their repositories. These names are implementation details and can change with the source code.
+The active species catalogue, plants and locations use separate JSON files, currently named `species.json`, `plant.json` and `location.json`. Backup and archive files are managed alongside the configured data and archive locations.
 
 ## Code layout
 
@@ -86,7 +87,7 @@ mvnw.cmd test      # Windows
 ./mvnw test        # macOS / Linux
 ```
 
-The tests cover JSON loading and storage, catalogue parsing, plant/location repository persistence, duplicate detection, update and delete persistence, rollback of in-memory state after save failures, the rule that locations with assigned plants cannot be deleted, catalogue/startup services, and light/temperature assessments. JavaFX view interactions and browser endpoints do not yet have dedicated tests.
+The tests cover JSON loading and storage, catalogue parsing and management, plant and location persistence, duplicate detection, reference protection, startup loading, watering and light/temperature assessments. HTTP controller and exception handling tests are also included. JavaFX interactions still require manual verification.
 
 ## Technologies
 

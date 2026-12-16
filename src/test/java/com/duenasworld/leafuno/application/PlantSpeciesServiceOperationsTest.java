@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class PlantSpeciesManagementServiceTest {
+class PlantSpeciesServiceOperationsTest {
 
     @Test
     void createsAndPersistsAValidSpecies() {
@@ -121,7 +121,6 @@ class PlantSpeciesManagementServiceTest {
         Fixture fixture = new Fixture();
         fixture.activeRepository.put(species("custom", "Custom species"));
         fixture.defaultRepository.species.add(species("default-1", "Default species"));
-        fixture.plantRepository.plants.add(plant("Moni", "default-1"));
 
         fixture.service.resetToDefaultCatalog();
 
@@ -131,17 +130,18 @@ class PlantSpeciesManagementServiceTest {
     }
 
     @Test
-    void blocksResetWhenAPlantUsesCustomSpecies() {
+    void blocksResetWhenPlantsUseDefaultOrCustomSpecies() {
         Fixture fixture = new Fixture();
         fixture.activeRepository.put(species("custom", "Custom species"));
         fixture.defaultRepository.species.add(species("default-1", "Default species"));
         fixture.plantRepository.plants.add(plant("Pilea", "custom"));
+        fixture.plantRepository.plants.add(plant("Moni", "default-1"));
 
         ConflictException exception = assertThrows(ConflictException.class,
                 fixture.service::resetToDefaultCatalog);
 
         assertEquals(UserCode.PLANT_SPECIES_HAS_STILL_PLANTS, exception.getErrorCodes().getFirst());
-        assertEquals(List.of("Pilea"), exception.getRelatedItems());
+        assertEquals(List.of("Pilea", "Moni"), exception.getRelatedItems());
         assertEquals(0, fixture.activeRepository.replaceAllCalls);
     }
 
@@ -204,9 +204,8 @@ class PlantSpeciesManagementServiceTest {
         private final FakeActiveSpeciesRepository activeRepository = new FakeActiveSpeciesRepository();
         private final FakeDefaultSpeciesRepository defaultRepository = new FakeDefaultSpeciesRepository();
         private final FakePlantRepository plantRepository = new FakePlantRepository();
-        private final PlantSpeciesService catalog = new PlantSpeciesService(defaultRepository, activeRepository);
-        private final PlantSpeciesManagementService service = new PlantSpeciesManagementService(
-                catalog, defaultRepository, activeRepository, plantRepository,
+        private final PlantSpeciesService service = new PlantSpeciesService(
+                defaultRepository, activeRepository, plantRepository,
                 new PlantSpeciesValidatorService());
     }
 

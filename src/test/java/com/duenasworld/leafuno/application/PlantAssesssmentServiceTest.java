@@ -1,5 +1,6 @@
 package com.duenasworld.leafuno.application;
 
+import com.duenasworld.leafuno.application.validation.PlantSpeciesValidatorService;
 import com.duenasworld.leafuno.application.dto.ApplicationWarning;
 import com.duenasworld.leafuno.application.dto.LoadResult;
 import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
@@ -16,6 +17,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mockito.Mockito.mock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -203,7 +205,8 @@ class PlantAssesssmentServiceTest {
             @Override public void replaceAllSpecies(List<PlantSpecies> replacement) { }
         };
         return new PlantAssesssmentService(
-                new PlantSpeciesService(defaults, activeSpecies), locations, plants, TEST_CLOCK);
+                new PlantSpeciesService(defaults, activeSpecies,
+                mock(PlantRepository.class), new PlantSpeciesValidatorService()), locations, plants, TEST_CLOCK);
     }
 
     private static Plant plant(String speciesId, String locationId) {

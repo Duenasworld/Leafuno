@@ -1,5 +1,6 @@
 package com.duenasworld.leafuno.application;
 
+import com.duenasworld.leafuno.application.validation.PlantSpeciesValidatorService;
 import com.duenasworld.leafuno.application.dto.ApplicationWarning;
 import com.duenasworld.leafuno.application.dto.LoadResult;
 import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
@@ -25,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mockito.Mockito.mock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -317,7 +319,8 @@ class PlantServiceTest {
         PlantSpecies speciesPothos = species("pothos");
         PlantSpeciesService catalog = new PlantSpeciesService(
                 new FakeDefaultSpeciesRepository(List.of(speciesMonstera, speciesPothos)),
-                new FakeActiveSpeciesRepository(List.of(speciesMonstera, speciesPothos)));
+                new FakeActiveSpeciesRepository(List.of(speciesMonstera, speciesPothos)),
+                mock(PlantRepository.class), new PlantSpeciesValidatorService());
         LocationRepository locations = new FakeLocationRepository(List.of(
                 location("location-1"), location("location-2")));
         PlantValidatorService validator = new PlantValidatorService(catalog, locations, TEST_CLOCK);

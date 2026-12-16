@@ -4,7 +4,6 @@ import com.duenasworld.leafuno.application.PlantAssesssmentService;
 import com.duenasworld.leafuno.application.LocationService;
 import com.duenasworld.leafuno.application.PlantService;
 import com.duenasworld.leafuno.application.PlantSpeciesService;
-import com.duenasworld.leafuno.application.PlantSpeciesManagementService;
 import com.duenasworld.leafuno.application.StartupService;
 import com.duenasworld.leafuno.application.dto.LoadAllDataResult;
 import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
@@ -60,7 +59,6 @@ public class FxMainController {
     private final PlantService plantService;
     private final LocationService locationService;
     private final PlantSpeciesService plantSpeciesService;
-    private final PlantSpeciesManagementService plantSpeciesManagementService;
     private final PlantAssesssmentService plantAssesssmentService;
     private final StartupService startupService;
 
@@ -71,14 +69,12 @@ public class FxMainController {
     public FxMainController(PlantService plantService,
                             LocationService locationService,
                             PlantSpeciesService plantSpeciesService,
-                            PlantSpeciesManagementService plantSpeciesManagementService,
                             PlantAssesssmentService plantAssesssmentService,
                             StartupService startupService,
                             @Value("${app.user.name:System}") String userName) {
         this.plantService = plantService;
         this.locationService = locationService;
         this.plantSpeciesService = plantSpeciesService;
-        this.plantSpeciesManagementService = plantSpeciesManagementService;
         this.plantAssesssmentService = plantAssesssmentService;
         this.startupService = startupService;
         this.userName = userName;
@@ -342,7 +338,7 @@ public class FxMainController {
         }
 
         try {
-            plantSpeciesManagementService.resetToDefaultCatalog();
+            plantSpeciesService.resetToDefaultCatalog();
             refreshSpeciesList();
             new Alert(Alert.AlertType.INFORMATION,
                     DisplayTexts.text("catalog.reset.completed")).showAndWait();
