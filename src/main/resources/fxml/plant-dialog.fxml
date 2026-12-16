@@ -8,24 +8,33 @@
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.control.Button?>
+<?import javafx.geometry.Insets?>
 
 <VBox xmlns:fx="http://javafx.com/fxml"
-      fx:controller="com.duenasworld.leafuno.presentation.fx.PlantDialogController">
+      fx:controller="com.duenasworld.leafuno.presentation.fx.PlantDialogController"
+      spacing="6" prefWidth="420">
+
+    <padding>
+        <Insets top="16" right="16" bottom="16" left="16"/>
+    </padding>
 
     <Label text="%ui.plant.label.name"/>
     <TextField fx:id="personalNameField" promptText="%ui.plant.prompt.name"/>
     <Label text="%ui.plant.label.species"/>
-    <ComboBox fx:id="speciesBox" promptText="%ui.plant.prompt.species"/>
+    <ComboBox fx:id="speciesBox" promptText="%ui.plant.prompt.species" maxWidth="Infinity"/>
     <Label text="%ui.plant.label.location"/>
-    <ComboBox fx:id="locationBox" promptText="%ui.plant.prompt.location"/>
+    <ComboBox fx:id="locationBox" promptText="%ui.plant.prompt.location" maxWidth="Infinity"/>
     <Label text="%ui.plant.label.lastWatered"/>
-    <DatePicker fx:id="lastWateredDatePicker" promptText="%ui.plant.prompt.lastWatered"/>
+    <DatePicker fx:id="lastWateredDatePicker" promptText="%ui.plant.prompt.lastWatered" maxWidth="Infinity"/>
     <Label text="%ui.plant.label.notes"/>
     <TextArea fx:id="ownNotesArea" promptText="%ui.plant.prompt.notes" prefRowCount="3"/>
 
-    <HBox spacing="12" alignment="CENTER_LEFT">
+    <HBox spacing="12" alignment="CENTER_RIGHT">
+        <padding>
+            <Insets top="10"/>
+        </padding>
         <Button text="%ui.common.cancel" onAction="#cancel"/>
-        <Button fx:id="savePlantButton" text="%ui.common.add" onAction="#addPlant"/>
+        <Button fx:id="savePlantButton" text="%ui.common.add" onAction="#savePlant"/>
     </HBox>
 
 </VBox>

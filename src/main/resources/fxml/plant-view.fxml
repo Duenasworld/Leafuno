@@ -36,6 +36,10 @@
 
         <VBox alignment="CENTER" spacing="12">
 
+            <padding>
+                <Insets top="0" right="12" bottom="12" left="12"/>
+            </padding>
+
             <Label text="%ui.main.heading.catalog"/>
             <Label fx:id="speciesSelectionLabel" text="%ui.main.hint.chooseSpecies"/>
             <ListView fx:id="speciesListView" VBox.vgrow="ALWAYS"/>
