@@ -126,14 +126,14 @@ public class JsonPlantSpeciesRepository implements PlantSpeciesRepository {
     }
 
     /**
-     * Defines duplicate active-catalogue entries by botanical name, ignoring surrounding
+     * Defines duplicate active-catalogue entries by botanical name, ignoring repeated
      * whitespace and letter case. The normalized name is a temporary comparison key;
      * the original catalogue value is persisted unchanged.
      */
     private record PlantSpeciesKey(String botanicalName) {
         static PlantSpeciesKey of(PlantSpecies species) {
             String name = species.getBotanicalName() == null ? ""
-                    : species.getBotanicalName().trim().toLowerCase(Locale.ROOT);
+                    : species.getBotanicalName().strip().replaceAll("(?U)\\s+", " ").toLowerCase(Locale.ROOT);
             return new PlantSpeciesKey(name);
         }
     }

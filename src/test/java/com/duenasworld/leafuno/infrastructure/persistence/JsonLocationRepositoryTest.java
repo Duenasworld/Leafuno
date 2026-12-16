@@ -49,10 +49,10 @@ class JsonLocationRepositoryTest {
     void rejectsDuplicateNamesIgnoringCaseAndWhitespace() {
         JsonLocationRepository repository = repository(new File(tempDirectory, "data"),
                 new File(tempDirectory, "archive"));
-        repository.addLocation(location("location-1", "Living room", "Window"));
+        repository.addLocation(location("location-1", "Living   room", "Window   frame"));
 
         ConflictException exception = assertThrows(ConflictException.class,
-                () -> repository.addLocation(location("location-2", " living ROOM ", " window ")));
+                () -> repository.addLocation(location("location-2", " living ROOM ", " window frame ")));
 
         assertEquals(UserCode.LOCATION_NAME_ALREADY_USED, exception.getErrorCodes().getFirst());
         assertEquals(1, repository.findAllLocations().size());

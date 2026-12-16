@@ -131,9 +131,9 @@ class JsonPlantSpeciesActiveRepositoryTest {
     }
 
     @Test
-    void rejectsDuplicateBotanicalNameIgnoringCaseAndSurroundingSpaces() {
+    void rejectsDuplicateBotanicalNameIgnoringCaseAndRepeatedWhitespace() {
         repository.loadOrInitialize(List.of());
-        repository.addPlantSpecies(species("species-1", "Bogenhanf", " Dracaena trifasciata "));
+        repository.addPlantSpecies(species("species-1", "Bogenhanf", " Dracaena   trifasciata "));
 
         ConflictException exception = assertThrows(ConflictException.class,
                 () -> repository.addPlantSpecies(species("species-2", "Sansevieria", "dracaena TRIFASCIATA")));

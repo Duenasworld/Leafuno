@@ -7,10 +7,13 @@
 
 | Thema | Früherer bzw. ursprünglicher Stand | Umgesetzte Entscheidung | Status |
 |---|---|---|---|
-| IDs von Pflanzen und Standorten | Fortlaufende Nummer aus dem höchsten vorhandenen Wert plus eins | UUIDs als technische IDs | Entscheidung dokumentieren und TechSpec-Abgleich sicherstellen |
+| IDs von Pflanzen und Standorten | Frühere TechSpec-Fassung: fortlaufende Nummer aus dem höchsten vorhandenen Wert plus eins | UUIDs als technische IDs | TechSpec wurde angepasst; Umsetzung entspricht dem aktuellen Soll |
+| Eindeutigkeit der Pflanzenarten | TechSpec verlangte eindeutige Artennamen, ohne die Namensart klar festzulegen | Botanischer (lateinischer) Name ist eindeutig; reguläre deutsche und alternative Namen dürfen je nach Land/Sprache variieren; Pflanzen referenzieren Arten über UUID | Fachentscheidung festgehalten; TechSpec und Umsetzung dagegen abgleichen |
+| Art-/Standortänderung bei bestehenden Zuordnungen | Bestehende Referenzen laufen über UUID | Korrektur am selben Datensatz behält die UUID; ein anderes Objekt erhält eine neue UUID | Folgeentscheidung zu Warnung, Umhängen/Löschen zugeordneter Pflanzen und Neuanlage; bewusst ausserhalb des aktuellen Prüfungsrahmens |
 | Pflanzenartenkatalog | Schreiben in den aktiven Artenkatalog war als Platzhalter beschrieben | Default-Katalog wird beim ersten Start in eine Benutzerdatei übernommen; danach ist diese die aktive Quelle | Über die frühere Soll-Beschreibung hinaus umgesetzt |
 | Katalog zurücksetzen | Kein eigener Reset-Ablauf beschrieben | Explizite Reset-Option mit Bestätigung und Schutz vor dem Entfernen verwendeter Arten | Ergänztes Kriterium |
-| Standortbezeichnung | Raumname und genaue Bereichsbezeichnung wurden zunächst nicht eindeutig als Pflicht/optional behandelt | Standort-/Raumname erforderlich, Spotbezeichnung optional | Fachliche Präzisierung; TechSpec-Abgleich vor Abgabe prüfen |
+| Datei-Handling (FA-18, NFA-02) | Frühere Temp-/Backup- und Fehlerfallbehandlung war unvollständig | Temp-Datei wird zurückgelesen und geprüft; Backup wird verifiziert; Hauptdatei atomar ersetzt; Backup-Wiederherstellung bei fehlender Hauptdatei; beschädigte Datei erhält eindeutigen Defektnamen und Lade-Warnung | Backend umgesetzt; geänderte Tests noch ausführen |
+| Standortbezeichnung | Frühere TechSpec-Fassung liess Pflicht/Optionalität des Raumnamens und der Bereichsbezeichnung offen | Standort-/Raumname erforderlich, Spotbezeichnung optional | TechSpec wurde angepasst; Umsetzung entspricht dem aktuellen Soll |
 | Giessberechnung | Formel und Implementierung enthalten Faktoren und Rundung | Faktorquelle und Rundungsregel waren in der Diskussion noch offen | Vor Prüfungsdokumentation fachlich festlegen |
 
 ## 2. IDs: UUID statt fortlaufender Nummer
@@ -24,6 +27,8 @@
 **Auswirkung:** Die ID ist nicht fortlaufend und nicht als Anzeige- oder Sortierreihenfolge gedacht. Bestehende gespeicherte Datensätze müssen bei einem Wechsel auf UUIDs erhalten oder kontrolliert migriert werden.
 
 **Prüfpunkt:** In der endgültigen TechSpec muss dieselbe UUID-Regel stehen wie im Code. Falls ältere Fassungen noch die Aufzähllogik nennen, wird diese Abweichung in der Abgabe als bewusste Architekturentscheidung begründet.
+
+**Eindeutigkeit und Identität:** Der botanische (lateinische) Name ist das eindeutige fachliche Merkmal einer Pflanzenart. Der reguläre deutsche Name und alternative Namen dürfen variieren, insbesondere wegen regionaler und sprachlicher Unterschiede. Technischer Schlüssel und Referenz bleibt die UUID. Pflanzen speichern die UUID der zugehörigen Art statt deren Namen. Eine spätere Korrektur oder Änderung eines Namens ändert daher nicht automatisch die Referenz der Pflanzen und erfordert keine Anpassung aller Pflanzen-Datensätze. Die fachliche Eindeutigkeitsprüfung auf botanischen Namen ist von der technischen Eindeutigkeit der UUID zu unterscheiden.
 
 ## 3. Aktiver Artenkatalog
 
@@ -42,6 +47,8 @@
 
 **Zusätzlicher Umfang:** Der Reset-Ablauf und der Schutz vor dem Zurücksetzen bei noch verwendeten eigenen Arten sind ergänzte Kriterien. Die ursprünglichen Muss-Anforderungen enthalten dafür keine eigene Requirement-ID; sie sollten in der Prüfungsdokumentation als zusätzlich umgesetzte Funktion aufgeführt werden.
 
+**Pendente Aufgabe – TechSpec aktualisieren:** Der SFA-01-Tabellenhinweis und die Architekturpassage führen das Schreiben im aktiven Artenkatalog beziehungsweise `PlantSpeciesValidatorService` noch als Platzhalter. Diese Aussagen und der zugehörige Testnachweis sind mit dem aktuellen Backendstand abzugleichen und anzupassen. Der vollständige JavaFX-Ablauf ist separat zu prüfen.
+
 **Prüfpunkt:** SFA-01 fordert auch, dass eine eigene Art in der JavaFX-Oberfläche erfasst und beim Anlegen einer Pflanze auswählbar ist. Backend-Create/Update allein belegt diesen vollständigen UI-Ablauf nicht. Vor Abgabe ist zu prüfen und zu dokumentieren, ob die Eingabemasken dafür bereits angeschlossen sind.
 
 ## 4. Standort: Name und Bereich
@@ -50,9 +57,17 @@ Die fachliche Entscheidung lautet: Der Standortname (im aktuellen Modell `locati
 
 Dies ist als Präzisierung der Eingaberegel zu behandeln. In der Prüfungsdokumentation sollte auf die endgültige TechSpec-Fassung verwiesen werden, damit alte Formulierungen mit zwei Pflichtnamen nicht weitergetragen werden.
 
-## 5. Noch offene fachliche Entscheidung: Giesshinweis
+## 5. Offene Zukunftsentscheidung: Identität und bestehende Zuordnungen
+
+Die UUID identifiziert eine Art beziehungsweise einen Standort stabil. Eine Namenskorrektur oder Umbenennung desselben Objekts soll die UUID nicht ändern. Wird tatsächlich eine andere Art oder ein anderer physischer Standort angelegt, erhält dieser Datensatz eine neue UUID. Die UUID einer bestehenden Art oder eines bestehenden Standorts soll nicht stillschweigend ausgetauscht werden, weil Pflanzen darauf verweisen können.
+
+**Noch nicht abschliessend festgelegt und ausserhalb des aktuellen Prüfungsrahmens:** Wie die Oberfläche bei einer Änderung fragt, ob eine Korrektur/Umbenennung oder ein anderes Objekt gemeint ist; wie mit Pflanzen umzugehen ist, die der bisherigen Art oder dem bisherigen Standort zugeordnet sind; und ob diese Pflanzen vor dem Löschen erst umgehängt oder entfernt werden müssen. Als mögliche Schutzregel kann die Anwendung auf vorhandene Zuordnungen hinweisen und Löschen/Neuanlage oder eine Änderung erst nach bewusster Bereinigung beziehungsweise Neuzuordnung zulassen. Diese Punkte sind als künftige Produkt- und TechSpec-Entscheidung zu behandeln, nicht als im aktuellen Prüfungsumfang zu implementierende Funktion.
+
+## 6. Noch offene fachliche Entscheidung: Giesshinweis
 
 In der Diskussion wurde festgehalten, dass es keine allgemeingültige, wissenschaftlich verbindliche Formel aus Grundintervall, Licht- und Temperaturfaktor gibt. Licht und Temperatur beeinflussen Wasserverbrauch und Austrocknung, aber auch Luftfeuchtigkeit, Saison, Topf, Substrat, Pflanzengrösse und Mikroklima spielen eine Rolle. Ein berechnetes Datum sollte deshalb als Orientierung dienen und eine Prüfung der Substratfeuchte nicht ersetzen.
+
+**Optionale Rückdatierung beim Giessen:** Das Backend ist für ein optional angegebenes tatsächliches Giessdatum bereits vorbereitet: Ohne Auswahl wird heute verwendet, vergangene Daten werden akzeptiert und zukünftige Daten abgewiesen. Die GUI bietet diese Option derzeit noch nicht an. Damit ist die Erweiterung noch nicht vollständig umgesetzt. Falls sie beibehalten wird, soll die TechSpec FA-11 um die optionale Rückdatierung ergänzen; bis dahin bleibt die Funktion eine Erweiterung über den aktuellen TechSpec-Wortlaut hinaus.
 
 Vor einer abschliessenden Abweichungsbeschreibung ist noch zu bestätigen:
 
@@ -62,7 +77,7 @@ Vor einer abschliessenden Abweichungsbeschreibung ist noch zu bestätigen:
 
 Bis diese Punkte entschieden und gegen den aktuellen Code geprüft sind, gelten sie als offene Abweichungs-/Entscheidungspunkte und nicht als abgeschlossene Umsetzung.
 
-## 6. Einheitliche Benennung im Artenkatalog
+## 7. Einheitliche Benennung im Artenkatalog
 
 Die Bezeichnungen verwenden dieselbe fachliche Grundlage `PlantSpecies` und unterscheiden danach, welche Aufgabe die Klasse hat:
 
@@ -74,7 +89,7 @@ Der aktive Katalog wird im Code ohne zusätzlichen Quellenzusatz `PlantSpeciesRe
 
 Die Rollen sind damit konsistent, auch wenn Service- und Repository-Namen unterschiedliche Zusätze tragen: Services benennen den Anwendungsfall, Repositories die Datenquelle.
 
-## 7. Nachweis vor Abgabe
+## 8. Nachweis vor Abgabe
 
 Für jeden Punkt sollten in der endgültigen Prüfungsdokumentation festgehalten werden:
 

@@ -229,7 +229,7 @@ public class JsonPlantRepository implements PlantRepository {
 
     /**
      * Defines when two plants are duplicates for repository purposes: their
-     * trimmed personal names match without case sensitivity, and their species
+     * normalized personal names match without case sensitivity, and their species
      * and location IDs match exactly.
      * @implNote Requirement traceability: FA-04, FA-05.
      */
@@ -237,11 +237,11 @@ public class JsonPlantRepository implements PlantRepository {
         /**
          * Creates a normalized key from a plant. Null names normalize to empty text.
          * @param p plant whose name, species ID, and location ID form the key
-         * @return comparison key with the personal name trimmed and lowercased
+         * @return comparison key with the personal name normalized
          */
         static PlantKey of(Plant p) {
             String name = p.getPersonalName() == null ? ""
-                    : p.getPersonalName().trim().toLowerCase(Locale.ROOT);
+                    : p.getPersonalName().strip().replaceAll("(?U)\\s+", " ").toLowerCase(Locale.ROOT);
             return new PlantKey(name, p.getPlantSpeciesId(), p.getLocationId());
         }
     }

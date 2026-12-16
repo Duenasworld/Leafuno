@@ -193,7 +193,7 @@ public class JsonLocationRepository implements LocationRepository {
 
     /**
      * Represents the fields used to decide whether two locations have the same name.
-     * The key is created from trimmed, lowercase values; null name values
+     * The key is created from stripped, whitespace-collapsed, lowercase values; null name values
      * normalize to empty strings. This lets an omitted spot name compare
      * consistently with a blank one. Valid requests still require a location name.
      */
@@ -201,15 +201,15 @@ public class JsonLocationRepository implements LocationRepository {
         /**
          * Builds the normalized key used by {@link JsonEntityList#add(Object)} and replace.
          * @param location location whose names form the comparison key
-         * @return key with trimmed, lowercased names
+         * @return key with normalized names
          */
         static LocationKey of(Location location) {
             String name = location.getLocationName() == null
                     ? ""
-                    : location.getLocationName().trim().toLowerCase(Locale.ROOT);
+                    : location.getLocationName().strip().replaceAll("(?U)\\s+", " ").toLowerCase(Locale.ROOT);
             String spot = location.getSpotName() == null
                     ? ""
-                    : location.getSpotName().trim().toLowerCase(Locale.ROOT);
+                    : location.getSpotName().strip().replaceAll("(?U)\\s+", " ").toLowerCase(Locale.ROOT);
             return new LocationKey(name, spot);
         }
     }

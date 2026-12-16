@@ -70,10 +70,10 @@ class JsonPlantRepositoryTest {
     void rejectsDuplicatePlantKeyIgnoringNameCaseAndWhitespace() {
         JsonPlantRepository repository = repository(new File(tempDirectory, "data"),
                 new File(tempDirectory, "archive"));
-        repository.addPlant(plant("plant-1", "Moni"));
+        repository.addPlant(plant("plant-1", "Mo   ni"));
 
         ConflictException exception = assertThrows(ConflictException.class,
-                () -> repository.addPlant(plant("plant-2", "  moni  ")));
+                () -> repository.addPlant(plant("plant-2", "  mo ni  ")));
 
         assertEquals(UserCode.PLANT_NAME_ALREADY_USED, exception.getErrorCodes().getFirst());
         assertEquals(1, repository.findAllPlants().size());
