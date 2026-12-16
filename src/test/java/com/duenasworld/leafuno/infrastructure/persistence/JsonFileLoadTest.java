@@ -1,7 +1,6 @@
 package com.duenasworld.leafuno.infrastructure.persistence;
 
 import com.duenasworld.leafuno.application.dto.LoadResult;
-import com.duenasworld.leafuno.domain.errorHandling.StorageException;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.model.Plant;
 import org.junit.jupiter.api.Test;
@@ -12,9 +11,10 @@ import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -36,11 +36,16 @@ class JsonFileLoadTest {
     }
 
     @Test
-    void existingEmptyFileThrowsStorageException() throws Exception {
+    void archivesAnExistingEmptyFileAndReturnsWarning() throws Exception {
         writeJson("");
 
-        StorageException exception = assertThrows(StorageException.class, () -> loader().load());
-        assertEquals(UserCode.FILE_LOAD_ERROR_SOURCE_DAMAGED, exception.getErrorCodes().getFirst());
+        LoadResult<Plant> result = loader().load();
+
+        assertTrue(result.items().isEmpty());
+        assertEquals(UserCode.FILE_LOAD_ERROR_SOURCE_DAMAGED, result.warnings().getFirst().code());
+        assertEquals("plant_defect.json", result.warnings().getFirst().context());
+        assertTrue(new File(tempDirectory, "plant_defect.json").isFile());
+        assertFalse(new File(tempDirectory, "plant.json").exists());
     }
 
     @Test
@@ -69,19 +74,53 @@ class JsonFileLoadTest {
     }
 
     @Test
-    void rejectsInvalidRootStructure() throws Exception {
+    void archivesInvalidRootStructureAndReturnsWarning() throws Exception {
         writeJson("{\"plants\":[]}");
 
-        StorageException exception = assertThrows(StorageException.class, () -> loader().load());
-        assertEquals(UserCode.FILE_STRUCTURE_INVALID, exception.getErrorCodes().getFirst());
+        LoadResult<Plant> result = loader().load();
+
+        assertTrue(result.items().isEmpty());
+        assertEquals(UserCode.FILE_STRUCTURE_INVALID, result.warnings().getFirst().code());
+        assertTrue(new File(tempDirectory, "plant_defect.json").isFile());
     }
 
     @Test
-    void rejectsMalformedJson() throws Exception {
+    void archivesMalformedJsonAndReturnsWarning() throws Exception {
         writeJson("[");
 
-        StorageException exception = assertThrows(StorageException.class, () -> loader().load());
-        assertEquals(UserCode.FILE_LOAD_ERROR, exception.getErrorCodes().getFirst());
+        LoadResult<Plant> result = loader().load();
+
+        assertTrue(result.items().isEmpty());
+        assertEquals(UserCode.FILE_LOAD_ERROR_SOURCE_DAMAGED, result.warnings().getFirst().code());
+        assertTrue(new File(tempDirectory, "plant_defect.json").isFile());
+    }
+
+    @Test
+    void preservesPreviousDefectCopyWhenAnotherDamagedFileIsLoaded() throws Exception {
+        writeJson("[");
+        loader().load();
+        File firstDefect = new File(tempDirectory, "plant_defect.json");
+        String firstCopy = Files.readString(firstDefect.toPath());
+
+        writeJson("{\"plants\":[]}");
+        LoadResult<Plant> result = loader().load();
+
+        assertEquals(UserCode.FILE_STRUCTURE_INVALID, result.warnings().getFirst().code());
+        assertEquals(firstCopy, Files.readString(firstDefect.toPath()));
+        assertTrue(new File(tempDirectory, result.warnings().getFirst().context()).isFile());
+    }
+
+    @Test
+    void restoresBackupWhenPrimaryFileIsMissing() throws Exception {
+        Files.writeString(new File(tempDirectory, "plant.bak").toPath(),
+                "[{\"id\":\"recovered-plant\",\"personalName\":\"Moni\"}]");
+
+        LoadResult<Plant> result = loader().load();
+
+        assertEquals("recovered-plant", result.items().getFirst().getId());
+        assertTrue(new File(tempDirectory, "plant.json").isFile());
+        assertFalse(new File(tempDirectory, "plant.bak").exists());
+        assertTrue(result.warnings().isEmpty());
     }
 
     private JsonFileLoad<Plant> loader() {

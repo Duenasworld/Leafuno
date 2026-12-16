@@ -149,13 +149,13 @@ public class PlantDialogController {
             if (editedPlant == null) {
                 // Neue Pflanze
                 PlantCreateInput input = new PlantCreateInput(
-                        name, species.getId(), location.getId(), lastWateredDate, ownNotes, userName
+                        name, species.getSpeciesId(), location.getId(), lastWateredDate, ownNotes, userName
                 );
                 plantService.createPlant(input);
             } else {
                 // Bestehende Pflanze: gleiche ID, neue Werte aus dem Formular.
                 PlantUpdateDeleteInput input = new PlantUpdateDeleteInput(
-                        editedPlant.getId(), name, species.getId(), location.getId(), lastWateredDate, ownNotes, userName
+                        editedPlant.getId(), name, species.getSpeciesId(), location.getId(), lastWateredDate, ownNotes, userName
                 );
                 plantService.updatePlant(input);
             }

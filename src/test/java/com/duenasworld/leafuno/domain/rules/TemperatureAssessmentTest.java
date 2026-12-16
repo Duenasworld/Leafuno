@@ -27,6 +27,15 @@ class TemperatureAssessmentTest {
     }
 
     @Test
+    void reportsColdDirectionForOneLevelAndWarmDirectionForTwoLevels() {
+        assertEquals(new AssessmentResult(Suitability.PARTIALLY_SUITABLE,
+                        AssessmentReason.TEMPERATURE_ONE_LEVEL_TOO_COLD),
+                assessment.assess(TemperatureLevel.NORMAL, TemperatureLevel.COOL));
+        assertEquals(new AssessmentResult(Suitability.NOT_SUITABLE,
+                        AssessmentReason.TEMPERATURE_LEVEL_TOO_WARM),
+                assessment.assess(TemperatureLevel.COOL, TemperatureLevel.WARM));
+    }
+    @Test
     void twoLevelDifferenceIsNotSuitable() {
         assertEquals(new AssessmentResult(Suitability.NOT_SUITABLE,
                         AssessmentReason.TEMPERATURE_LEVEL_TOO_COLD),
@@ -43,3 +52,4 @@ class TemperatureAssessmentTest {
                 assessment.assess(TemperatureLevel.NORMAL, null));
     }
 }
+

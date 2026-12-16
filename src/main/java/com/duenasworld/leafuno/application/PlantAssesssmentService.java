@@ -50,7 +50,7 @@ public class PlantAssesssmentService {
         PlantSpecies foundSpecies = species.orElseThrow(
                 () -> new NotFoundException(UserCode.PLANT_SPECIES_NOT_FOUND)
         );
-        return foundSpecies.getTemperatureRequirement();
+        return foundSpecies.getTemperatureLevel();
     }
 
     /**
@@ -66,7 +66,7 @@ public class PlantAssesssmentService {
         if (location.isPresent() && species.isPresent()) {
             Location foundLocation = location.get();
             PlantSpecies foundSpecies = species.get();
-            return temperatureAssessment.assess(foundSpecies.getTemperatureRequirement(),
+            return temperatureAssessment.assess(foundSpecies.getTemperatureLevel(),
                     foundLocation.getTemperatureLevel());
         } else if (species.isPresent()) {
             return new AssessmentResult(
@@ -91,7 +91,7 @@ public class PlantAssesssmentService {
         PlantSpecies foundSpecies = species.orElseThrow(
                 () -> new NotFoundException(UserCode.PLANT_SPECIES_NOT_FOUND)
         );
-        return foundSpecies.getLightRequirement();
+        return foundSpecies.getLightLevel();
     }
 
     /**
@@ -107,7 +107,7 @@ public class PlantAssesssmentService {
         if (location.isPresent() && species.isPresent()) {
             Location foundLocation = location.get();
             PlantSpecies foundSpecies = species.get();
-            return lightAssessment.assess(foundSpecies.getLightRequirement(), foundLocation.getLightLevel());
+            return lightAssessment.assess(foundSpecies.getLightLevel(), foundLocation.getLightLevel());
         } else if (species.isPresent()) {
             return new AssessmentResult(
                     Suitability.NOT_ASSESSED,

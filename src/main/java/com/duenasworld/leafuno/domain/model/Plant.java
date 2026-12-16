@@ -20,7 +20,7 @@ public class Plant {
     private LocalDate lastWateredDate;          // Date when this plant was last watered.
     private String plantNotes;                  // Optional notes entered by the user.
     private LocalDateTime creationDateTime;     // Local date and time when the plant record was created.
-    private LocalDateTime changeDateTime;       // Local date and time when the plant record was last changed.
+    private LocalDateTime updateDateTime;       // Local date and time when the plant record was last changed.
     private String createdBy;                   // User who created the plant.
     private String updatedBy;                   // User who last updated the plant.
 
@@ -59,7 +59,7 @@ public class Plant {
         plant.lastWateredDate = lastWateredDate != null ? lastWateredDate : LocalDate.now(clock);
         plant.plantNotes = ownNotes;
         plant.creationDateTime = LocalDateTime.now(clock);
-        plant.changeDateTime = LocalDateTime.now(clock);
+        plant.updateDateTime = LocalDateTime.now(clock);
         plant.createdBy = userName;
         plant.updatedBy = userName;
         return plant;
@@ -127,12 +127,12 @@ public class Plant {
         this.creationDateTime = creationDateTime;
     }
 
-    public LocalDateTime getChangeDateTime() {
-        return changeDateTime;
+    public LocalDateTime getUpdateDateTime() {
+        return updateDateTime;
     }
 
-    public void setChangeDateTime(LocalDateTime changeDateTime) {
-        this.changeDateTime = changeDateTime;
+    public void setUpdateDateTime(LocalDateTime updateDateTime) {
+        this.updateDateTime = updateDateTime;
     }
 
     public String getCreatedBy() {
@@ -161,7 +161,7 @@ public class Plant {
                 ", lastWateredDate=" + lastWateredDate +
                 ", plantNotes='" + plantNotes + '\'' +
                 ", creationDateTime=" + creationDateTime +
-                ", changeDateTime=" + changeDateTime +
+                ", updateDateTime=" + updateDateTime +
                 ", createdBy='" + createdBy + '\'' +
                 ", updatedBy='" + updatedBy + '\'' +
                 '}';

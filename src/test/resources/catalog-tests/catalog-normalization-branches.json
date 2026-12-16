@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "species": [
+    {
+      "id": "legacy-id",
+      "name": "Legacy name",
+      "botanicalName": "Legacy botanical name",
+      "lightRequirement": "BRIGHT",
+      "temperatureRequirement": "NORMAL",
+      "humidityRequirement": "NORMAL",
+      "synonyms": ["  Legacy synonym  ", "   ", {"name": "Object synonym"}]
+    },
+    {
+      "id": "old-id",
+      "speciesId": "current-id",
+      "name": "Current name wins",
+      "botanicalName": "Current botanical name",
+      "lightRequirement": "SHADE",
+      "lightLevel": "DIRECT_SUN",
+      "temperatureRequirement": "COOL",
+      "temperatureLevel": "WARM",
+      "humidityRequirement": "HIGH",
+      "humidityLevel": "LOW"
+    },
+    "invalid non-object entry"
+  ]
+}

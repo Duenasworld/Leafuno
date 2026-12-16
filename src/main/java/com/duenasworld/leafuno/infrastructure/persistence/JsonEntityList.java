@@ -15,7 +15,7 @@ import java.util.function.Function;
  * the in-memory list therefore remains at its previous state. Synchronized methods protect this
  * list's operations from overlapping within this instance; they do not coordinate separate
  * repository instances or make several entity lists one shared transaction.</p>
- * @implNote Requirement traceability: FA-15, FA-16, NFA-02, NFA-03.
+ * @implNote Requirement traceability: FA-15, FA-16, SFA-01, NFA-02, NFA-03.
  */
 final class JsonEntityList<T> {
 
@@ -51,7 +51,7 @@ final class JsonEntityList<T> {
     /** Loads entries and warnings, then replaces the current in-memory list with the loaded entries.
      * A storage exception leaves the current list unchanged because replacement happens after loading.
      * @return loaded entries and any recoverable warnings
-     * @implNote Requirement traceability: FA-15, FA-18, FA-19, NFA-03.
+     * @implNote Requirement traceability: FA-15, FA-18, FA-19, SFA-01, NFA-03.
      */
     synchronized LoadResult<T> load() {
         LoadResult<T> result = loader.load();
@@ -64,7 +64,7 @@ final class JsonEntityList<T> {
      * The candidate list is persisted before it becomes the in-memory state.
      * @param item entity to add
      * @return result indicating success or a duplicate key
-     * @implNote Requirement traceability: FA-01, FA-04, FA-16, NFA-02, NFA-03.
+     * @implNote Requirement traceability: FA-01, FA-04, SFA-01, NFA-02, NFA-03.
      */
     synchronized ChangeResult add(T item) {
         Object key = keyOf.apply(item);
@@ -82,7 +82,7 @@ final class JsonEntityList<T> {
      * The candidate list is persisted before it becomes the in-memory state.
      * @param item replacement entity; its ID selects the existing entry
      * @return result indicating success, duplicate key, or missing ID
-     * @implNote Requirement traceability: FA-02, FA-05, FA-11, FA-16, NFA-02, NFA-03.
+     * @implNote Requirement traceability: FA-02, FA-05, FA-11, SFA-01, NFA-02, NFA-03.
      */
     synchronized ChangeResult replace(T item) {
         String id = idOf.apply(item);
@@ -104,10 +104,24 @@ final class JsonEntityList<T> {
         return saveAndApply(updated);
     }
 
+    /**
+     * Replaces the entire collection, persisting the candidate list before applying it in memory.
+     * Used when a catalogue is initialized from its bundled defaults or explicitly reset.
+     *
+     * @param replacement complete replacement collection
+     * @implNote Requirement traceability: NFA-02; used for species-catalogue initialization and reset.
+     */
+    synchronized void replaceAll(List<T> replacement) {
+        List<T> candidate = List.copyOf(replacement);
+        store.save(candidate);
+        items.clear();
+        items.addAll(candidate);
+    }
+
     /** Deletes an entry by ID. The candidate list is persisted before it becomes the in-memory state.
      * @param item entity whose ID selects the entry to delete
      * @return whether deletion was saved or no entry with that ID existed
-     * @implNote Requirement traceability: FA-03, FA-06, FA-16, NFA-02, NFA-03.
+     * @implNote Requirement traceability: FA-03, FA-06, SFA-01, NFA-02, NFA-03.
      */
     synchronized ChangeResult delete(T item) {
         String id = idOf.apply(item);
@@ -137,7 +151,7 @@ final class JsonEntityList<T> {
     /** Looks up one current entry by identifier.
      * @param id identifier to find
      * @return the first matching entry, or empty if no current entry has that ID
-     * @implNote Requirement traceability: FA-02, FA-03, FA-05, FA-06, FA-11.
+     * @implNote Requirement traceability: FA-02, FA-03, FA-05, FA-06, FA-11, SFA-01.
      */
     synchronized Optional<T> findById(String id) {
         return items.stream().filter(item -> idOf.apply(item).equals(id)).findFirst();
@@ -147,7 +161,7 @@ final class JsonEntityList<T> {
      * A thrown storage exception exits before either {@code clear()} or {@code addAll()} runs.
      * @param updated complete replacement list
      * @return successful change result
-     * @implNote Requirement traceability: FA-16, NFA-02, NFA-03, FA-19.
+     * @implNote Requirement traceability: FA-16, SFA-01, NFA-02, NFA-03.
      */
     private ChangeResult saveAndApply(List<T> updated) {
         store.save(updated);

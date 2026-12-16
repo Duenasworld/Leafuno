@@ -1,11 +1,11 @@
 package com.duenasworld.leafuno.application;
 
+import com.duenasworld.leafuno.application.validation.PlantSpeciesValidatorService;
 import com.duenasworld.leafuno.application.dto.ApplicationWarning;
 import com.duenasworld.leafuno.application.dto.LoadResult;
 import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
 import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
 import com.duenasworld.leafuno.application.dto.PlantWateringConfirmationInput;
-import com.duenasworld.leafuno.domain.errorHandling.SystemException;
 import com.duenasworld.leafuno.domain.errorHandling.NotFoundException;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.model.*;
@@ -17,6 +17,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mockito.Mockito.mock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -114,6 +115,39 @@ class PlantAssesssmentServiceTest {
         assertEquals(UserCode.WATERING_STATE_LOCATION_NOT_FOUND,
                 result.warnings().getFirst().code());
     }
+    @Test
+    void requirementsThrowWhenPlantSpeciesIsMissing() {
+        PlantAssesssmentService service = service(plant("missing-species", "location-1"),
+                null, location("location-1"));
+
+        NotFoundException lightError = assertThrows(NotFoundException.class,
+                () -> service.getLightRequirementForPlant("plant-1"));
+        NotFoundException temperatureError = assertThrows(NotFoundException.class,
+                () -> service.getTemperatureRequirementForPlant("plant-1"));
+
+        assertEquals(UserCode.PLANT_SPECIES_NOT_FOUND, lightError.getErrorCodes().getFirst());
+        assertEquals(UserCode.PLANT_SPECIES_NOT_FOUND, temperatureError.getErrorCodes().getFirst());
+    }
+
+    @Test
+    void returnsNotAssessedForTemperatureWhenLocationIsMissing() {
+        PlantAssesssmentService service = service(plant("species-1", "missing-location"),
+                species("species-1"), null);
+
+        assertEquals(new AssessmentResult(Suitability.NOT_ASSESSED,
+                        AssessmentReason.PLANT_LOCATION_NOT_FOUND),
+                service.getTemperatureAssessmentForPlant("plant-1"));
+    }
+
+    @Test
+    void returnsNotAssessedForLightWhenSpeciesIsMissing() {
+        PlantAssesssmentService service = service(plant("missing-species", "location-1"),
+                null, location("location-1"));
+
+        assertEquals(new AssessmentResult(Suitability.NOT_ASSESSED,
+                        AssessmentReason.PLANT_SPECIES_NOT_FOUND),
+                service.getLightAssessmentForPlant("plant-1"));
+    }
     private PlantAssesssmentService service(Plant plant, PlantSpecies species, Location location) {
         PlantRepository plants = new PlantRepository() {
             @Override public LoadResult<Plant> load() { return new LoadResult<>(List.of(), List.of()); }
@@ -146,26 +180,33 @@ class PlantAssesssmentServiceTest {
             }
             @Override public void deleteLocation(String id) { }
         };
-        PlantSpeciesRepository defaults = new PlantSpeciesRepository() {
+        PlantSpeciesDefaultRepository defaults = new PlantSpeciesDefaultRepository() {
             @Override public List<PlantSpecies> findAllSpecies() {
                 return species == null ? List.of() : List.of(species);
             }
             @Override public Optional<PlantSpecies> findSpeciesById(String id) {
-                return species != null && species.getId().equals(id)
+                return species != null && species.getSpeciesId().equals(id)
                         ? Optional.of(species) : Optional.empty();
             }
             @Override public List<ApplicationWarning> getWarnings() { return List.of(); }
         };
-        PlantSpeciesUserRepository userSpecies = new PlantSpeciesUserRepository() {
-            @Override public List<PlantSpecies> findAllSpecies() { return List.of(); }
-            @Override public Optional<PlantSpecies> findSpeciesById(String id) { return Optional.empty(); }
+        PlantSpeciesRepository activeSpecies = new PlantSpeciesRepository() {
+            @Override public List<PlantSpecies> findAllSpecies() {
+                return species == null ? List.of() : List.of(species);
+            }
+            @Override public Optional<PlantSpecies> findSpeciesById(String id) {
+                return species != null && species.getSpeciesId().equals(id)
+                        ? Optional.of(species) : Optional.empty();
+            }
             @Override public List<ApplicationWarning> getWarnings() { return List.of(); }
             @Override public List<ApplicationWarning> addPlantSpecies(PlantSpecies item) { return List.of(); }
             @Override public List<ApplicationWarning> updatePlantSpecies(PlantSpecies item) { return List.of(); }
             @Override public List<ApplicationWarning> deletePlantSpecies(PlantSpecies item) { return List.of(); }
+            @Override public void replaceAllSpecies(List<PlantSpecies> replacement) { }
         };
         return new PlantAssesssmentService(
-                new PlantSpeciesService(defaults, userSpecies), locations, plants, TEST_CLOCK);
+                new PlantSpeciesService(defaults, activeSpecies,
+                mock(PlantRepository.class), new PlantSpeciesValidatorService()), locations, plants, TEST_CLOCK);
     }
 
     private static Plant plant(String speciesId, String locationId) {
@@ -179,9 +220,9 @@ class PlantAssesssmentServiceTest {
 
     private static PlantSpecies species(String id) {
         PlantSpecies species = new PlantSpecies();
-        species.setId(id);
-        species.setLightRequirement(LightLevel.BRIGHT);
-        species.setTemperatureRequirement(TemperatureLevel.COOL);
+        species.setSpeciesId(id);
+        species.setLightLevel(LightLevel.BRIGHT);
+        species.setTemperatureLevel(TemperatureLevel.COOL);
         species.setBaseIntervalDays(7);
         return species;
     }
@@ -194,3 +235,4 @@ class PlantAssesssmentServiceTest {
         return location;
     }
 }
+

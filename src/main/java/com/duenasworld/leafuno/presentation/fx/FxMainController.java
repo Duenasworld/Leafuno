@@ -85,6 +85,9 @@ public class FxMainController {
     private ListView<String> speciesListView;
 
     @FXML
+    private Button resetSpeciesCatalogButton;
+
+    @FXML
     private Label speciesSelectionLabel;
 
     @FXML
@@ -107,15 +110,11 @@ public class FxMainController {
 
     @FXML
     public void initialize() {
+        resetSpeciesCatalogButton.setText(DisplayTexts.text("catalog.reset.button"));
         // Gespeicherte Standorte und Pflanzen aus den JSON-Dateien laden, bevor etwas angezeigt wird.
         LoadAllDataResult loadResult = startupService.loadAllDataAtStart();
 
-        speciesListView.getItems().setAll(
-                plantSpeciesService.getAllSpecies().stream()
-                        .map(species -> species.getName()
-                                + " (" + species.getBotanicalName() + ")")
-                        .toList()
-        );
+        refreshSpeciesList();
 
         // Meldungen beim Laden (Katalog oder Bestandsdateien): Details ins Log, verständlicher Hinweis in der Oberfläche.
         if (!loadResult.warnings().isEmpty()) {
@@ -319,6 +318,44 @@ public class FxMainController {
         }
         showLocationDialog(location);
     }
+    private void refreshSpeciesList() {
+        speciesListView.getItems().setAll(
+                plantSpeciesService.getAllSpecies().stream()
+                        .map(species -> species.getName()
+                                + " (" + species.getBotanicalName() + ")")
+                        .toList()
+        );
+    }
+
+    /**
+     * Shows a confirmation before replacing the editable catalogue with bundled defaults.
+     * The reset is an agreed extension and has no separate requirement ID in the current specification.
+     * @implNote Related catalogue persistence: SFA-01, NFA-02.
+     */
+    @FXML
+    private void resetSpeciesCatalog() {
+        Alert confirmation = new Alert(
+                Alert.AlertType.CONFIRMATION,
+                DisplayTexts.text("catalog.reset.confirm"),
+                ButtonType.OK,
+                ButtonType.CANCEL
+        );
+        confirmation.setTitle(DisplayTexts.text("catalog.reset.title"));
+        confirmation.setHeaderText(null);
+        if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+
+        try {
+            plantSpeciesService.resetToDefaultCatalog();
+            refreshSpeciesList();
+            new Alert(Alert.AlertType.INFORMATION,
+                    DisplayTexts.text("catalog.reset.completed")).showAndWait();
+        } catch (RuntimeException failure) {
+            FxExceptionHandler.show(failure);
+        }
+    }
+
     private boolean confirmPlantDeletion(Plant plant) {
         Alert confirmation = new Alert(
                 Alert.AlertType.CONFIRMATION,

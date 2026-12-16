@@ -50,11 +50,11 @@ public class FxApplication extends Application {
         FXMLLoader loader = new FXMLLoader(
                 getClass().getResource("/fxml/plant-view.fxml"), DisplayTexts.bundle());
         loader.setControllerFactory(springContext::getBean);
-        // Startgrösse so, dass alle Buttons oben Platz haben; kleiner als die Mindestgrösse geht nicht.
-        Scene scene = new Scene(loader.load(), 1200, 760);
+        // Startgrösse für einen Notebook-Bildschirm; wird das Fenster schmaler, brechen die Buttons oben in eine zweite Zeile um.
+        Scene scene = new Scene(loader.load(), 1280, 780);
         stage.setScene(scene);
         stage.setTitle("Leafuno");
-        stage.setMinWidth(1150);
+        stage.setMinWidth(800);
         stage.setMinHeight(600);
         stage.show();
 

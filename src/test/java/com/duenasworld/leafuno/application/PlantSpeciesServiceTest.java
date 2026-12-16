@@ -1,5 +1,6 @@
 package com.duenasworld.leafuno.application;
 
+import com.duenasworld.leafuno.application.validation.PlantSpeciesValidatorService;
 import com.duenasworld.leafuno.application.dto.ApplicationWarning;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.model.PlantSpecies;
@@ -8,23 +9,24 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mockito.Mockito.mock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Tests catalogue merging and lookups across the bundled and user-defined catalogues. */
+/** Tests initialization and reads of the single active species catalogue. */
 class PlantSpeciesServiceTest {
 
     @Test
-    void returnsBundledSpeciesBeforeUserSpeciesAndFindsBoth() {
+    void returnsActiveSpeciesAndDoesNotMergeBundledSpeciesAfterInitialization() {
         PlantSpecies bundled = species("bundled");
         PlantSpecies userDefined = species("custom");
         PlantSpeciesService service = new PlantSpeciesService(
-                new FakeSpeciesRepository(List.of(bundled)),
-                new FakeUserSpeciesRepository(List.of(userDefined))
-        );
+                new FakeDefaultSpeciesRepository(List.of(bundled)),
+                new FakeActiveSpeciesRepository(List.of(userDefined)),
+                mock(PlantRepository.class), new PlantSpeciesValidatorService());
 
-        assertEquals(List.of(bundled, userDefined), service.getAllSpecies());
-        assertEquals(Optional.of(bundled), service.findSpeciesById("bundled"));
+        assertEquals(List.of(userDefined), service.getAllSpecies());
+        assertTrue(service.findSpeciesById("bundled").isEmpty());
         assertEquals(Optional.of(userDefined), service.findSpeciesById("custom"));
         assertTrue(service.findSpeciesById("unknown").isEmpty());
     }
@@ -34,47 +36,48 @@ class PlantSpeciesServiceTest {
         ApplicationWarning bundledWarning = new ApplicationWarning(UserCode.CATALOG_NOT_FOUND);
         ApplicationWarning userWarning = new ApplicationWarning(UserCode.CATALOG_READ_FAILED);
         PlantSpeciesService service = new PlantSpeciesService(
-                new FakeSpeciesRepository(List.of(), List.of(bundledWarning)),
-                new FakeUserSpeciesRepository(List.of(), List.of(userWarning)));
+                new FakeDefaultSpeciesRepository(List.of(), List.of(bundledWarning)),
+                new FakeActiveSpeciesRepository(List.of(), List.of(userWarning)),
+                mock(PlantRepository.class), new PlantSpeciesValidatorService());
 
         assertEquals(List.of(bundledWarning, userWarning), service.getWarnings());
     }
 
     private static PlantSpecies species(String id) {
         PlantSpecies species = new PlantSpecies();
-        species.setId(id);
+        species.setSpeciesId(id);
         return species;
     }
 
-    private static class FakeSpeciesRepository implements PlantSpeciesRepository {
+    private static class FakeDefaultSpeciesRepository implements PlantSpeciesDefaultRepository {
         private final List<PlantSpecies> species;
         private final List<ApplicationWarning> warnings;
 
-        private FakeSpeciesRepository(List<PlantSpecies> species) {
+        private FakeDefaultSpeciesRepository(List<PlantSpecies> species) {
             this(species, List.of());
         }
 
-        private FakeSpeciesRepository(List<PlantSpecies> species, List<ApplicationWarning> warnings) {
+        private FakeDefaultSpeciesRepository(List<PlantSpecies> species, List<ApplicationWarning> warnings) {
             this.species = species;
             this.warnings = warnings;
         }
 
         @Override public List<PlantSpecies> findAllSpecies() { return species; }
         @Override public Optional<PlantSpecies> findSpeciesById(String id) {
-            return species.stream().filter(item -> item.getId().equals(id)).findFirst();
+            return species.stream().filter(item -> item.getSpeciesId().equals(id)).findFirst();
         }
         @Override public List<ApplicationWarning> getWarnings() {
             return warnings;
         }
     }
 
-    private static final class FakeUserSpeciesRepository extends FakeSpeciesRepository
-            implements PlantSpeciesUserRepository {
-        private FakeUserSpeciesRepository(List<PlantSpecies> species) {
+    private static final class FakeActiveSpeciesRepository extends FakeDefaultSpeciesRepository
+            implements PlantSpeciesRepository {
+        private FakeActiveSpeciesRepository(List<PlantSpecies> species) {
             super(species);
         }
 
-        private FakeUserSpeciesRepository(List<PlantSpecies> species, List<ApplicationWarning> warnings) {
+        private FakeActiveSpeciesRepository(List<PlantSpecies> species, List<ApplicationWarning> warnings) {
             super(species, warnings);
         }
 
@@ -87,5 +90,7 @@ class PlantSpeciesServiceTest {
         @Override public List<ApplicationWarning> deletePlantSpecies(PlantSpecies species) {
             return List.of();
         }
+        @Override public void replaceAllSpecies(List<PlantSpecies> replacement) { }
     }
 }
+
