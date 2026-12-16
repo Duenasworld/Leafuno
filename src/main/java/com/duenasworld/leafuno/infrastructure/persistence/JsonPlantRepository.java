@@ -150,7 +150,7 @@ public class JsonPlantRepository implements PlantRepository {
         plantToUpdate.setLastWateredDate(input.lastWateredDate());
         plantToUpdate.setPlantNotes(input.plantNotes());
         plantToUpdate.setUpdatedBy(input.updatedBy());
-        plantToUpdate.setChangeDateTime(LocalDateTime.now());
+        plantToUpdate.setUpdateDateTime(LocalDateTime.now());
 
         // Preserve immutable creation metadata from the existing plant.
         plantToUpdate.setCreationDateTime(plant.getCreationDateTime());
@@ -186,7 +186,7 @@ public class JsonPlantRepository implements PlantRepository {
                 input.lastWateringDate().orElseGet(() -> LocalDate.now(clock))
         );
         plantToUpdate.setUpdatedBy(input.updatedBy());
-        plantToUpdate.setChangeDateTime(LocalDateTime.now());
+        plantToUpdate.setUpdateDateTime(LocalDateTime.now());
 
         // Preserve all plant data that a watering confirmation does not change.
         plantToUpdate.setId(plant.getId());
@@ -229,19 +229,19 @@ public class JsonPlantRepository implements PlantRepository {
 
     /**
      * Defines when two plants are duplicates for repository purposes: their
-     * trimmed personal names match without case sensitivity, and their species
+     * normalized personal names match without case sensitivity, and their species
      * and location IDs match exactly.
      * @implNote Requirement traceability: FA-04, FA-05.
      */
     private record PlantKey(String name, String speciesId, String locationId) {
         /**
          * Creates a normalized key from a plant. Null names normalize to empty text.
-         * @param plant plant whose name, species ID, and location ID form the key
-         * @return comparison key with the personal name trimmed and lowercased
+         * @param p plant whose name, species ID, and location ID form the key
+         * @return comparison key with the personal name normalized
          */
         static PlantKey of(Plant p) {
             String name = p.getPersonalName() == null ? ""
-                    : p.getPersonalName().trim().toLowerCase(Locale.ROOT);
+                    : p.getPersonalName().strip().replaceAll("(?U)\\s+", " ").toLowerCase(Locale.ROOT);
             return new PlantKey(name, p.getPlantSpeciesId(), p.getLocationId());
         }
     }

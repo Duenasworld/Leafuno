@@ -4,6 +4,7 @@ import com.duenasworld.leafuno.application.PlantAssesssmentService;
 import com.duenasworld.leafuno.application.LocationService;
 import com.duenasworld.leafuno.application.PlantService;
 import com.duenasworld.leafuno.application.PlantSpeciesService;
+import com.duenasworld.leafuno.application.PlantSpeciesManagementService;
 import com.duenasworld.leafuno.application.StartupService;
 import com.duenasworld.leafuno.application.dto.LoadAllDataResult;
 import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
@@ -59,6 +60,7 @@ public class FxMainController {
     private final PlantService plantService;
     private final LocationService locationService;
     private final PlantSpeciesService plantSpeciesService;
+    private final PlantSpeciesManagementService plantSpeciesManagementService;
     private final PlantAssesssmentService plantAssesssmentService;
     private final StartupService startupService;
 
@@ -69,12 +71,14 @@ public class FxMainController {
     public FxMainController(PlantService plantService,
                             LocationService locationService,
                             PlantSpeciesService plantSpeciesService,
+                            PlantSpeciesManagementService plantSpeciesManagementService,
                             PlantAssesssmentService plantAssesssmentService,
                             StartupService startupService,
                             @Value("${app.user.name:System}") String userName) {
         this.plantService = plantService;
         this.locationService = locationService;
         this.plantSpeciesService = plantSpeciesService;
+        this.plantSpeciesManagementService = plantSpeciesManagementService;
         this.plantAssesssmentService = plantAssesssmentService;
         this.startupService = startupService;
         this.userName = userName;
@@ -82,6 +86,9 @@ public class FxMainController {
 
     @FXML
     private ListView<String> speciesListView;
+
+    @FXML
+    private Button resetSpeciesCatalogButton;
 
     @FXML
     private Label speciesSelectionLabel;
@@ -106,15 +113,11 @@ public class FxMainController {
 
     @FXML
     public void initialize() {
+        resetSpeciesCatalogButton.setText(DisplayTexts.text("catalog.reset.button"));
         // Gespeicherte Standorte und Pflanzen aus den JSON-Dateien laden, bevor etwas angezeigt wird.
         LoadAllDataResult loadResult = startupService.loadAllDataAtStart();
 
-        speciesListView.getItems().setAll(
-                plantSpeciesService.getAllSpecies().stream()
-                        .map(species -> species.getName()
-                                + " (" + species.getBotanicalName() + ")")
-                        .toList()
-        );
+        refreshSpeciesList();
 
         // Meldungen beim Laden (Katalog oder Bestandsdateien): Details ins Log, verständlicher Hinweis in der Oberfläche.
         if (!loadResult.warnings().isEmpty()) {
@@ -310,6 +313,44 @@ public class FxMainController {
         }
         showLocationDialog(location);
     }
+    private void refreshSpeciesList() {
+        speciesListView.getItems().setAll(
+                plantSpeciesService.getAllSpecies().stream()
+                        .map(species -> species.getName()
+                                + " (" + species.getBotanicalName() + ")")
+                        .toList()
+        );
+    }
+
+    /**
+     * Shows a confirmation before replacing the editable catalogue with bundled defaults.
+     * The reset is an agreed extension and has no separate requirement ID in the current specification.
+     * @implNote Related catalogue persistence: SFA-01, NFA-02.
+     */
+    @FXML
+    private void resetSpeciesCatalog() {
+        Alert confirmation = new Alert(
+                Alert.AlertType.CONFIRMATION,
+                DisplayTexts.text("catalog.reset.confirm"),
+                ButtonType.OK,
+                ButtonType.CANCEL
+        );
+        confirmation.setTitle(DisplayTexts.text("catalog.reset.title"));
+        confirmation.setHeaderText(null);
+        if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+
+        try {
+            plantSpeciesManagementService.resetToDefaultCatalog();
+            refreshSpeciesList();
+            new Alert(Alert.AlertType.INFORMATION,
+                    DisplayTexts.text("catalog.reset.completed")).showAndWait();
+        } catch (RuntimeException failure) {
+            FxExceptionHandler.show(failure);
+        }
+    }
+
     private boolean confirmPlantDeletion(Plant plant) {
         Alert confirmation = new Alert(
                 Alert.AlertType.CONFIRMATION,

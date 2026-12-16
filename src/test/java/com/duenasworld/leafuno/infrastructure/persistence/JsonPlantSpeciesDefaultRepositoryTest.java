@@ -2,7 +2,10 @@ package com.duenasworld.leafuno.infrastructure.persistence;
 
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.application.dto.ApplicationWarning;
+import com.duenasworld.leafuno.domain.model.HumidityLevel;
+import com.duenasworld.leafuno.domain.model.LightLevel;
 import com.duenasworld.leafuno.domain.model.PlantSpecies;
+import com.duenasworld.leafuno.domain.model.TemperatureLevel;
 import com.duenasworld.leafuno.domain.model.PlantSpeciesSource;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
@@ -20,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *
  * @author Patricia Lüthi
  */
-class JsonPlantSpeciesRepositoryTest {
+class JsonPlantSpeciesDefaultRepositoryTest {
 
     @Test
     void loadsAllSpeciesFromValidCatalogue() {
@@ -29,14 +32,14 @@ class JsonPlantSpeciesRepositoryTest {
         List<PlantSpecies> species = repository.findAllSpecies();
 
         assertEquals(1, species.size());
-        assertEquals("test_species", species.getFirst().getId());
+        assertEquals("test_species", species.getFirst().getSpeciesId());
         assertEquals(
                 LocalDateTime.parse("2026-12-01T12:00:00"),
                 species.getFirst().getCreationDateTime()
         );
         assertEquals(
                 LocalDateTime.parse("2026-12-01T12:00:00"),
-                species.getFirst().getModificationDateTime()
+                species.getFirst().getUpdateDateTime()
         );
         assertEquals("System", species.getFirst().getCreatedBy());
         assertEquals("", species.getFirst().getUpdatedBy());
@@ -75,7 +78,7 @@ class JsonPlantSpeciesRepositoryTest {
         List<ApplicationWarning> warnings = repository.getWarnings();
 
         assertEquals(1, species.size());
-        assertEquals("valid_species", species.getFirst().getId());
+        assertEquals("valid_species", species.getFirst().getSpeciesId());
         assertEquals("Testquelle", species.getFirst().getSources().getFirst().getName());
         assertEquals(1, warnings.size());
         assertEquals(UserCode.SPECIES_ENTRY_INVALID, warnings.getFirst().code());
@@ -119,7 +122,26 @@ class JsonPlantSpeciesRepositoryTest {
                 () -> repository.getWarnings().add(new ApplicationWarning(UserCode.CATALOG_NOT_FOUND)));
     }
 
+    @Test
+    void normalizesLegacyFieldCollisionsAndOptionalSynonyms() {
+        JsonPlantSpeciesDefaultRepository repository = repository(
+                "/catalog-tests/catalog-normalization-branches.json");
+
+        assertEquals(2, repository.findAllSpecies().size());
+        PlantSpecies legacy = repository.findSpeciesById("legacy-id").orElseThrow();
+        assertEquals(HumidityLevel.MODERATE, legacy.getHumidityLevel());
+        assertEquals(List.of("Legacy synonym", "Object synonym"), legacy.getSynonyms().stream()
+                .map(com.duenasworld.leafuno.domain.model.PlantSpeciesSynonyms::getName).toList());
+
+        PlantSpecies current = repository.findSpeciesById("current-id").orElseThrow();
+        assertEquals(LightLevel.DIRECT_SUN, current.getLightLevel());
+        assertEquals(TemperatureLevel.WARM, current.getTemperatureLevel());
+        assertEquals(HumidityLevel.LOW, current.getHumidityLevel());
+        assertEquals(UserCode.SPECIES_ENTRY_INVALID, repository.getWarnings().getFirst().code());
+        assertEquals("unbekannt", repository.getWarnings().getFirst().context());
+    }
     private JsonPlantSpeciesDefaultRepository repository(String resourceLocation) {
         return new JsonPlantSpeciesDefaultRepository(resourceLocation, new ObjectMapper());
     }
 }
+

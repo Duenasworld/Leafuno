@@ -27,6 +27,22 @@ class LightAssessmentTest {
     }
 
     @Test
+    void reportsBrightDirectionForOneLevelAndDarkDirectionForTwoLevels() {
+        assertEquals(new AssessmentResult(Suitability.PARTIALLY_SUITABLE,
+                        AssessmentReason.LIGHT_ONE_LEVEL_TOO_BRIGHT),
+                assessment.assess(LightLevel.PARTIAL_SHADE, LightLevel.BRIGHT));
+        assertEquals(new AssessmentResult(Suitability.NOT_SUITABLE,
+                        AssessmentReason.LIGHT_LEVEL_TOO_DARK),
+                assessment.assess(LightLevel.DIRECT_SUN, LightLevel.SHADE));
+    }
+
+    @Test
+    void assessesDirectSunAgainstBrightRequirement() {
+        assertEquals(new AssessmentResult(Suitability.PARTIALLY_SUITABLE,
+                        AssessmentReason.LIGHT_ONE_LEVEL_TOO_BRIGHT),
+                assessment.assess(LightLevel.BRIGHT, LightLevel.DIRECT_SUN));
+    }
+    @Test
     void twoLevelDifferenceIsNotSuitable() {
         assertEquals(new AssessmentResult(Suitability.NOT_SUITABLE,
                         AssessmentReason.LIGHT_LEVEL_TOO_BRIGHT),
@@ -42,3 +58,4 @@ class LightAssessmentTest {
                 assessment.assess(LightLevel.BRIGHT, null));
     }
 }
+

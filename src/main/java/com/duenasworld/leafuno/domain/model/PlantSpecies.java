@@ -2,22 +2,25 @@ package com.duenasworld.leafuno.domain.model;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Represents a reusable profile for a plant species.
  * The profile contains general botanical information and care guidance.
+ * @implNote Requirement traceability: FA-04, SFA-01.
  *
  * @author Patricia Lüthi
  */
 public class PlantSpecies {
 
-    private String id;                          // Stable catalogue identifier, for example "monstera_deliciosa".
+    private String speciesId;                   // Stable catalogue identifier, for example "monstera_deliciosa".
     private String name;                        // Common name shown to users.
     private String botanicalName;               // Scientific botanical name.
+    private List<PlantSpeciesSynonyms> synonyms;// Additional names the plant goes by (botanical and regular names).
     private String family;                      // Botanical family of this species.
-    private LightLevel lightRequirement;        // Preferred light category for this species.
-    private TemperatureLevel temperatureRequirement; // Preferred temperature category for this species.
-    private String humidityRequirement;         // General humidity guidance; not currently used in the core assessments.
+    private LightLevel lightLevel;              // Preferred light category for this species.
+    private TemperatureLevel temperatureLevel;  // Preferred temperature category for this species.
+    private HumidityLevel humidityLevel = HumidityLevel.NOT_SPECIFIED; // Optional general humidity guidance.
     private Integer baseIntervalDays;           // Suggested baseline watering interval in days.
     private String idealLocationDetail;         // Descriptive guidance about a suitable location.
     private String preferredTemperatureRange;   // Human-readable preferred temperature range.
@@ -26,11 +29,10 @@ public class PlantSpecies {
     private String description;                 // Short description of the species.
     private String careNote;                    // Additional care information or cautions.
     private LocalDateTime creationDateTime;     // Local date and time when the catalogue entry was created.
-    private LocalDateTime modificationDateTime; // Local date and time when the catalogue entry was last modified.
+    private LocalDateTime updateDateTime;       // Local date and time when the catalogue entry was last modified.
     private String createdBy;                   // User or process that created the catalogue entry.
     private String updatedBy;                   // User or process that last updated the catalogue entry.
     private List<PlantSpeciesSource> sources;   // Sources used for the catalogue information.
-    private Boolean active;                     // 1 is active / 0 not active
 
     /**
      * Creates an empty species profile for loading catalogue data.
@@ -38,12 +40,56 @@ public class PlantSpecies {
     public PlantSpecies() {
     }
 
-    public String getId() {
-        return id;
+    public static PlantSpecies createNew(
+            String name,
+            String botanicalName,
+            List<PlantSpeciesSynonyms> synonyms,
+            String family,
+            LightLevel lightLevel,
+            TemperatureLevel temperatureLevel,
+            HumidityLevel humidityLevel,
+            Integer baseIntervalDays,
+            String idealLocationDetail,
+            String preferredTemperatureRange,
+            String wateringIntervalPractice,
+            String wateringCheckAlternative,
+            String description,
+            String careNote,
+            String userName,
+            List<PlantSpeciesSource> sources
+
+    ) {
+        PlantSpecies species = new PlantSpecies();
+        species.speciesId = UUID.randomUUID().toString();
+        species.name = name;
+        species.botanicalName = botanicalName;
+        species.synonyms = synonyms;
+        species.family = family;
+        species.lightLevel = lightLevel;
+        species.temperatureLevel = temperatureLevel;
+        species.humidityLevel = humidityLevel == null
+                ? HumidityLevel.NOT_SPECIFIED
+                : humidityLevel;
+        species.baseIntervalDays = baseIntervalDays;
+        species.idealLocationDetail = idealLocationDetail;
+        species.preferredTemperatureRange = preferredTemperatureRange;
+        species.wateringIntervalPractice = wateringIntervalPractice;
+        species.wateringCheckAlternative = wateringCheckAlternative;
+        species.description = description;
+        species.careNote = careNote;
+        species.creationDateTime = LocalDateTime.now();
+        species.updateDateTime = LocalDateTime.now();
+        species.createdBy = userName;
+        species.updatedBy = userName;
+        return species;
     }
 
-    public void setId(String id) {
-        this.id = id;
+    public String getSpeciesId() {
+        return speciesId;
+    }
+
+    public void setSpeciesId(String speciesId) {
+        this.speciesId = speciesId;
     }
 
     public String getName() {
@@ -62,6 +108,14 @@ public class PlantSpecies {
         this.botanicalName = botanicalName;
     }
 
+    public List<PlantSpeciesSynonyms> getSynonyms() {
+        return synonyms;
+    }
+
+    public void setSynonyms(List<PlantSpeciesSynonyms> synonyms) {
+        this.synonyms = synonyms;
+    }
+
     public String getFamily() {
         return family;
     }
@@ -70,28 +124,30 @@ public class PlantSpecies {
         this.family = family;
     }
 
-    public LightLevel getLightRequirement() {
-        return lightRequirement;
+    public LightLevel getLightLevel() {
+        return lightLevel;
     }
 
-    public void setLightRequirement(LightLevel lightRequirement) {
-        this.lightRequirement = lightRequirement;
+    public void setLightLevel(LightLevel lightLevel) {
+        this.lightLevel = lightLevel;
     }
 
-    public TemperatureLevel getTemperatureRequirement() {
-        return temperatureRequirement;
+    public TemperatureLevel getTemperatureLevel() {
+        return temperatureLevel;
     }
 
-    public void setTemperatureRequirement(TemperatureLevel temperatureRequirement) {
-        this.temperatureRequirement = temperatureRequirement;
+    public void setTemperatureLevel(TemperatureLevel temperatureLevel) {
+        this.temperatureLevel = temperatureLevel;
     }
 
-    public String getHumidityRequirement() {
-        return humidityRequirement;
+    public HumidityLevel getHumidityLevel() {
+        return humidityLevel;
     }
 
-    public void setHumidityRequirement(String humidityRequirement) {
-        this.humidityRequirement = humidityRequirement;
+    public void setHumidityLevel(HumidityLevel humidityLevel) {
+        this.humidityLevel = humidityLevel == null
+                ? HumidityLevel.NOT_SPECIFIED
+                : humidityLevel;
     }
 
     public Integer getBaseIntervalDays() {
@@ -158,12 +214,12 @@ public class PlantSpecies {
         this.creationDateTime = creationDateTime;
     }
 
-    public LocalDateTime getModificationDateTime() {
-        return modificationDateTime;
+    public LocalDateTime getUpdateDateTime() {
+        return updateDateTime;
     }
 
-    public void setModificationDateTime(LocalDateTime modificationDateTime) {
-        this.modificationDateTime = modificationDateTime;
+    public void setUpdateDateTime(LocalDateTime updateDateTime) {
+        this.updateDateTime = updateDateTime;
     }
 
     public String getCreatedBy() {
@@ -190,25 +246,17 @@ public class PlantSpecies {
         this.sources = sources;
     }
 
-
-    public Boolean getActive() {
-        return active;
-    }
-
-    public void setActive(Boolean active) {
-        this.active = active;
-    }
-
     @Override
     public String toString() {
         return "PlantSpecies{" +
-                "plantId='" + id + '\'' +
+                "speciesId='" + speciesId + '\'' +
                 ", name='" + name + '\'' +
                 ", botanicalName='" + botanicalName + '\'' +
+                ", synonyms=" + synonyms +
                 ", family='" + family + '\'' +
-                ", lightRequirement=" + lightRequirement +
-                ", temperatureRequirement=" + temperatureRequirement +
-                ", humidityRequirement='" + humidityRequirement + '\'' +
+                ", lightLevel=" + lightLevel +
+                ", temperatureLevel=" + temperatureLevel +
+                ", humidityLevel=" + humidityLevel +
                 ", baseIntervalDays=" + baseIntervalDays +
                 ", idealLocationDetail='" + idealLocationDetail + '\'' +
                 ", preferredTemperatureRange='" + preferredTemperatureRange + '\'' +
@@ -217,12 +265,10 @@ public class PlantSpecies {
                 ", description='" + description + '\'' +
                 ", careNote='" + careNote + '\'' +
                 ", creationDateTime=" + creationDateTime +
-                ", modificationDateTime=" + modificationDateTime +
+                ", updateDateTime=" + updateDateTime +
                 ", createdBy='" + createdBy + '\'' +
                 ", updatedBy='" + updatedBy + '\'' +
-                ", active=" + active + '\'' +
                 ", sources=" + sources +
-
                 '}';
     }
 }

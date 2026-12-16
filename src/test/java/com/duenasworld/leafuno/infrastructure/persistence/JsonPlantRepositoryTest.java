@@ -13,12 +13,12 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.io.File;
 import java.io.FileWriter;
+import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -47,20 +47,50 @@ class JsonPlantRepositoryTest {
         assertEquals(expected.getLocationId(), actual.getLocationId());
         assertEquals(expected.getLastWateredDate(), actual.getLastWateredDate());
         assertEquals(expected.getPlantNotes(), actual.getPlantNotes());
+        assertEquals(expected.getCreationDateTime(), actual.getCreationDateTime());
+        assertEquals(expected.getUpdateDateTime(), actual.getUpdateDateTime());
+        assertEquals(expected.getCreatedBy(), actual.getCreatedBy());
+        assertEquals(expected.getUpdatedBy(), actual.getUpdatedBy());
         assertTrue(reloaded.findPlantById("unknown").isEmpty());
     }
 
     @Test
-    void rejectsDuplicatePlantKeyIgnoringNameCaseAndWhitespace() {
+    void allowsTheSamePersonalNameForDifferentLocations() {
         JsonPlantRepository repository = repository(new File(tempDirectory, "data"),
                 new File(tempDirectory, "archive"));
         repository.addPlant(plant("plant-1", "Moni"));
+        Plant atAnotherLocation = plant("plant-2", " moni ");
+        atAnotherLocation.setLocationId("location-2");
+
+        repository.addPlant(atAnotherLocation);
+
+        assertEquals(2, repository.findAllPlants().size());
+    }
+    @Test
+    void rejectsDuplicatePlantKeyIgnoringNameCaseAndWhitespace() {
+        JsonPlantRepository repository = repository(new File(tempDirectory, "data"),
+                new File(tempDirectory, "archive"));
+        repository.addPlant(plant("plant-1", "Mo   ni"));
 
         ConflictException exception = assertThrows(ConflictException.class,
-                () -> repository.addPlant(plant("plant-2", "  moni  ")));
+                () -> repository.addPlant(plant("plant-2", "  mo ni  ")));
 
         assertEquals(UserCode.PLANT_NAME_ALREADY_USED, exception.getErrorCodes().getFirst());
         assertEquals(1, repository.findAllPlants().size());
+    }
+
+    @Test
+    void treatsNullPersonalNameAsEmptyOnlyForDuplicateComparison() {
+        JsonPlantRepository repository = repository(new File(tempDirectory, "data"),
+                new File(tempDirectory, "archive"));
+        Plant first = plant("plant-1", null);
+        repository.addPlant(first);
+
+        ConflictException exception = assertThrows(ConflictException.class,
+                () -> repository.addPlant(plant("plant-2", "")));
+
+        assertEquals(UserCode.PLANT_NAME_ALREADY_USED, exception.getErrorCodes().getFirst());
+        assertNull(first.getPersonalName());
     }
 
     @Test
@@ -119,6 +149,26 @@ class JsonPlantRepositoryTest {
     }
 
     @Test
+    void rejectsWateringUpdateWhenDuplicateKeysAlreadyExistInStoredData() throws Exception {
+        File dataFolder = new File(tempDirectory, "data");
+        assertTrue(dataFolder.mkdir());
+        String storedPlants = "["
+                + "{\"id\":\"plant-1\",\"personalName\":\"Moni\",\"plantSpeciesId\":\"species-1\",\"locationId\":\"location-1\"},"
+                + "{\"id\":\"plant-2\",\"personalName\":\"Moni\",\"plantSpeciesId\":\"species-1\",\"locationId\":\"location-1\"}"
+                + "]";
+        Files.writeString(new File(dataFolder, "plant.json").toPath(), storedPlants);
+        JsonPlantRepository repository = repository(dataFolder, new File(tempDirectory, "archive"));
+        repository.load();
+        Plant existing = repository.findPlantById("plant-1").orElseThrow();
+
+        ConflictException exception = assertThrows(ConflictException.class,
+                () -> repository.updatePlantWateringDate(existing,
+                        new PlantWateringConfirmationInput("plant-1", "Patricia", Optional.of(TODAY))));
+
+        assertEquals(UserCode.PLANT_NAME_ALREADY_USED, exception.getErrorCodes().getFirst());
+        assertEquals(2, repository.findAllPlants().size());
+    }
+    @Test
     void wateringConfirmationUsesSelectedDateOrClockToday() {
         JsonPlantRepository repository = repository(new File(tempDirectory, "data"),
                 new File(tempDirectory, "archive"));
@@ -157,6 +207,17 @@ class JsonPlantRepositoryTest {
     }
 
     @Test
+    void rejectsWateringConfirmationForMissingPlant() {
+        JsonPlantRepository repository = repository(new File(tempDirectory, "data"),
+                new File(tempDirectory, "archive"));
+
+        NotFoundException exception = assertThrows(NotFoundException.class,
+                () -> repository.updatePlantWateringDate(plant("missing", "Moni"),
+                        new PlantWateringConfirmationInput("missing", "Patricia", Optional.empty())));
+
+        assertEquals(UserCode.PLANT_NOT_FOUND, exception.getErrorCodes().getFirst());
+    }
+    @Test
     void deletesPlantById() {
         JsonPlantRepository repository = repository(new File(tempDirectory, "data"),
                 new File(tempDirectory, "archive"));
@@ -181,9 +242,13 @@ class JsonPlantRepositoryTest {
         plant.setLastWateredDate(LocalDate.of(2026, 11, 25));
         plant.setPlantNotes("Notes");
         plant.setCreationDateTime(LocalDateTime.of(2026, 11, 20, 10, 15));
-        plant.setChangeDateTime(LocalDateTime.of(2026, 11, 21, 11, 30));
+        plant.setUpdateDateTime(LocalDateTime.of(2026, 11, 21, 11, 30));
         plant.setCreatedBy("Patricia");
         plant.setUpdatedBy("Patricia");
         return plant;
     }
 }
+
+
+
+

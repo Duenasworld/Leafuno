@@ -1,7 +1,6 @@
 package com.duenasworld.leafuno.domain.model;
 
 import java.time.LocalDateTime;
-import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -19,7 +18,7 @@ public class Location {
     private TemperatureLevel temperatureLevel;  // Actual temperature category at this location.
     private String locationNotes;               // Optional notes entered by the user.
     private LocalDateTime creationDateTime;     // Local date and time when the location record was created.
-    private LocalDateTime changeDateTime;       // Local date and time when the location record was last changed.
+    private LocalDateTime updateDateTime;       // Local date and time when the location record was last changed.
     private String createdBy;                   // User who created the location.
     private String updatedBy;                   // User who last updated the location.
 
@@ -59,7 +58,7 @@ public class Location {
         location.temperatureLevel = temperatureLevel;
         location.locationNotes = locationNotes;
         location.creationDateTime = LocalDateTime.now();
-        location.changeDateTime = LocalDateTime.now();
+        location.updateDateTime = LocalDateTime.now();
         location.createdBy = userName;
         location.updatedBy = userName;
         return location;
@@ -119,12 +118,12 @@ public class Location {
         this.creationDateTime = creationDateTime;
     }
 
-    public LocalDateTime getChangeDateTime() {
-        return changeDateTime;
+    public LocalDateTime getUpdateDateTime() {
+        return updateDateTime;
     }
 
-    public void setChangeDateTime(LocalDateTime changeDateTime) {
-        this.changeDateTime = changeDateTime;
+    public void setUpdateDateTime(LocalDateTime updateDateTime) {
+        this.updateDateTime = updateDateTime;
     }
 
     public String getCreatedBy() {
@@ -161,7 +160,7 @@ public class Location {
                 ", temperatureLevel=" + temperatureLevel +
                 ", locationNotes='" + locationNotes + '\'' +
                 ", creationDateTime=" + creationDateTime +
-                ", changeDateTime=" + changeDateTime +
+                ", updateDateTime=" + updateDateTime +
                 ", createdBy='" + createdBy + '\'' +
                 ", updatedBy='" + updatedBy + '\'' +
                 '}';

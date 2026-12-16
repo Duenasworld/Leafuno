@@ -9,6 +9,8 @@ import java.util.List;
 
 /**
  * Loads startup data in dependency order and combines recoverable loading warnings.
+ * A damaged JSON file that could be archived is reported as a warning by its repository loader,
+ * so it does not prevent the remaining startup data from being loaded.
  * @implNote Requirement traceability: FA-15, FA-19, NFA-02.
  */
 @Service
@@ -29,12 +31,13 @@ public class StartupService {
      * @implNote Requirement traceability: FA-15, FA-19, NFA-02.
      */
     public LoadAllDataResult loadAllDataAtStart() {
+        var speciesLoad = catalog.load();
         var locationLoad = locationRepository.load();
         var plantLoad = plantRepository.load();
-        List<ApplicationWarning> warnings = new ArrayList<>(catalog.getWarnings());
+        List<ApplicationWarning> warnings = new ArrayList<>(speciesLoad.warnings());
         warnings.addAll(locationLoad.warnings());
         warnings.addAll(plantLoad.warnings());
-        return new LoadAllDataResult(catalog.getAllSpecies(), locationRepository.findAllLocations(),
+        return new LoadAllDataResult(speciesLoad.items(), locationRepository.findAllLocations(),
                 plantRepository.findAllPlants(), warnings);
     }
 }

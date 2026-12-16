@@ -143,7 +143,7 @@ public class PlantDialogController {
             return;
         }
         PlantCreateInput input = new PlantCreateInput(
-                name, species.getId(), location.getId(), lastWateredDate, ownNotes, userName
+                name, species.getSpeciesId(), location.getId(), lastWateredDate, ownNotes, userName
         );
 
         try {

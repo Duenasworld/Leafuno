@@ -28,6 +28,7 @@
             <Button fx:id="wateredButton" text="%ui.main.button.watered" disable="true" onAction="#markSelectedPlantWatered"/>
             <Button text="%ui.main.button.editLocation" onAction="#editSelectedLocation"/>
             <Button fx:id="deleteLocationButton" text="%ui.main.button.deleteLocation" disable="true" onAction="#deleteSelectedLocation"/>
+            <Button fx:id="resetSpeciesCatalogButton" text="" onAction="#resetSpeciesCatalog"/>
 
         </HBox>
     </top>
