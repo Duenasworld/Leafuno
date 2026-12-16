@@ -1,5 +1,6 @@
 package com.duenasworld.leafuno.presentation.fx;
 
+import java.text.MessageFormat;
 import java.util.Locale;
 import java.util.MissingResourceException;
 import java.util.ResourceBundle;
@@ -47,6 +48,14 @@ public final class DisplayTexts {
      */
     public static String text(String group, Enum<?> tag) {
         return text(group + "." + tag.name());
+    }
+
+    /**
+     * Holt den Text zum Schlüssel und setzt die Werte für {0}, {1} … ein,
+     * z. B. format("ui.plant.error.nameTooLong", 40).
+     */
+    public static String format(String key, Object... values) {
+        return MessageFormat.format(text(key), values);
     }
 
     private static ResourceBundle load(Locale locale) {

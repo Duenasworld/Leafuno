@@ -6,7 +6,6 @@ import com.duenasworld.leafuno.domain.model.LightLevel;
 import com.duenasworld.leafuno.domain.model.Location;
 import com.duenasworld.leafuno.domain.model.TemperatureLevel;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
@@ -43,7 +42,7 @@ public class LocationDialogController {
 
     @FXML
     private void initialize() {
-        lightLevelBox.setConverter(new StringConverter<LightLevel>() {
+        lightLevelBox.setConverter(new StringConverter<>() {
             @Override
             public String toString(LightLevel level) {
                 return level == null ? "" : formatLightLevel(level);
@@ -54,7 +53,7 @@ public class LocationDialogController {
             }
         });
 
-        temperatureLevelBox.setConverter(new StringConverter<TemperatureLevel>() {
+        temperatureLevelBox.setConverter(new StringConverter<>() {
             @Override
             public String toString(TemperatureLevel level) {
                 return level == null ? "" : formatTemperatureLevel(level);
@@ -74,29 +73,16 @@ public class LocationDialogController {
     }
 
     private String formatLightLevel(LightLevel lightLevel) {
-        return switch (lightLevel) {
-            case SHADE -> "schattig";
-            case PARTIAL_SHADE -> "halbschattig";
-            case BRIGHT -> "hell";
-            case DIRECT_SUN -> "sonnig";
-        };
+        return DisplayTexts.text("lightLevel", lightLevel);
     }
 
-    private String formatTemperatureLevel(TemperatureLevel level) {
-        return switch (level) {
-            case COOL -> "kühl";
-            case NORMAL -> "normal";
-            case WARM -> "warm";
-        };
-    }
-
-    @FXML
-    private void handleButtonAction() {
+    private String formatTemperatureLevel(TemperatureLevel temperatureLevel) {
+        return DisplayTexts.text("temperatureLevel", temperatureLevel);
     }
 
     void fillForm(Location location) {
 
-        saveLocationButton.setText("Speichern");
+        saveLocationButton.setText(DisplayTexts.text("ui.common.save"));
         saveLocationButton.setDisable(true);
 
         locationNameField.setText(location.getLocationName());

@@ -55,7 +55,7 @@ public class UserSettingsFile {
                 new File(dataFolder, "Archive").getAbsolutePath());
 
         if (!appFolder.isDirectory() && !appFolder.mkdirs()) {
-            throw new IOException("Ordner konnte nicht erstellt werden: " + appFolder);
+            throw new IOException("Could not create folder: " + appFolder);
         }
         try (FileOutputStream out = new FileOutputStream(file)) {
             properties.store(out, "Leafuno - persoenliche Einstellungen");

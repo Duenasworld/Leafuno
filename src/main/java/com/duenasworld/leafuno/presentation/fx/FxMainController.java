@@ -7,6 +7,10 @@ import com.duenasworld.leafuno.application.PlantSpeciesService;
 import com.duenasworld.leafuno.application.PlantSpeciesManagementService;
 import com.duenasworld.leafuno.application.StartupService;
 import com.duenasworld.leafuno.application.dto.LoadAllDataResult;
+import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
+import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
+import com.duenasworld.leafuno.application.dto.PlantWateringConfirmationInput;
+import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.model.Location;
 import com.duenasworld.leafuno.domain.model.Plant;
 import javafx.fxml.FXML;
@@ -22,8 +26,11 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * FxMainController – der Fernbedienung der Oberfläche
@@ -96,6 +103,9 @@ public class FxMainController {
     Button wateredButton;
 
     @FXML
+    private Button deleteLocationButton;
+
+    @FXML
     private Label wateringDetailsLabel;
 
     private final Map<TreeItem<String>, Plant> plantsbyNode = new HashMap<>();
@@ -119,24 +129,33 @@ public class FxMainController {
                     .collect(java.util.stream.Collectors.joining("\n")));
         }
 
-        locationListView.setCellFactory(list -> new ListCell<Location>() {
+        locationListView.setCellFactory(list -> new ListCell<>() {
             protected void updateItem(Location item, boolean empty) {
                 super.updateItem(item, empty);
                 setText(empty || item == null ? null : formatLocation(item));
             }
         });
         refreshLocations();
+
+        // «Standort löschen» ist nur aktiv, wenn in der Standortliste ein Standort gewählt ist.
+        locationListView.getSelectionModel().selectedItemProperty().addListener(
+                (observable, oldLocation, newLocation) -> deleteLocationButton.setDisable(newLocation == null));
+
         refreshPlants();
         plantTreeView.getSelectionModel().selectedItemProperty().addListener((observable, oldNode, newNode) -> {
                     Plant plant = getSelectedPlant();
+                    // «Gegossen» ist nur aktiv, wenn eine Pflanze (nicht ein Standort) gewählt ist.
+                    wateredButton.setDisable(plant == null);
                     if (plant == null) {
-                        wateringDetailsLabel.setText("Wähle eine Pflanze, um das letzte Giessdatum zu sehen.");
+                        wateringDetailsLabel.setText (DisplayTexts.text("ui.main.hint.choosePlantForWatering"));
                     } else {
                         var date = plant.getLastWateredDate();
                         wateringDetailsLabel.setText(
                                 date == null
-                                        ? "Kein Giessdatum erfasst."
-                                        : "Zuletzt gegossen: " + date.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
+                                        ? DisplayTexts.text("ui.main.watering.none")
+                                        // Datum im Format der Systemsprache, z. B. 13.12.2026 (de) oder 13 Dec 2026 (en).
+                                        : DisplayTexts.format("ui.main.watering.last",
+                                                date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)))
 
                         );
                     }
@@ -147,7 +166,7 @@ public class FxMainController {
 
     private void refreshPlants() {
         plantsbyNode.clear();
-        TreeItem<String> root = new TreeItem<>("Meine Pflanzen");
+        TreeItem<String> root = new TreeItem<>(DisplayTexts.text("ui.main.heading.myPlants"));
         root.setExpanded(true);
         Map<String, TreeItem<String>> locationNodes = new HashMap<>();
 
@@ -167,44 +186,16 @@ public class FxMainController {
             TreeItem<String> locationNode = locationNodes.get(plant.getLocationId());
             if (locationNode != null) {
                 var assessment = plantAssesssmentService.getLightAssessmentForPlant(plant.getId());
-                String lightStatus = switch (assessment.suitability()) {
-                    case SUITABLE -> "passt";
-                    case PARTIALLY_SUITABLE -> "bedingt";
-                    case NOT_SUITABLE -> "passt nicht";
-                    case NOT_ASSESSED -> "nicht bewertet";
-                };
-
-                String lightReason = switch (assessment.reason()) {
-                    case LIGHT_LEVEL_MATCH -> "Das licht passt zum Bedarf";
-                    case LIGHT_ONE_LEVEL_TOO_DARK, LIGHT_LEVEL_TOO_DARK -> "Der Standort ist dunkler als benötigt";
-                    case LIGHT_ONE_LEVEL_TOO_BRIGHT, LIGHT_LEVEL_TOO_BRIGHT -> "Der Standort ist heller als benötigt";
-                    case NO_LIGHT_REQUIREMENT -> "Der Lichtbedarf der Art fehlt";
-                    case NO_LOCATION_LIGHT_REQUIREMENT -> "Die Lichtstufe am Standort fehlt";
-                    default -> "Die Lichtbewertung ist nicht verfügbar";
-                };
+                String lightStatus = DisplayTexts.text("suitability", assessment.suitability());
+                String lightReason = DisplayTexts.text("reason", assessment.reason());
 
                 var temperatureAssessment = plantAssesssmentService.getTemperatureAssessmentForPlant(plant.getId());
-                String temperatureStatus = switch (temperatureAssessment.suitability()) {
-                    case SUITABLE -> "passt";
-                    case PARTIALLY_SUITABLE -> "bedingt";
-                    case NOT_SUITABLE -> "passt nicht";
-                    case NOT_ASSESSED -> "nicht bewertet";
-                };
+                String temperatureStatus = DisplayTexts.text("suitability", temperatureAssessment.suitability());
+                String temperatureReason = DisplayTexts.text("reason", temperatureAssessment.reason());
 
-                String temperatureReason = switch (temperatureAssessment.reason()) {
-                    case TEMPERATURE_LEVEL_MATCH -> "Die Temperatur passt zum Bedarf";
-                    case TEMPERATURE_ONE_LEVEL_TOO_COLD, TEMPERATURE_LEVEL_TOO_COLD ->
-                            "Der Standort ist kühler als benötigt";
-                    case TEMPERATURE_ONE_LEVEL_TOO_WARM, TEMPERATURE_LEVEL_TOO_WARM ->
-                            "Der Standort ist wärmer als benötigt";
-                    case NO_TEMPERATURE_REQUIREMENT -> "Der Temperaturbedarf der Art fehlt";
-                    case NO_LOCATION_TEMPERATURE_LEVEL -> "Die Temperaturbewertung ist nicht verfügbar";
-                    default -> "Die Temperaturbewertung ist nicht verfügbar";
-                };
-                TreeItem<String> plantNode = new TreeItem<>(
-                        label + ". Licht: " + lightStatus + " _ " + lightReason
-                                + " . Temperatur: " + temperatureStatus + " _" + temperatureReason
-                );
+                // Aufbau der Zeile steht in messages*.properties (ui.main.plantLine), {0} bis {4} = diese fünf Werte.
+                TreeItem<String> plantNode = new TreeItem<>(DisplayTexts.format("ui.main.plantLine",
+                        label, lightStatus, lightReason, temperatureStatus, temperatureReason));
                 locationNode.getChildren().add(plantNode);
                 plantsbyNode.put(plantNode, plant);
 
@@ -240,10 +231,11 @@ public class FxMainController {
 
     private void showLocationDialog(Location location) throws IOException {
 
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/location-dialog.fxml"));
+        // Mit der Sprachdatei laden: Texte mit % im FXML (z. B. %ui.location.label.name) werden übersetzt.
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/location-dialog.fxml"), DisplayTexts.bundle());
 
         Stage window = new Stage(); //Neues JavaFX-Fenster wird erzeugt
-        window.setTitle(location == null ? "Standort hinzufügen" : "Standort bearbeiten");
+        window.setTitle(DisplayTexts.text(location == null ? "ui.location.title.add" : "ui.location.title.edit"));
         window.setScene(new Scene(loader.load())); //setScene erstellt eine Szene und legt es in einer fenster fest.
         LocationDialogController locationDialogController = loader.getController();
         locationDialogController.setServices(locationService, userName);
@@ -264,14 +256,14 @@ public class FxMainController {
 
         if (locationService.getAllLocations().isEmpty()) {
             new Alert(Alert.AlertType.INFORMATION,
-                    "Lege zuerst über „Standort hinzufügen“ einen Standort an.")
+                    DisplayTexts.text("ui.main.info.noLocation"))
                     .showAndWait();
             return;
         }
 
         if (plantSpeciesService.getAllSpecies().isEmpty()) {
             new Alert(Alert.AlertType.WARNING,
-                    "Der Pflanzenartenkatalog enthält keine Arten.").showAndWait();
+                    DisplayTexts.text("ui.main.error.catalogEmpty")).showAndWait();
             return;
         }
 
@@ -280,10 +272,11 @@ public class FxMainController {
 
     private void showPlantDialog(Plant plant) throws IOException {
 
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/plant-dialog.fxml"));
+        // Mit der Sprachdatei laden: Texte mit % im FXML (z. B. %ui.plant.label.name) werden übersetzt.
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/plant-dialog.fxml"), DisplayTexts.bundle());
 
         Stage window = new Stage();
-        window.setTitle(plant == null ? "Pflanze hinzufügen" : "Pflanze bearbeiten");
+        window.setTitle(DisplayTexts.text(plant == null ? "ui.plant.title.add" : "ui.plant.title.edit"));
         window.setScene(new Scene(loader.load()));
         PlantDialogController dialogController = loader.getController();
         dialogController.setServices(plantService, plantSpeciesService, locationService, userName);
@@ -302,7 +295,7 @@ public class FxMainController {
 
         if (plant == null) {
             new Alert(Alert.AlertType.INFORMATION,
-                    "Wähle unter „Meine Pflanzen“ eine Pflanze aus.").showAndWait();
+                    DisplayTexts.text("ui.main.info.choosePlant")).showAndWait();
             return;
         }
         showPlantDialog(plant);
@@ -315,7 +308,7 @@ public class FxMainController {
 
         if (location == null) {
             new Alert(Alert.AlertType.INFORMATION,
-                    "Wähle zuerst einen Standort aus.").showAndWait();
+                    DisplayTexts.text("ui.main.info.chooseLocation")).showAndWait();
             return;
         }
         showLocationDialog(location);
@@ -361,29 +354,154 @@ public class FxMainController {
     private boolean confirmPlantDeletion(Plant plant) {
         Alert confirmation = new Alert(
                 Alert.AlertType.CONFIRMATION,
-                "Möchtest du „" + plant.getPersonalName() + "“ wirklich löschen?",
+                DisplayTexts.format("ui.main.confirm.delete", plant.getPersonalName()),
                 ButtonType.OK,
                 ButtonType.CANCEL
         );
-        confirmation.setTitle("Pflanze löschen");
+        confirmation.setTitle(DisplayTexts.text("ui.main.button.deletePlant"));
         confirmation.setHeaderText(null);
         return confirmation.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
     }
 
-@FXML
-private void deleteSelectedPlant() {
-    Plant plant = getSelectedPlant();
-    if (plant == null) {
-        new Alert(Alert.AlertType.INFORMATION,
-                "Wähle unter „Meine Pflanzen“ eine Pflanze aus.").showAndWait();
-        return;
+    /**
+     * Löscht die gewählte Pflanze nach einer Rückfrage («Pflanze löschen»-Button).
+     */
+    @FXML
+    private void deleteSelectedPlant() {
+        Plant plant = getSelectedPlant();
+        if (plant == null) {
+            new Alert(Alert.AlertType.INFORMATION,
+                    DisplayTexts.text("ui.main.info.choosePlant")).showAndWait();
+            return;
+        }
+
+        if (!confirmPlantDeletion(plant)) {
+            return;
+        }
+
+        // Zum Löschen braucht das Backend die ID und wer löscht; die übrigen Werte geben wir unverändert mit.
+        PlantUpdateDeleteInput input = new PlantUpdateDeleteInput(
+                plant.getId(),
+                plant.getPersonalName(),
+                plant.getPlantSpeciesId(),
+                plant.getLocationId(),
+                plant.getLastWateredDate(),
+                plant.getPlantNotes(),
+                userName
+        );
+        // Bei einem Problem wirft das Backend eine Exception; FxExceptionHandler zeigt die passende Meldung an.
+        try {
+            plantService.deletePlant(input);
+        } catch (RuntimeException exception) {
+            FxExceptionHandler.show(exception);
+            return;
+        }
+
+        // Liste neu aufbauen: Die Pflanze verschwindet, die Auswahl ist danach leer.
+        refreshPlants();
     }
 
-    if (!confirmPlantDeletion(plant)) {
-        return;
+    /**
+     * Setzt das Giessdatum der gewählten Pflanze auf heute («Gegossen»-Button).
+     */
+    @FXML
+    private void markSelectedPlantWatered() {
+        Plant plant = getSelectedPlant();
+        if (plant == null) {
+            new Alert(Alert.AlertType.INFORMATION,
+                    DisplayTexts.text("ui.main.info.choosePlant")).showAndWait();
+            return;
+        }
+
+        // Optional.empty(): kein eigenes Datum mitgeben, das Backend nimmt dann das heutige Datum.
+        PlantWateringConfirmationInput input =
+                new PlantWateringConfirmationInput(plant.getId(), userName, Optional.empty());
+        // Bei einem Problem wirft das Backend eine Exception; FxExceptionHandler zeigt die passende Meldung an.
+        try {
+            plantService.setNewWateringDate(input);
+        } catch (RuntimeException exception) {
+            FxExceptionHandler.show(exception);
+            return;
+        }
+
+        // Liste neu aufbauen und dieselbe Pflanze wieder auswählen, damit unten das neue Datum steht.
+        refreshPlants();
+        selectPlant(plant.getId());
     }
 
-    new Alert(Alert.AlertType.INFORMATION,
-            "Das Löschen ist noch nicht verfügbar. Die Pflanze bleibt im Bestand.").showAndWait();
-}
+    /**
+     * Wählt die Pflanze mit dieser ID unter «Meine Pflanzen» aus.
+     */
+    private void selectPlant(String plantId) {
+        for (Map.Entry<TreeItem<String>, Plant> entry : plantsbyNode.entrySet()) {
+            if (entry.getValue().getId().equals(plantId)) {
+                plantTreeView.getSelectionModel().select(entry.getKey());
+                return;
+            }
+        }
+    }
+
+    /**
+     * Löscht den gewählten Standort nach einer Rückfrage («Standort löschen»-Button).
+     * Ein Standort, dem noch Pflanzen zugeordnet sind, wird nicht gelöscht.
+     */
+    @FXML
+    private void deleteSelectedLocation() {
+        Location location = locationListView.getSelectionModel().getSelectedItem();
+        if (location == null) {
+            new Alert(Alert.AlertType.INFORMATION,
+                    DisplayTexts.text("ui.main.info.chooseLocation")).showAndWait();
+            return;
+        }
+
+        // Zuerst prüfen, ob noch Pflanzen am Standort stehen – dann gar nicht erst fragen.
+        List<String> plantNames = locationService.plantsAssignedToLocation(location.getId());
+        if (!plantNames.isEmpty()) {
+            new Alert(Alert.AlertType.INFORMATION,
+                    DisplayTexts.text("userCode", UserCode.LOCATION_HAS_STILL_PLANTS)
+                            + ": " + String.join(", ", plantNames)).showAndWait();
+            return;
+        }
+
+        if (!confirmLocationDeletion(location)) {
+            return;
+        }
+
+        LocationUpdateDeleteInput input = new LocationUpdateDeleteInput(
+                location.getId(),
+                location.getLocationName(),
+                location.getSpotName(),
+                location.getLightLevel(),
+                location.getTemperatureLevel(),
+                location.getLocationNotes(),
+                userName
+        );
+
+        // Bei einem Problem wirft das Backend eine Exception; FxExceptionHandler zeigt die passende Meldung an.
+        try {
+            locationService.deleteLocation(input);
+        } catch (RuntimeException exception) {
+            FxExceptionHandler.show(exception);
+            return;
+        }
+
+        // Standortliste und «Meine Pflanzen» neu aufbauen, dort steht der Standort ebenfalls.
+        refreshLocations();
+        refreshPlants();
+    }
+
+    /**
+     * Fragt nach, ob der Standort wirklich gelöscht werden soll.
+     */
+    private boolean confirmLocationDeletion(Location location) {
+        Alert confirmation = new Alert(
+                Alert.AlertType.CONFIRMATION,
+                DisplayTexts.format("ui.main.confirm.delete", formatLocation(location)),
+                ButtonType.OK,
+                ButtonType.CANCEL
+        );
+        confirmation.setTitle(DisplayTexts.text("ui.main.button.deleteLocation"));
+        confirmation.setHeaderText(null);
+        return confirmation.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
+    }
 }
