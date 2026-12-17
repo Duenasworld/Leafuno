@@ -30,7 +30,6 @@ import java.time.format.FormatStyle;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * FxMainController – der Fernbedienung der Oberfläche
@@ -404,7 +403,6 @@ public class FxMainController {
             return;
         }
 
-        // Optional.empty(): kein eigenes Datum mitgeben, das Backend nimmt dann das heutige Datum.
         PlantWateringConfirmationInput input =
                 new PlantWateringConfirmationInput(plant.getId(), userName);
         // Bei einem Problem wirft das Backend eine Exception; FxExceptionHandler zeigt die passende Meldung an.
