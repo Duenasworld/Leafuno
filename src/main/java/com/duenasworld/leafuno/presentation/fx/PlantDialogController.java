@@ -4,6 +4,7 @@ import com.duenasworld.leafuno.application.LocationService;
 import com.duenasworld.leafuno.application.PlantService;
 import com.duenasworld.leafuno.application.PlantSpeciesService;
 import com.duenasworld.leafuno.application.dto.PlantCreateInput;
+import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
 import com.duenasworld.leafuno.domain.model.Location;
 import com.duenasworld.leafuno.domain.model.Plant;
 import com.duenasworld.leafuno.domain.model.PlantSpecies;
@@ -43,6 +44,9 @@ public class PlantDialogController {
     private PlantSpeciesService plantSpeciesService;
     private LocationService locationService;
     private String userName;
+
+    // Pflanze, die gerade bearbeitet wird; null heisst: es wird eine neue Pflanze angelegt.
+    private Plant editedPlant;
 
     @FXML
     private void initialize() {
@@ -88,9 +92,8 @@ public class PlantDialogController {
 
     void fillForm(Plant plant) {
 
+        editedPlant = plant;
         savePlantButton.setText(DisplayTexts.text("ui.common.save"));
-        savePlantButton.setDisable(true);
-
 
         personalNameField.setText(plant.getPersonalName());
         lastWateredDatePicker.setValue(plant.getLastWateredDate());
@@ -109,7 +112,7 @@ public class PlantDialogController {
     }
 
     @FXML
-    private void addPlant() {
+    private void savePlant() {
         String name = personalNameField.getText().strip();
 
         if (name.isBlank()) {
@@ -142,12 +145,20 @@ public class PlantDialogController {
                     DisplayTexts.text("ui.plant.error.speciesOrLocationMissing")).showAndWait();
             return;
         }
-        PlantCreateInput input = new PlantCreateInput(
-                name, species.getSpeciesId(), location.getId(), lastWateredDate, ownNotes, userName
-        );
-
         try {
-            plantService.createPlant(input);
+            if (editedPlant == null) {
+                // Neue Pflanze
+                PlantCreateInput input = new PlantCreateInput(
+                        name, species.getSpeciesId(), location.getId(), lastWateredDate, ownNotes, userName
+                );
+                plantService.createPlant(input);
+            } else {
+                // Bestehende Pflanze: gleiche ID, neue Werte aus dem Formular.
+                PlantUpdateDeleteInput input = new PlantUpdateDeleteInput(
+                        editedPlant.getId(), name, species.getSpeciesId(), location.getId(), lastWateredDate, ownNotes, userName
+                );
+                plantService.updatePlant(input);
+            }
         } catch (RuntimeException exception) {
             FxExceptionHandler.show(exception);
             return;

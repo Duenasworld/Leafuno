@@ -2,6 +2,7 @@ package com.duenasworld.leafuno.presentation.fx;
 
 import com.duenasworld.leafuno.application.LocationService;
 import com.duenasworld.leafuno.application.dto.LocationCreateInput;
+import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
 import com.duenasworld.leafuno.domain.model.LightLevel;
 import com.duenasworld.leafuno.domain.model.Location;
 import com.duenasworld.leafuno.domain.model.TemperatureLevel;
@@ -18,6 +19,9 @@ public class LocationDialogController {
     // Backend-Service für Standorte (wird vom FxMainController übergeben).
     private LocationService locationService;
     private String userName;
+
+    // Standort, der gerade bearbeitet wird; null heisst: es wird ein neuer Standort angelegt.
+    private Location editedLocation;
 
     void setServices(LocationService locationService, String userName) {
         this.locationService = locationService;
@@ -82,8 +86,8 @@ public class LocationDialogController {
 
     void fillForm(Location location) {
 
+        editedLocation = location;
         saveLocationButton.setText(DisplayTexts.text("ui.common.save"));
-        saveLocationButton.setDisable(true);
 
         locationNameField.setText(location.getLocationName());
         spotNameField.setText(location.getSpotName());
@@ -100,18 +104,33 @@ public class LocationDialogController {
     }
 
     @FXML
-    private void addLocation() {
-        LocationCreateInput input = new LocationCreateInput(
-                locationNameField.getText(),
-                spotNameField.getText(),
-                lightLevelBox.getValue(),
-                temperatureLevelBox.getValue(),
-                null,
-                userName
-        );
-
+    private void saveLocation() {
+        // Prüfungen macht das Backend; bei einem Fehler zeigt der FxExceptionHandler die Meldung an.
         try {
-            locationService.createLocation(input);
+            if (editedLocation == null) {
+                // Neuer Standort
+                LocationCreateInput input = new LocationCreateInput(
+                        locationNameField.getText(),
+                        spotNameField.getText(),
+                        lightLevelBox.getValue(),
+                        temperatureLevelBox.getValue(),
+                        null,
+                        userName
+                );
+                locationService.createLocation(input);
+            } else {
+                // Bestehender Standort: gleiche ID, neue Werte. Notizen gibt es im Dialog nicht, darum bleiben sie gleich.
+                LocationUpdateDeleteInput input = new LocationUpdateDeleteInput(
+                        editedLocation.getId(),
+                        locationNameField.getText(),
+                        spotNameField.getText(),
+                        lightLevelBox.getValue(),
+                        temperatureLevelBox.getValue(),
+                        editedLocation.getLocationNotes(),
+                        userName
+                );
+                locationService.updateLocation(input);
+            }
             cancel();
         } catch (RuntimeException exception) {
             FxExceptionHandler.show(exception);

@@ -3,7 +3,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.control.Button?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.TreeView?>
@@ -14,7 +14,8 @@
 
 
     <top>
-        <HBox spacing="10" alignment="CENTER_LEFT">
+        <!-- FlowPane statt HBox: Passen nicht alle Buttons in eine Zeile, rutschen sie in eine zweite Zeile, statt abgeschnitten zu werden. -->
+        <FlowPane hgap="10" vgap="8" alignment="CENTER_LEFT">
 
             <padding>
                 <Insets top="10" right="10" bottom="10" left="10"/>
@@ -30,12 +31,16 @@
             <Button fx:id="deleteLocationButton" text="%ui.main.button.deleteLocation" disable="true" onAction="#deleteSelectedLocation"/>
             <Button fx:id="resetSpeciesCatalogButton" text="" onAction="#resetSpeciesCatalog"/>
 
-        </HBox>
+        </FlowPane>
     </top>
 
     <center>
 
         <VBox alignment="CENTER" spacing="12">
+
+            <padding>
+                <Insets top="0" right="12" bottom="12" left="12"/>
+            </padding>
 
             <Label text="%ui.main.heading.catalog"/>
             <Label fx:id="speciesSelectionLabel" text="%ui.main.hint.chooseSpecies"/>
