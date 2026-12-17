@@ -11,7 +11,7 @@
 <VBox xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.duenasworld.leafuno.presentation.fx.LocationDialogController"
-      prefHeight="400.0" prefWidth="600.0">
+      spacing="6" prefWidth="420">
 
 
     <padding>
@@ -27,15 +27,19 @@
     <TextField fx:id="spotNameField" promptText="%ui.location.prompt.spot"/>
 
     <Label text="%ui.location.label.lightLevel"/>
-    <ComboBox fx:id="lightLevelBox" promptText="%ui.location.prompt.lightLevel"/>
+    <ComboBox fx:id="lightLevelBox" promptText="%ui.location.prompt.lightLevel" maxWidth="Infinity"/>
 
     <Label text="%ui.location.label.temperatureLevel"/>
-    <ComboBox fx:id="temperatureLevelBox" promptText="%ui.location.prompt.temperatureLevel"/>
+    <ComboBox fx:id="temperatureLevelBox" promptText="%ui.location.prompt.temperatureLevel" maxWidth="Infinity"/>
 
     <HBox spacing="12" alignment="CENTER_RIGHT">
 
+        <padding>
+            <Insets top="10"/>
+        </padding>
+
         <Button text="%ui.common.cancel" onAction="#cancel"/>
-        <Button fx:id="saveLocationButton" text="%ui.common.add" onAction="#addLocation"/>
+        <Button fx:id="saveLocationButton" text="%ui.common.add" onAction="#saveLocation"/>
 
     </HBox>
 

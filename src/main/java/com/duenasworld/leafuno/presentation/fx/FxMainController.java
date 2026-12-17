@@ -22,6 +22,7 @@ import java.io.IOException;
 
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.time.format.DateTimeFormatter;
@@ -232,6 +233,10 @@ public class FxMainController {
 
         Stage window = new Stage(); //Neues JavaFX-Fenster wird erzeugt
         window.setTitle(DisplayTexts.text(location == null ? "ui.location.title.add" : "ui.location.title.edit"));
+        // Dialog gehört zum Hauptfenster und sperrt es, bis er geschlossen ist: so kann er nicht doppelt offen sein.
+        window.initOwner(locationListView.getScene().getWindow());
+        window.initModality(Modality.WINDOW_MODAL);
+        window.setResizable(false);
         window.setScene(new Scene(loader.load())); //setScene erstellt eine Szene und legt es in einer fenster fest.
         LocationDialogController locationDialogController = loader.getController();
         locationDialogController.setServices(locationService, userName);
@@ -273,6 +278,10 @@ public class FxMainController {
 
         Stage window = new Stage();
         window.setTitle(DisplayTexts.text(plant == null ? "ui.plant.title.add" : "ui.plant.title.edit"));
+        // Dialog gehört zum Hauptfenster und sperrt es, bis er geschlossen ist: so kann er nicht doppelt offen sein.
+        window.initOwner(locationListView.getScene().getWindow());
+        window.initModality(Modality.WINDOW_MODAL);
+        window.setResizable(false);
         window.setScene(new Scene(loader.load()));
         PlantDialogController dialogController = loader.getController();
         dialogController.setServices(plantService, plantSpeciesService, locationService, userName);

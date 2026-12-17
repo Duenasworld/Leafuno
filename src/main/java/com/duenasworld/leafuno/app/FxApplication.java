@@ -50,9 +50,12 @@ public class FxApplication extends Application {
         FXMLLoader loader = new FXMLLoader(
                 getClass().getResource("/fxml/plant-view.fxml"), DisplayTexts.bundle());
         loader.setControllerFactory(springContext::getBean);
-        Scene scene = new Scene(loader.load(), 900, 600);
+        // Startgrösse für einen Notebook-Bildschirm; wird das Fenster schmaler, brechen die Buttons oben in eine zweite Zeile um.
+        Scene scene = new Scene(loader.load(), 1280, 780);
         stage.setScene(scene);
         stage.setTitle("Leafuno");
+        stage.setMinWidth(800);
+        stage.setMinHeight(600);
         stage.show();
 
         // Ab jetzt gilt wieder: Hauptfenster zu = App zu (NFA-01).
