@@ -6,14 +6,8 @@ import com.duenasworld.leafuno.application.PlantService;
 import com.duenasworld.leafuno.application.PlantSpeciesService;
 import com.duenasworld.leafuno.application.StartupService;
 import com.duenasworld.leafuno.application.dto.LoadAllDataResult;
-import com.duenasworld.leafuno.application.dto.LocationCreateInput;
-import com.duenasworld.leafuno.application.dto.PlantCreateInput;
-import com.duenasworld.leafuno.application.dto.ApplicationWarning;
 import com.duenasworld.leafuno.domain.model.*;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
