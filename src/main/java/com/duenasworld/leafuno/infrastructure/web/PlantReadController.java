@@ -5,10 +5,14 @@ import com.duenasworld.leafuno.application.LocationService;
 import com.duenasworld.leafuno.application.PlantService;
 import com.duenasworld.leafuno.application.PlantSpeciesService;
 import com.duenasworld.leafuno.application.StartupService;
+import com.duenasworld.leafuno.application.dto.PlantWateringStateResult;
 import com.duenasworld.leafuno.application.dto.LoadAllDataResult;
+
 import com.duenasworld.leafuno.domain.model.*;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
+
 
 import java.util.List;
 
@@ -51,7 +55,19 @@ public class PlantReadController {
         return locationService.getAllLocations();
     }
 
+    @GetMapping("/watering-states")
+    public PlantWateringStateResult getWateringStates() {
+        return plantAssesssmentService.getPlantWateringStateForAllPlants();
+    }
 
+    @GetMapping("/plants/{id}/light-assessment")
+    public AssessmentResult getLightAssessment(@PathVariable("id") String id) {
+        return plantAssesssmentService.getLightAssessmentForPlant(id);
+    }
 
+    @GetMapping("/plants/{id}/temperature-assessment")
+    public AssessmentResult getTemperatureAssessment(@PathVariable("id") String id) {
+        return plantAssesssmentService.getTemperatureAssessmentForPlant(id);
+    }
 
 }
