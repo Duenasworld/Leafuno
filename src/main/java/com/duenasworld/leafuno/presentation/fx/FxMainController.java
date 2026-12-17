@@ -406,7 +406,7 @@ public class FxMainController {
 
         // Optional.empty(): kein eigenes Datum mitgeben, das Backend nimmt dann das heutige Datum.
         PlantWateringConfirmationInput input =
-                new PlantWateringConfirmationInput(plant.getId(), userName, Optional.empty());
+                new PlantWateringConfirmationInput(plant.getId(), userName);
         // Bei einem Problem wirft das Backend eine Exception; FxExceptionHandler zeigt die passende Meldung an.
         try {
             plantService.setNewWateringDate(input);

@@ -28,7 +28,7 @@ class UserSettingsFileTest {
         assertFalse(settings.exists());
         assertEquals(temporaryDirectory.resolve("Leafuno").toFile(), settings.getDefaultDataFolder());
 
-        settings.save("Patricia", dataFolder);
+        settings.save("User-1", dataFolder);
 
         assertTrue(settings.exists());
         Properties saved = new Properties();
@@ -36,7 +36,7 @@ class UserSettingsFileTest {
                 temporaryDirectory.resolve("Leafuno/application-user.properties"))) {
             saved.load(input);
         }
-        assertEquals("Patricia", saved.getProperty("app.user.name"));
+        assertEquals("User-1", saved.getProperty("app.user.name"));
         assertEquals(dataFolder.getAbsolutePath(), saved.getProperty("app.user.data-storage-location"));
         assertEquals(new File(dataFolder, "Archive").getAbsolutePath(),
                 saved.getProperty("app.user.data-storage-location-archive"));
@@ -48,7 +48,7 @@ class UserSettingsFileTest {
         Files.createDirectory(appFolder);
         UserSettingsFile settings = new UserSettingsFile(temporaryDirectory.toFile());
 
-        settings.save("Patricia", temporaryDirectory.toFile());
+        settings.save("User-1", temporaryDirectory.toFile());
 
         assertTrue(settings.exists());
     }
@@ -59,7 +59,7 @@ class UserSettingsFileTest {
         UserSettingsFile settings = new UserSettingsFile(userHomeFile.toFile());
 
         assertThrows(IOException.class,
-                () -> settings.save("Patricia", temporaryDirectory.toFile()));
+                () -> settings.save("User-1", temporaryDirectory.toFile()));
         assertFalse(settings.exists());
     }
 }

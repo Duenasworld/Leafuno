@@ -57,7 +57,7 @@ public class PlantSpeciesService {
             activeCatalog.loadOrInitialize(defaultCatalog.findAllSpecies());
             loaded = true;
         }
-        return new LoadResult<>(activeCatalog.findAllSpecies(), getWarningsWithoutLoading());
+        return new LoadResult<>(ResultOrdering.species(activeCatalog.findAllSpecies()), getWarningsWithoutLoading());
     }
 
     /**

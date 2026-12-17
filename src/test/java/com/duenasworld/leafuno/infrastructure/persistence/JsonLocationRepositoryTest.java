@@ -85,7 +85,7 @@ class JsonLocationRepositoryTest {
         ConflictException exception = assertThrows(ConflictException.class,
                 () -> repository.updateLocation(second, new LocationUpdateDeleteInput(
                         second.getId(), " living ROOM ", " window ", second.getLightLevel(),
-                        second.getTemperatureLevel(), "Notes", "Patricia")));
+                        second.getTemperatureLevel(), "Notes", "User-1")));
 
         assertEquals(UserCode.LOCATION_NAME_ALREADY_USED, exception.getErrorCodes().getFirst());
         assertEquals("Office", repository.findLocationById(second.getId()).orElseThrow().getLocationName());
@@ -99,7 +99,7 @@ class JsonLocationRepositoryTest {
         NotFoundException updateError = assertThrows(NotFoundException.class,
                 () -> repository.updateLocation(location("missing", "Room", "Spot"),
                         new LocationUpdateDeleteInput("missing", "Room", "Spot",
-                                LightLevel.BRIGHT, TemperatureLevel.NORMAL, "Notes", "Patricia")));
+                                LightLevel.BRIGHT, TemperatureLevel.NORMAL, "Notes", "User-1")));
         NotFoundException deleteError = assertThrows(NotFoundException.class,
                 () -> repository.deleteLocation("missing"));
 
@@ -115,7 +115,7 @@ class JsonLocationRepositoryTest {
         repository.addLocation(original);
         LocationUpdateDeleteInput input = new LocationUpdateDeleteInput(
                 original.getId(), "New room", "Desk", LightLevel.DIRECT_SUN,
-                TemperatureLevel.COOL, "Updated notes", "Patricia");
+                TemperatureLevel.COOL, "Updated notes", "User-1");
 
         Location updated = repository.updateLocation(original, input);
 
@@ -124,7 +124,7 @@ class JsonLocationRepositoryTest {
         assertEquals("Updated notes", updated.getLocationNotes());
         assertEquals(original.getCreationDateTime(), updated.getCreationDateTime());
         assertEquals(original.getCreatedBy(), updated.getCreatedBy());
-        assertEquals("Patricia", updated.getUpdatedBy());
+        assertEquals("User-1", updated.getUpdatedBy());
     }
 
     @Test
@@ -142,7 +142,7 @@ class JsonLocationRepositoryTest {
         StorageException exception = assertThrows(StorageException.class,
                 () -> repository.updateLocation(original, new LocationUpdateDeleteInput(
                         original.getId(), "Changed", "Desk", LightLevel.SHADE,
-                        TemperatureLevel.WARM, "Notes", "Patricia")));
+                        TemperatureLevel.WARM, "Notes", "User-1")));
 
         assertEquals(UserCode.FOLDER_IS_FILE, exception.getErrorCodes().getFirst());
         assertEquals("Living room", repository.findLocationById(original.getId())
@@ -175,8 +175,8 @@ class JsonLocationRepositoryTest {
         location.setLocationNotes("Notes");
         location.setCreationDateTime(LocalDateTime.of(2026, 11, 20, 9, 0));
         location.setUpdateDateTime(LocalDateTime.of(2026, 11, 22, 14, 45));
-        location.setCreatedBy("Patricia");
-        location.setUpdatedBy("Patricia");
+        location.setCreatedBy("User-1");
+        location.setUpdatedBy("User-1");
         return location;
     }
 }

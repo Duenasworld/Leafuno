@@ -1,7 +1,5 @@
 package com.duenasworld.leafuno.application.dto;
 
-import java.time.LocalDate;
-import java.util.Optional;
 
 /**
  * Carries a watering confirmation and an optional user-selected watering date.
@@ -9,6 +7,5 @@ import java.util.Optional;
  */
 public record PlantWateringConfirmationInput(
         String plantId,
-        String updatedBy,
-        Optional<LocalDate> lastWateringDate
+        String updatedBy
 ) {}

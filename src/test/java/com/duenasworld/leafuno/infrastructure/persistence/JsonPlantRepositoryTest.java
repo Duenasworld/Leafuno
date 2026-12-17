@@ -105,7 +105,7 @@ class JsonPlantRepositoryTest {
         ConflictException exception = assertThrows(ConflictException.class,
                 () -> repository.updatePlant(second, new PlantUpdateDeleteInput(
                         second.getId(), " moni ", second.getPlantSpeciesId(), second.getLocationId(),
-                        TODAY, "Notes", "Patricia")));
+                        TODAY, "Notes", "User-1")));
 
         assertEquals(UserCode.PLANT_NAME_ALREADY_USED, exception.getErrorCodes().getFirst());
         assertEquals("Pilea", repository.findPlantById(second.getId()).orElseThrow().getPersonalName());
@@ -119,7 +119,7 @@ class JsonPlantRepositoryTest {
         NotFoundException updateError = assertThrows(NotFoundException.class,
                 () -> repository.updatePlant(plant("missing", "Moni"), new PlantUpdateDeleteInput(
                         "missing", "Moni", "monstera_deliciosa", "location-1", TODAY,
-                        "Notes", "Patricia")));
+                        "Notes", "User-1")));
         NotFoundException deleteError = assertThrows(NotFoundException.class,
                 () -> repository.deletePlant("missing"));
 
@@ -135,7 +135,7 @@ class JsonPlantRepositoryTest {
         repository.addPlant(original);
         PlantUpdateDeleteInput input = new PlantUpdateDeleteInput(
                 original.getId(), "New name", "pothos", "location-2",
-                LocalDate.of(2026, 12, 3), "Updated note", "Patricia");
+                LocalDate.of(2026, 12, 3), "Updated note", "User-1");
 
         Plant updated = repository.updatePlant(original, input);
 
@@ -144,7 +144,7 @@ class JsonPlantRepositoryTest {
         assertEquals("Updated note", updated.getPlantNotes());
         assertEquals(original.getCreationDateTime(), updated.getCreationDateTime());
         assertEquals(original.getCreatedBy(), updated.getCreatedBy());
-        assertEquals("Patricia", updated.getUpdatedBy());
+        assertEquals("User-1", updated.getUpdatedBy());
         assertEquals(updated, repository.findPlantById(original.getId()).orElseThrow());
     }
 
@@ -163,26 +163,21 @@ class JsonPlantRepositoryTest {
 
         ConflictException exception = assertThrows(ConflictException.class,
                 () -> repository.updatePlantWateringDate(existing,
-                        new PlantWateringConfirmationInput("plant-1", "Patricia", Optional.of(TODAY))));
+                        new PlantWateringConfirmationInput("plant-1", "User-1")));
 
         assertEquals(UserCode.PLANT_NAME_ALREADY_USED, exception.getErrorCodes().getFirst());
         assertEquals(2, repository.findAllPlants().size());
     }
     @Test
-    void wateringConfirmationUsesSelectedDateOrClockToday() {
+    void wateringConfirmationUsesClockToday() {
         JsonPlantRepository repository = repository(new File(tempDirectory, "data"),
                 new File(tempDirectory, "archive"));
         Plant original = plant("plant-watered", "Moni");
         repository.addPlant(original);
 
-        Plant backdated = repository.updatePlantWateringDate(original,
-                new PlantWateringConfirmationInput(original.getId(), "Patricia",
-                        Optional.of(TODAY.minusDays(1))));
-        assertEquals(TODAY.minusDays(1), backdated.getLastWateredDate());
-
-        Plant today = repository.updatePlantWateringDate(backdated,
-                new PlantWateringConfirmationInput(original.getId(), "Patricia", Optional.empty()));
-        assertEquals(TODAY, today.getLastWateredDate());
+        Plant updated = repository.updatePlantWateringDate(original,
+                new PlantWateringConfirmationInput(original.getId(), "User-1"));
+        assertEquals(TODAY, updated.getLastWateredDate());
     }
 
     @Test
@@ -200,7 +195,7 @@ class JsonPlantRepositoryTest {
         StorageException exception = assertThrows(StorageException.class,
                 () -> repository.updatePlant(original, new PlantUpdateDeleteInput(
                         original.getId(), "Changed", "pothos", "location-2",
-                        TODAY, "Changed note", "Patricia")));
+                        TODAY, "Changed note", "User-1")));
 
         assertEquals(UserCode.FOLDER_IS_FILE, exception.getErrorCodes().getFirst());
         assertEquals("Moni", repository.findPlantById(original.getId()).orElseThrow().getPersonalName());
@@ -213,7 +208,7 @@ class JsonPlantRepositoryTest {
 
         NotFoundException exception = assertThrows(NotFoundException.class,
                 () -> repository.updatePlantWateringDate(plant("missing", "Moni"),
-                        new PlantWateringConfirmationInput("missing", "Patricia", Optional.empty())));
+                        new PlantWateringConfirmationInput("missing", "User-1")));
 
         assertEquals(UserCode.PLANT_NOT_FOUND, exception.getErrorCodes().getFirst());
     }
@@ -243,8 +238,8 @@ class JsonPlantRepositoryTest {
         plant.setPlantNotes("Notes");
         plant.setCreationDateTime(LocalDateTime.of(2026, 11, 20, 10, 15));
         plant.setUpdateDateTime(LocalDateTime.of(2026, 11, 21, 11, 30));
-        plant.setCreatedBy("Patricia");
-        plant.setUpdatedBy("Patricia");
+        plant.setCreatedBy("User-1");
+        plant.setUpdatedBy("User-1");
         return plant;
     }
 }

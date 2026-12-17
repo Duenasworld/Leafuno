@@ -12,6 +12,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 
 import java.util.List;
+import java.util.function.Supplier;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -57,8 +60,8 @@ class ApiExceptionHandlerTest {
 
     @Test
     void mapsStorageAndSystemErrorsToInternalServerError() {
-        var storage = handler.handleLeafunoException(new StorageException(
-                UserCode.FILE_SAVE_ERROR, new IllegalStateException("technical cause")));
+        var storage = withoutExpectedErrorLog(() -> handler.handleLeafunoException(new StorageException(
+                UserCode.FILE_SAVE_ERROR, new IllegalStateException("technical cause"))));
         var system = handler.handleLeafunoException(new SystemException(UserCode.FILE_LOAD_ERROR));
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, storage.getStatusCode());
@@ -68,10 +71,23 @@ class ApiExceptionHandlerTest {
 
     @Test
     void hidesUnexpectedExceptionDetails() {
-        var response = handler.handleUnexpected(new IllegalStateException("secret internal detail"));
+        var response = withoutExpectedErrorLog(() -> handler.handleUnexpected(
+                new IllegalStateException("secret internal detail")));
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         assertEquals("An unexpected error occurred.", response.getBody().getDetail());
         assertFalse(response.getBody().getDetail().contains("secret internal detail"));
+    }
+
+    // These tests deliberately trigger errors. Restore the logger immediately afterwards.
+    private <T> T withoutExpectedErrorLog(Supplier<T> action) {
+        Logger logger = Logger.getLogger(ApiExceptionHandler.class.getName());
+        Level previous = logger.getLevel();
+        try {
+            logger.setLevel(Level.OFF);
+            return action.get();
+        } finally {
+            logger.setLevel(previous);
+        }
     }
 }

@@ -96,7 +96,7 @@ class PlantSpeciesValidatorServiceTest {
         PlantSpeciesUpdateDeleteInput valid = new PlantSpeciesUpdateDeleteInput(
                 "species-1", "Bogenhanf", "Dracaena trifasciata", null, null,
                 LightLevel.BRIGHT, TemperatureLevel.NORMAL, null, 14,
-                null, null, null, null, null, null, "Patricia", null);
+                null, null, null, null, null, null, "User-1", null);
 
         assertDoesNotThrow(() -> validator.validateUpdatePlantSpecies(valid));
         assertDoesNotThrow(() -> validator.validateDeletePlantSpecies(valid));
@@ -124,7 +124,7 @@ class PlantSpeciesValidatorServiceTest {
     ) {
         return new PlantSpeciesCreateInput(name, botanicalName, synonyms, family,
                 LightLevel.BRIGHT, TemperatureLevel.NORMAL, null, interval,
-                null, null, null, null, null, null, "Patricia", sources);
+                null, null, null, null, null, null, "User-1", sources);
     }
 
     private PlantSpeciesUpdateDeleteInput updateInput(String id, String name, Integer interval) {

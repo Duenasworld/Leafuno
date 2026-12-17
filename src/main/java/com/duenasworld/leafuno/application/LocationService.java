@@ -50,7 +50,7 @@ public class LocationService {
      * @implNote Requirement traceability: FA-01, FA-02, FA-03.
      */
     public List<Location> getAllLocations() {
-        return locationRepository.findAllLocations();
+        return ResultOrdering.locations(locationRepository.findAllLocations());
     }
 
 

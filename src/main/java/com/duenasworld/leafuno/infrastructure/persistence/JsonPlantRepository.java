@@ -103,7 +103,7 @@ public class JsonPlantRepository implements PlantRepository {
      * Checks the plant's normalized uniqueness key and persists it as a new entry.
      * The key combines trimmed, case-insensitive personal name with the exact
      * species ID and location ID. The duplicate check occurs before the file write;
-     * memory changes only after the write succeeds.
+     * memory changes only after write succeeds.
      *
      * @param plant validated plant to add
      * @return the same plant after persistence succeeds
@@ -181,10 +181,7 @@ public class JsonPlantRepository implements PlantRepository {
     public Plant updatePlantWateringDate(Plant plant, PlantWateringConfirmationInput input) {
         Plant plantToUpdate = new Plant();
 
-        // Use the selected past date, or today's date when the user left it empty.
-        plantToUpdate.setLastWateredDate(
-                input.lastWateringDate().orElseGet(() -> LocalDate.now(clock))
-        );
+        plantToUpdate.setLastWateredDate(LocalDate.now(clock));
         plantToUpdate.setUpdatedBy(input.updatedBy());
         plantToUpdate.setUpdateDateTime(LocalDateTime.now());
 

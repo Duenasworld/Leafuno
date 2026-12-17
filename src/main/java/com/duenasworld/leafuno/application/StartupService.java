@@ -37,7 +37,7 @@ public class StartupService {
         List<ApplicationWarning> warnings = new ArrayList<>(speciesLoad.warnings());
         warnings.addAll(locationLoad.warnings());
         warnings.addAll(plantLoad.warnings());
-        return new LoadAllDataResult(speciesLoad.items(), locationRepository.findAllLocations(),
-                plantRepository.findAllPlants(), warnings);
+        return new LoadAllDataResult(speciesLoad.items(), ResultOrdering.locations(locationRepository.findAllLocations()),
+                ResultOrdering.plants(plantRepository.findAllPlants()), warnings);
     }
 }

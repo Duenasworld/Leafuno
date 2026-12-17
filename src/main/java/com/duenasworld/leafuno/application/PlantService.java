@@ -51,7 +51,7 @@ public class PlantService {
      * @implNote Requirement traceability: FA-07, NFA-08.
      */
     public List<Plant> getAllPlants() {
-        return plantRepository.findAllPlants();
+        return ResultOrdering.plants(plantRepository.findAllPlants());
     }
 
     /**

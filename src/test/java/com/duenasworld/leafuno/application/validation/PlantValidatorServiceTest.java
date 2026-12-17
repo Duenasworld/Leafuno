@@ -54,7 +54,7 @@ class PlantValidatorServiceTest {
     @Test
     void acceptsCreateWithAnOptionalMissingWateringDateAndBoundaryLengthName() {
         assertDoesNotThrow(() -> validator.validateCreatePlant(new PlantCreateInput(
-                "x".repeat(40), "species-1", "location-1", null, null, "Patricia")));
+                "x".repeat(40), "species-1", "location-1", null, null, "User-1")));
 
         verify(speciesRepository).findSpeciesById("species-1");
         verify(locationRepository).findLocationById("location-1");
@@ -79,7 +79,7 @@ class PlantValidatorServiceTest {
         ValidationException exception = assertThrows(ValidationException.class,
                 () -> validator.validateCreatePlant(new PlantCreateInput(
                         "x".repeat(41), "missing-species", "missing-location",
-                        TODAY.plusDays(1), null, "Patricia")));
+                        TODAY.plusDays(1), null, "User-1")));
 
         assertContains(exception, "personalName", UserCode.NAME_TOO_LONG);
         assertContains(exception, "plantSpeciesId", UserCode.PLANT_SPECIES_NOT_FOUND);
@@ -88,26 +88,19 @@ class PlantValidatorServiceTest {
     }
 
     @Test
-    void requiresWateringDateForFullUpdateButAllowsOmittingItForConfirmation() {
+    void requiresWateringDateForFullUpdateButAllowsConfirmationWithoutDate() {
         PlantUpdateDeleteInput withoutUpdateDate = new PlantUpdateDeleteInput(
-                "plant-1", "Moni", "species-1", "location-1", null, null, "Patricia");
+                "plant-1", "Moni", "species-1", "location-1", null, null, "User-1");
         ValidationException updateException = assertThrows(ValidationException.class,
                 () -> validator.validateUpdatePlant(withoutUpdateDate));
         assertContains(updateException, "lastWateredDate", UserCode.LAST_WATERED_DATE_ERROR);
 
         assertDoesNotThrow(() -> validator.validatePlantWateringDate(
-                new PlantWateringConfirmationInput("plant-1", "Patricia", Optional.empty())));
-        assertDoesNotThrow(() -> validator.validatePlantWateringDate(
-                new PlantWateringConfirmationInput("plant-1", "Patricia", Optional.of(TODAY))));
+                new PlantWateringConfirmationInput("plant-1", "User-1")));
     }
 
     @Test
-    void rejectsFutureWateringDateForConfirmationAndMissingDeleteFields() {
-        ValidationException wateringException = assertThrows(ValidationException.class,
-                () -> validator.validatePlantWateringDate(new PlantWateringConfirmationInput(
-                        "plant-1", "Patricia", Optional.of(TODAY.plusDays(1)))));
-        assertContains(wateringException, "lastWateringDate", UserCode.LAST_WATERED_DATE_ERROR);
-
+    void rejectsMissingDeleteFields() {
         PlantUpdateDeleteInput missingDeleteFields = new PlantUpdateDeleteInput(
                 null, null, null, null, null, null, " ");
         ValidationException deleteException = assertThrows(ValidationException.class,
