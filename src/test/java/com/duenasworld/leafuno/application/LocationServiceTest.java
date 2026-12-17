@@ -66,7 +66,7 @@ class LocationServiceTest {
     void rejectsMissingLocationFieldsAndDoesNotSave() {
         FakeLocationRepository repository = new FakeLocationRepository();
         LocationCreateInput input = new LocationCreateInput(
-                " ", null, null, null, null, "Patricia");
+                " ", null, null, null, null, "User-1");
 
         ValidationException exception = assertThrows(ValidationException.class,
                 () -> service(repository).createLocation(input));
@@ -158,7 +158,7 @@ class LocationServiceTest {
     private static LocationCreateInput createInput(String locationName, String spotName) {
         return new LocationCreateInput(
                 locationName, spotName, LightLevel.BRIGHT, TemperatureLevel.NORMAL,
-                null, "Patricia");
+                null, "User-1");
     }
 
     private static LocationUpdateDeleteInput updateInput(
@@ -168,20 +168,20 @@ class LocationServiceTest {
     ) {
         return new LocationUpdateDeleteInput(
                 id, locationName, spotName, LightLevel.BRIGHT,
-                TemperatureLevel.NORMAL, "Notes", "Patricia");
+                TemperatureLevel.NORMAL, "Notes", "User-1");
     }
 
     private static Location location(String locationName, String spotName) {
         Location location = Location.createNew(
                 locationName, spotName, LightLevel.BRIGHT,
-                TemperatureLevel.NORMAL, "Notes", "Patricia");
+                TemperatureLevel.NORMAL, "Notes", "User-1");
         location.setId("location-1");
         return location;
     }
 
     private static Plant plantAt(String name, String locationId) {
         return Plant.createNew(name, "monstera_deliciosa", locationId,
-                null, null, "Patricia", Clock.systemDefaultZone());
+                null, null, "User-1", Clock.systemDefaultZone());
     }
 
     private static LocationService service(FakeLocationRepository locations) {

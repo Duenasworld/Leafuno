@@ -234,47 +234,21 @@ class PlantServiceTest {
     }
 
     @Test
-    void confirmsWateringAndUsesSelectedDate() {
-        FakePlantRepository repository = new FakePlantRepository();
-        Plant existing = plant("plant-1", "Moni");
-        repository.plants.add(existing);
-        PlantWateringConfirmationInput input = new PlantWateringConfirmationInput(
-                "plant-1", "Patricia", Optional.of(TODAY.minusDays(1)));
-
-        Plant result = service(repository).setNewWateringDate(input);
-
-        assertSame(existing, result);
-        assertEquals(TODAY.minusDays(1), result.getLastWateredDate());
-        assertEquals(1, repository.wateringDateUpdateCalls);
-    }
-
-    @Test
     void usesTodayWhenWateringConfirmationHasNoDate() {
         FakePlantRepository repository = new FakePlantRepository();
         repository.plants.add(plant("plant-1", "Moni"));
 
         Plant result = service(repository).setNewWateringDate(
-                new PlantWateringConfirmationInput("plant-1", "Patricia", Optional.empty()));
+                new PlantWateringConfirmationInput("plant-1", "User-1"));
 
         assertEquals(TODAY, result.getLastWateredDate());
-    }
-
-    @Test
-    void rejectsFutureWateringConfirmationDate() {
-        ValidationException exception = assertThrows(ValidationException.class,
-                () -> service(new FakePlantRepository()).setNewWateringDate(
-                        new PlantWateringConfirmationInput(
-                                "plant-1", "Patricia", Optional.of(TODAY.plusDays(1)))));
-
-        assertErrors(exception,
-                new ValidationError("lastWateringDate", UserCode.LAST_WATERED_DATE_ERROR));
     }
 
     @Test
     void reportsUnknownPlantOnWateringConfirmation() {
         NotFoundException exception = assertThrows(NotFoundException.class,
                 () -> service(new FakePlantRepository()).setNewWateringDate(
-                        new PlantWateringConfirmationInput("missing", "Patricia", Optional.empty())));
+                        new PlantWateringConfirmationInput("missing", "User-1")));
 
         assertEquals(List.of(UserCode.PLANT_NOT_FOUND), exception.getErrorCodes());
     }
@@ -293,7 +267,7 @@ class PlantServiceTest {
             LocalDate lastWateredDate
     ) {
         return new PlantCreateInput(name, speciesId, locationId,
-                lastWateredDate, "Notes", "Patricia");
+                lastWateredDate, "Notes", "User-1");
     }
 
     private static PlantUpdateDeleteInput updateInput(
@@ -304,12 +278,12 @@ class PlantServiceTest {
             LocalDate lastWateredDate
     ) {
         return new PlantUpdateDeleteInput(id, name, speciesId, locationId,
-                lastWateredDate, "Notes", "Patricia");
+                lastWateredDate, "Notes", "User-1");
     }
 
     private static Plant plant(String id, String name) {
         Plant plant = Plant.createNew(name, "monstera_deliciosa", "location-1",
-                TODAY, "Notes", "Patricia", TEST_CLOCK);
+                TODAY, "Notes", "User-1", TEST_CLOCK);
         plant.setId(id);
         return plant;
     }
@@ -419,7 +393,7 @@ class PlantServiceTest {
                 PlantWateringConfirmationInput input
         ) {
             wateringDateUpdateCalls++;
-            plant.setLastWateredDate(input.lastWateringDate().orElse(TODAY));
+            plant.setLastWateredDate(TODAY);
             plant.setUpdatedBy(input.updatedBy());
             return plant;
         }
