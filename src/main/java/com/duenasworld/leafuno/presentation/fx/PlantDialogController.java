@@ -22,7 +22,7 @@ public class PlantDialogController {
     private static final int MAX_NAME_LENGTH = 40;
 
     @FXML
-    TextField personalNameField;
+    private TextField personalNameField;
 
     @FXML
     private ComboBox<PlantSpecies> speciesBox;
@@ -62,16 +62,19 @@ public class PlantDialogController {
         this.locationService = locationService;
         this.userName = userName;
         speciesBox.setConverter(new StringConverter<>() {
+            @Override
             public String toString(PlantSpecies species) {
                 return species == null ? "" : species.getName();
             }
 
+            @Override
             public PlantSpecies fromString(String text) {
                 throw new UnsupportedOperationException();
             }
         });
         speciesBox.getItems().setAll(plantSpeciesService.getAllSpecies());
         locationBox.setConverter(new StringConverter<>() {
+            @Override
             public String toString(Location location) {
                 if (location == null) {
                     return "";
@@ -79,9 +82,10 @@ public class PlantDialogController {
                 String spot = location.getSpotName();
                 return spot == null || spot.isBlank()
                         ? location.getLocationName()
-                        : location.getLocationName() + " - " + spot;
+                        : location.getLocationName() + " – " + spot;
             }
 
+            @Override
             public Location fromString(String text) {
                 throw new UnsupportedOperationException();
             }
