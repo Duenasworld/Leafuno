@@ -13,47 +13,125 @@
             fx:controller="com.duenasworld.leafuno.presentation.fx.FxMainController">
 
 
+    <!-- Allgemeiner Abstand zum Fensterrand -->
+    <padding>
+        <Insets top="12" right="12" bottom="12" left="12"/>
+    </padding>
+
+    <!-- Kopfzeile mit allgemeinen Aktionen -->
     <top>
-        <!-- FlowPane statt HBox: Passen nicht alle Buttons in eine Zeile, rutschen sie in eine zweite Zeile, statt abgeschnitten zu werden. -->
+
         <FlowPane hgap="10" vgap="8" alignment="CENTER_LEFT">
 
             <padding>
-                <Insets top="10" right="10" bottom="10" left="10"/>
+                <Insets bottom="12"/>
             </padding>
 
             <Label text="Leafuno"/>
-            <Button text="%ui.main.button.addLocation" onAction="#openLocationDialog"/>
-            <Button text="%ui.main.button.addPlant" onAction="#openPlantDialog"/>
-            <Button text="%ui.main.button.editPlant" onAction="#editSelectedPlant"/>
-            <Button text="%ui.main.button.deletePlant" onAction="#deleteSelectedPlant"/>
-            <Button fx:id="wateredButton" text="%ui.main.button.watered" disable="true" onAction="#markSelectedPlantWatered"/>
-            <Button text="%ui.main.button.editLocation" onAction="#editSelectedLocation"/>
-            <Button fx:id="deleteLocationButton" text="%ui.main.button.deleteLocation" disable="true" onAction="#deleteSelectedLocation"/>
-            <Button fx:id="resetSpeciesCatalogButton" text="" onAction="#resetSpeciesCatalog"/>
+
+            <Button text="%ui.main.button.addPlant"
+                    onAction="#openPlantDialog"/>
+
+            <Button fx:id="resetSpeciesCatalogButton"
+                    onAction="#resetSpeciesCatalog"/>
 
         </FlowPane>
+
     </top>
 
-    <center>
+    <!-- LINKS: Standortverwaltung und Artenkatalog -->
+    <left>
 
-        <VBox alignment="CENTER" spacing="12">
+        <VBox spacing="8" prefWidth="240">
 
             <padding>
-                <Insets top="0" right="12" bottom="12" left="12"/>
+                <Insets right="12"/>
             </padding>
 
-            <Label text="%ui.main.heading.catalog"/>
-            <Label fx:id="speciesSelectionLabel" text="%ui.main.hint.chooseSpecies"/>
-            <ListView fx:id="speciesListView" VBox.vgrow="ALWAYS"/>
+            <!-- Überschrift Standorte -->
             <Label text="%ui.main.heading.locations"/>
-            <ListView fx:id="locationListView" VBox.vgrow="ALWAYS"/>
+
+            <!-- Liste aller Standorte -->
+            <ListView fx:id="locationListView"
+                      VBox.vgrow="ALWAYS"/>
+
+            <!-- Standort hinzufügen -->
+            <Button text="%ui.main.button.addLocation"
+                    onAction="#openLocationDialog"/>
+
+            <!-- Standort bearbeiten -->
+            <Button text="%ui.main.button.editLocation"
+                    onAction="#editSelectedLocation"/>
+
+            <!-- Standort löschen -->
+            <Button fx:id="deleteLocationButton"
+                    text="%ui.main.button.deleteLocation"
+                    disable="true"
+                    onAction="#deleteSelectedLocation"/>
+
+            <!-- Vorübergehender Artenkatalog -->
+            <Label text="%ui.main.heading.catalog"
+                   wrapText="true"/>
+
+            <Label fx:id="speciesSelectionLabel"
+                   text="%ui.main.hint.chooseSpecies"
+                   wrapText="true"/>
+
+            <ListView fx:id="speciesListView"
+                      prefHeight="130"
+                      VBox.vgrow="ALWAYS"/>
+
+        </VBox>
+
+    </left>
+    <!-- MITTE: Übersicht meiner Pflanzen -->
+    <center>
+
+        <VBox spacing="8" minWidth="0">
+
+            <!-- Überschrift -->
             <Label text="%ui.main.heading.myPlants"/>
-            <TreeView fx:id="plantTreeView" showRoot="false" VBox.vgrow="ALWAYS"/>
-            <Label fx:id="wateringDetailsLabel" text="%ui.main.hint.choosePlantForWatering"/>
+
+            <!-- Pflanzen nach Standort gruppiert -->
+            <TreeView fx:id="plantTreeView"
+                      showRoot="false"
+                      minWidth="0"
+                      VBox.vgrow="ALWAYS"/>
 
         </VBox>
 
     </center>
+    <!-- RECHTS: Pflanzendetails und Aktionen -->
+    <right>
+
+        <VBox spacing="8" prefWidth="240">
+
+            <padding>
+                <Insets left="12"/>
+            </padding>
+
+            <!-- Informationen zum letzten Giessdatum -->
+            <Label fx:id="wateringDetailsLabel"
+                   text="%ui.main.hint.choosePlantForWatering"
+                   wrapText="true"/>
+
+            <!-- Ausgewählte Pflanze als gegossen markieren -->
+            <Button fx:id="wateredButton"
+                    text="%ui.main.button.watered"
+                    disable="true"
+                    onAction="#markSelectedPlantWatered"/>
+
+            <!-- Ausgewählte Pflanze bearbeiten -->
+            <Button text="%ui.main.button.editPlant"
+                    onAction="#editSelectedPlant"/>
+
+            <!-- Ausgewählte Pflanze löschen -->
+            <Button text="%ui.main.button.deletePlant"
+                    onAction="#deleteSelectedPlant"/>
+
+        </VBox>
+
+    </right>
 </BorderPane>
 
 
