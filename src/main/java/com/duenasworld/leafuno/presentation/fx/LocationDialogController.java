@@ -52,6 +52,7 @@ public class LocationDialogController {
                 return level == null ? "" : formatLightLevel(level);
             }
 
+            @Override
             public LightLevel fromString(String text) {
                 throw new UnsupportedOperationException();
             }
@@ -68,12 +69,8 @@ public class LocationDialogController {
                 throw new UnsupportedOperationException();
             }
         });
-        lightLevelBox.getItems().
-
-                addAll(LightLevel.values());
-        temperatureLevelBox.getItems().
-
-                addAll(TemperatureLevel.values());
+        lightLevelBox.getItems().addAll(LightLevel.values());
+        temperatureLevelBox.getItems().addAll(TemperatureLevel.values());
     }
 
     private String formatLightLevel(LightLevel lightLevel) {

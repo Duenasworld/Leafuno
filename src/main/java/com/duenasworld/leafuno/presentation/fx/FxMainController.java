@@ -30,7 +30,6 @@ import java.time.format.FormatStyle;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * FxMainController – der Fernbedienung der Oberfläche
@@ -41,20 +40,6 @@ import java.util.Optional;
 
 @Component
 public class FxMainController {
-
-//    private final HelloService helloService;
-//
-//    public FxMainController(HelloService helloService) {
-//        this.helloService = helloService;
-//    }
-//
-//    @FXML
-//    private Label welcomeLabel;
-
-//    @FXML
-//    public void initialize() {
-//        welcomeLabel.setText(helloService.greet());
-//    }
 
     // Die Services aus dem Backend (application-Paket). Spring übergibt sie automatisch über den Konstruktor.
     private final PlantService plantService;
@@ -105,7 +90,7 @@ public class FxMainController {
     @FXML
     private Label wateringDetailsLabel;
 
-    private final Map<TreeItem<String>, Plant> plantsbyNode = new HashMap<>();
+    private final Map<TreeItem<String>, Plant> plantsByNode = new HashMap<>();
 
 
     @FXML
@@ -144,7 +129,7 @@ public class FxMainController {
                     // «Gegossen» ist nur aktiv, wenn eine Pflanze (nicht ein Standort) gewählt ist.
                     wateredButton.setDisable(plant == null);
                     if (plant == null) {
-                        wateringDetailsLabel.setText (DisplayTexts.text("ui.main.hint.choosePlantForWatering"));
+                        wateringDetailsLabel.setText(DisplayTexts.text("ui.main.hint.choosePlantForWatering"));
                     } else {
                         var date = plant.getLastWateredDate();
                         wateringDetailsLabel.setText(
@@ -162,7 +147,7 @@ public class FxMainController {
     }
 
     private void refreshPlants() {
-        plantsbyNode.clear();
+        plantsByNode.clear();
         TreeItem<String> root = new TreeItem<>(DisplayTexts.text("ui.main.heading.myPlants"));
         root.setExpanded(true);
         Map<String, TreeItem<String>> locationNodes = new HashMap<>();
@@ -194,7 +179,7 @@ public class FxMainController {
                 TreeItem<String> plantNode = new TreeItem<>(DisplayTexts.format("ui.main.plantLine",
                         label, lightStatus, lightReason, temperatureStatus, temperatureReason));
                 locationNode.getChildren().add(plantNode);
-                plantsbyNode.put(plantNode, plant);
+                plantsByNode.put(plantNode, plant);
 
             }
 
@@ -205,7 +190,7 @@ public class FxMainController {
 
     private Plant getSelectedPlant() {
         TreeItem<String> selectedNode = plantTreeView.getSelectionModel().getSelectedItem();
-        return plantsbyNode.get(selectedNode);
+        return plantsByNode.get(selectedNode);
     }
 
     private void refreshLocations() {
@@ -231,13 +216,13 @@ public class FxMainController {
         // Mit der Sprachdatei laden: Texte mit % im FXML (z. B. %ui.location.label.name) werden übersetzt.
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/location-dialog.fxml"), DisplayTexts.bundle());
 
-        Stage window = new Stage(); //Neues JavaFX-Fenster wird erzeugt
+        Stage window = new Stage(); // neues Fenster für den Dialog
         window.setTitle(DisplayTexts.text(location == null ? "ui.location.title.add" : "ui.location.title.edit"));
         // Dialog gehört zum Hauptfenster und sperrt es, bis er geschlossen ist: so kann er nicht doppelt offen sein.
         window.initOwner(locationListView.getScene().getWindow());
         window.initModality(Modality.WINDOW_MODAL);
         window.setResizable(false);
-        window.setScene(new Scene(loader.load())); //setScene erstellt eine Szene und legt es in einer fenster fest.
+        window.setScene(new Scene(loader.load())); // FXML laden und als Inhalt ins Fenster setzen
         LocationDialogController locationDialogController = loader.getController();
         locationDialogController.setServices(locationService, userName);
 
@@ -249,7 +234,7 @@ public class FxMainController {
             refreshLocations();
             refreshPlants();
         });
-        window.show(); // mach das vorbereitete Fenster sichtbar sobald openLocationDialog aufgerufen wird.
+        window.show(); // Dialog anzeigen
     }
 
     @FXML
@@ -418,7 +403,6 @@ public class FxMainController {
             return;
         }
 
-        // Optional.empty(): kein eigenes Datum mitgeben, das Backend nimmt dann das heutige Datum.
         PlantWateringConfirmationInput input =
                 new PlantWateringConfirmationInput(plant.getId(), userName);
         // Bei einem Problem wirft das Backend eine Exception; FxExceptionHandler zeigt die passende Meldung an.
@@ -438,7 +422,7 @@ public class FxMainController {
      * Wählt die Pflanze mit dieser ID unter «Meine Pflanzen» aus.
      */
     private void selectPlant(String plantId) {
-        for (Map.Entry<TreeItem<String>, Plant> entry : plantsbyNode.entrySet()) {
+        for (Map.Entry<TreeItem<String>, Plant> entry : plantsByNode.entrySet()) {
             if (entry.getValue().getId().equals(plantId)) {
                 plantTreeView.getSelectionModel().select(entry.getKey());
                 return;

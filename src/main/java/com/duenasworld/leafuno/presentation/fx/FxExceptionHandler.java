@@ -65,19 +65,16 @@ public final class FxExceptionHandler {
             message = validation.getValidationErrors().stream()
                     .map(error -> error.field() + ": " + DisplayTexts.text("userCode", error.code()))
                     .collect(Collectors.joining("\n"));
-            System.out.println("message1 "  + message);
         } else if (failure instanceof LeafunoException coded) {
             // Other known LeafunoExceptions contain one or more error codes.
             // The codes are language-neutral; DisplayTexts resolves them for the active locale.
             message = coded.getErrorCodes().stream()
                     .map(code -> DisplayTexts.text("userCode", code))
                     .collect(Collectors.joining("\n"));
-            System.out.println("message2 "  + message);
             // A conflict may also identify related items, for example plants
             // that are still assigned to a location.
             if (failure instanceof ConflictException conflict && !conflict.getRelatedItems().isEmpty()) {
                 message += "\n" + String.join(", ", conflict.getRelatedItems());
-                System.out.println("message3 "  + message);
             }
 
             // Causes of storage and system failures are useful for diagnostics.
@@ -93,7 +90,6 @@ public final class FxExceptionHandler {
             System.getLogger(FxExceptionHandler.class.getName())
                     .log(System.Logger.Level.ERROR, "Unexpected application error: ", failure);
             message = DisplayTexts.text("error.unexpected");
-            System.out.println("message4 "  + message);
         }
 
         // showAndWait opens a modal alert and returns after the user closes it.
