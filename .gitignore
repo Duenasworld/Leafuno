@@ -21,7 +21,7 @@ target/
 
 ### NetBeans ###
 /nbproject/private/
-/nbbuild/
+/nbbuild/git stat
 /dist/
 /nbdist/
 /.nb-gradle/
@@ -31,3 +31,4 @@ build/
 
 ### VS Code ###
 .vscode/
+/mobile/
