@@ -2,10 +2,10 @@
  * Simuliert Gerätesprachen und prüft die angeforderte Übersetzung.
  */
 import { getLocales } from "expo-localization";
-import { loadTranslations } from "../src/services/translations";
+import { loadTranslations } from "@/services/translations";
 
 jest.mock("expo-localization", () => ({ getLocales: jest.fn() }));
-jest.mock("../src/services/api", () => ({ API_URL: "http://test-backend" }));
+jest.mock("@/services/api", () => ({ API_URL: "http://test-backend" }));
 
 const fetchMock = jest.fn();
 const originalFetch = global.fetch;

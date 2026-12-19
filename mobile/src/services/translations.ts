@@ -3,7 +3,7 @@
  * Nicht unterstützte Sprachen fallen auf Deutsch zurück.
  */
 import { getLocales } from "expo-localization";
-import { API_URL } from "./api";
+import { API_URL } from "@/services/api";
 
 /** Load the backend message bundle for the device language, falling back to German. */
 export const loadTranslations = async () => {

@@ -2,10 +2,10 @@
  * Beschreibt die Antworten für Inventar, Giesszustände und Standortbewertungen.
  * Die Typen helfen bei der Verwendung der Backend-Daten.
  */
-import type { PlantList } from "./Plant";
-import type { Locations } from "./Location";
-import type { PlantSpecies } from "./Species";
-import type { WateringStateResult } from "./WateringStateResult";
+import type { PlantList } from "@/types/Plant";
+import type { Locations } from "@/types/Location";
+import type { PlantSpecies } from "@/types/Species";
+import type { WateringStateResult } from "@/types/WateringStateResult";
 
 export interface ApplicationWarning {
   code: string;

@@ -1,8 +1,8 @@
 /**
  * Beschreibt die Daten einer Pflanzenart inklusive botanischem Namen, Pflegehinweisen, Synonymen, Quellen und Änderungsnachweisen.
  */
-import type { PlantSpeciesSynonyms } from './PlantSpeciesSynonyms';
-import type { PlantSpeciesSource } from './PlantSpeciesSource';
+import type { PlantSpeciesSynonyms } from "@/types/PlantSpeciesSynonyms";
+import type { PlantSpeciesSource } from "@/types/PlantSpeciesSource";
 
 export interface PlantSpecies {
   speciesId: string;

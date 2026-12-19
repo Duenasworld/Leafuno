@@ -9,11 +9,11 @@ import { speciesImageUrl } from "@/services/speciesImage";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { API_URL } from "../../services/api";
-import { colors, globalStyles } from "../../styles/globalStyle";
-import type { PlantList } from "../../types/Plant";
-import type { PlantSpecies } from "../../types/Species";
-import type { Locations } from "../../types/Location";
+import { API_URL } from "@/services/api";
+import { colors, globalStyles } from "@/styles/globalStyle";
+import type { PlantList } from "@/types/Plant";
+import type { PlantSpecies } from "@/types/Species";
+import type { Locations } from "@/types/Location";
 
 interface Props {
   plant: PlantList;
@@ -76,3 +76,4 @@ const styles = StyleSheet.create({
 });
 
 export default PlantHeader;
+

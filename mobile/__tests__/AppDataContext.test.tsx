@@ -3,12 +3,12 @@
  */
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import { Pressable, Text } from "react-native";
-import { AppDataProvider, useAppData } from "../src/context/AppDataContext";
-import { loadInventory } from "../src/services/inventory";
-import { loadTranslations } from "../src/services/translations";
+import { AppDataProvider, useAppData } from "@/context/AppDataContext";
+import { loadInventory } from "@/services/inventory";
+import { loadTranslations } from "@/services/translations";
 
-jest.mock("../src/services/inventory", () => ({ loadInventory: jest.fn() }));
-jest.mock("../src/services/translations", () => ({ loadTranslations: jest.fn() }));
+jest.mock("@/services/inventory", () => ({ loadInventory: jest.fn() }));
+jest.mock("@/services/translations", () => ({ loadTranslations: jest.fn() }));
 
 const Consumer = () => {
   const { data, refresh, ensureFresh } = useAppData();

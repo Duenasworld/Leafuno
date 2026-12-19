@@ -3,10 +3,10 @@
  * Die Farbe wird aus dem Status abgeleitet.
  */
 import { StyleSheet, Text, View } from "react-native";
-import { colors, globalStyles } from "../../styles/globalStyle";
-import { formatPlantDate, wateringPresentation } from "../../utils/wateringPresentation";
-import type { WateringStateResult } from "../../types/WateringStateResult";
-import type { PlantList } from "../../types/Plant";
+import { colors, globalStyles } from "@/styles/globalStyle";
+import { formatPlantDate, wateringPresentation } from "@/utils/wateringPresentation";
+import type { WateringStateResult } from "@/types/WateringStateResult";
+import type { PlantList } from "@/types/Plant";
 
 interface Props {
   plant: PlantList;

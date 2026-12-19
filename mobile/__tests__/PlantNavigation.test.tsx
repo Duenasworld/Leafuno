@@ -3,12 +3,12 @@
  */
 import { fireEvent, render } from "@testing-library/react-native";
 import { router } from "expo-router";
-import PlantHeader from "../src/components/plantDetails/PlantHeader";
-import type { PlantSpecies } from "../src/types/Species";
-import type { PlantList } from "../src/types/Plant";
+import PlantHeader from "@/components/plantDetails/PlantHeader";
+import type { PlantSpecies } from "@/types/Species";
+import type { PlantList } from "@/types/Plant";
 
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
-jest.mock("../src/services/api", () => ({ API_URL: undefined }));
+jest.mock("@/services/api", () => ({ API_URL: undefined }));
 
 it("öffnet die Art aus den Pflanzendetails", async () => {
   const plant: PlantList = {

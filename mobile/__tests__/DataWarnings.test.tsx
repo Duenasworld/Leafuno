@@ -1,9 +1,9 @@
 import { fireEvent, render } from "@testing-library/react-native";
-import DataWarnings from "../src/components/DataWarnings";
-import { useAppData } from "../src/context/AppDataContext";
-import { validImageCredit } from "../src/hooks/useImageCredit";
+import DataWarnings from "@/components/DataWarnings";
+import { useAppData } from "@/context/AppDataContext";
+import { validImageCredit } from "@/hooks/useImageCredit";
 
-jest.mock("../src/context/AppDataContext", () => ({ useAppData: jest.fn() }));
+jest.mock("@/context/AppDataContext", () => ({ useAppData: jest.fn() }));
 
 const baseData: ReturnType<typeof useAppData> = { data: null, warnings: [], watering: [], translations: {}, loading: false, refreshing: false, error: null, refresh: jest.fn(), ensureFresh: jest.fn() };
 

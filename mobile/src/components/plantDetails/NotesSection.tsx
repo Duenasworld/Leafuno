@@ -2,7 +2,7 @@
  * Zeigt die persönlichen Notizen einer Pflanze in einem eigenen Abschnitt.
  */
 import { Text, View } from "react-native";
-import { colors, globalStyles } from "../../styles/globalStyle";
+import { colors, globalStyles } from "@/styles/globalStyle";
 
 interface Props {
   notes?: string | null;

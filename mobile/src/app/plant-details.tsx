@@ -9,12 +9,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { colors, globalStyles } from "@/styles/globalStyle";
 import { usePlantDetails } from "@/hooks/usePlantDetails";
-import ErrorView from "../components/ErrorView";
-import PlantHeader from "../components/plantDetails/PlantHeader";
-import WateringSection from "../components/plantDetails/WateringSection";
-import LocationAssessment from "../components/plantDetails/LocationAssessment";
-import CareSection from "../components/plantDetails/CareSection";
-import NotesSection from "../components/plantDetails/NotesSection";
+import ErrorView from "@/components/ErrorView";
+import PlantHeader from "@/components/plantDetails/PlantHeader";
+import WateringSection from "@/components/plantDetails/WateringSection";
+import LocationAssessment from "@/components/plantDetails/LocationAssessment";
+import CareSection from "@/components/plantDetails/CareSection";
+import NotesSection from "@/components/plantDetails/NotesSection";
 
 /** Composes the plant detail sections. Data loading lives in usePlantDetails. */
 const Details = () => {

@@ -4,7 +4,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import type { WateringStateReason } from "@/types/WateringStateResult";
 import { wateringPresentation } from "@/utils/wateringPresentation";
-import WateringStatusIcon from "./WateringStatusIcon";
+import WateringStatusIcon from "@/components/WateringStatusIcon";
 
 interface Props {
   reason: WateringStateReason;

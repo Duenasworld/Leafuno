@@ -3,8 +3,8 @@
  * Standortnotizen erscheinen ergänzend, wenn sie vorhanden sind.
  */
 import { StyleSheet, Text, View } from "react-native";
-import { colors } from "../../styles/globalStyle";
-import type { AssessmentResult } from "../../types/PlantDetails";
+import { colors } from "@/styles/globalStyle";
+import type { AssessmentResult } from "@/types/PlantDetails";
 
 const badges: Record<string, { color: string; background: string }> = {
   SUITABLE: { color: "#21643D", background: "#DDEDE3" },

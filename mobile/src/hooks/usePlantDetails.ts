@@ -22,12 +22,18 @@ export const usePlantDetails = (id?: string) => {
     if (!id) return;
     const load = async () => {
       try {
-        if (!API_URL) throw new Error("API-Adresse fehlt.");
+        if (!API_URL) {
+          if (active) setAssessments({ id, light: null, temperature: null, error: true });
+          return;
+        }
         const base = API_URL + "/plants/" + encodeURIComponent(id);
         const [lightResponse, temperatureResponse] = await Promise.all([
           fetch(base + "/light-assessment"), fetch(base + "/temperature-assessment"),
         ]);
-        if (!lightResponse.ok || !temperatureResponse.ok) throw new Error("Standortbewertung nicht verfügbar.");
+        if (!lightResponse.ok || !temperatureResponse.ok) {
+          if (active) setAssessments({ id, light: null, temperature: null, error: true });
+          return;
+        }
         const [light, temperature]: [AssessmentResult, AssessmentResult] = await Promise.all([
           lightResponse.json(), temperatureResponse.json(),
         ]);
@@ -48,3 +54,4 @@ export const usePlantDetails = (id?: string) => {
     translations, error, light: assessment?.light ?? null, temperature: assessment?.temperature ?? null,
     assessmentError: assessment?.error ?? false, loaded: !loading && data !== null };
 };
+

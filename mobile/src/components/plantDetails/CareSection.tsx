@@ -2,8 +2,8 @@
  * Zeigt artspezifische Pflegehinweise zu Standort, Temperatur, Giessintervall und Beschreibung, sofern diese vorhanden sind.
  */
 import { StyleSheet, Text, View } from "react-native";
-import { colors, globalStyles } from "../../styles/globalStyle";
-import type { PlantSpecies } from "../../types/Species";
+import { colors, globalStyles } from "@/styles/globalStyle";
+import type { PlantSpecies } from "@/types/Species";
 
 interface Props {
   species?: PlantSpecies;

@@ -1,8 +1,8 @@
 /**
  * Prüft Standort- und Statusfilter sowie die Zuordnung der Nachschlagetabellen.
  */
-import type { PlantList } from "../src/types/Plant";
-import { buildInventoryIndex, matchesPlantFilter } from "../src/utils/inventoryIndex";
+import type { PlantList } from "@/types/Plant";
+import { buildInventoryIndex, matchesPlantFilter } from "@/utils/inventoryIndex";
 
 const plant: PlantList = {
   id: "p1", personalName: "Peterli", locationId: "room1", plantSpeciesId: "monstera",

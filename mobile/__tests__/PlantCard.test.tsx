@@ -2,7 +2,7 @@
  * Prüft die sichtbaren Inhalte und Aktionen einer Pflanzenkarte.
  */
 import { fireEvent, render } from "@testing-library/react-native";
-import PlantCard from "../src/components/PlantCard";
+import PlantCard from "@/components/PlantCard";
 
 const props = {
   name: "Peterli",

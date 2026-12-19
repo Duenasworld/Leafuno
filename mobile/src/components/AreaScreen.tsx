@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, globalStyles } from "@/styles/globalStyle";
 import { useAppData } from "@/context/AppDataContext";
-import LeafunoHeader from "./LeafunoHeader";
+import LeafunoHeader from "@/components/LeafunoHeader";
 
 interface Props {
   title: string;
