@@ -1,9 +1,15 @@
+/**
+ * Zeigt Pflanzenname, Art, Standort, Miniaturbild und Giessstatus in einer Karte.
+ * Bei fehlendem Bild erscheint ein Platzhalter.
+ */
+import { useImageCredit } from "@/hooks/useImageCredit";
+import { speciesImageUrl } from "@/services/speciesImage";
 import { useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { API_URL } from "../services/api";
-import { colors } from "../styles/globalStyle";
-import type { WateringStateReason } from "../types/WateringStateResult";
-import { wateringPresentation } from "../utils/wateringPresentation";
+import { API_URL } from "@/services/api";
+import { colors } from "@/styles/globalStyle";
+import type { WateringStateReason } from "@/types/WateringStateResult";
+import { wateringPresentation } from "@/utils/wateringPresentation";
 import WateringStatusIcon from "./WateringStatusIcon";
 
 interface Props {
@@ -55,11 +61,12 @@ const PlantCard = ({ name, species, speciesId, room, reason, translations, onPre
 /** Small species photo with a fallback for missing images. */
 const PlantThumbnail = ({ speciesId }: { speciesId?: string }) => {
   const [failed, setFailed] = useState(false);
+  const credit = useImageCredit(speciesId);
   return (
     <View style={styles.thumbnail}>
-      {speciesId && API_URL && !failed ? (
+      {speciesId && API_URL && credit && !failed ? (
         <Image
-          source={{ uri: API_URL + "/species-images/" + encodeURIComponent(speciesId) + ".webp" }}
+          source={{ uri: speciesImageUrl(speciesId) }}
           style={styles.thumbnailImage}
           resizeMode="cover"
           onError={() => setFailed(true)}

@@ -1,3 +1,7 @@
+/**
+ * Beschreibt die Standortdaten des Backends inklusive Licht, Temperatur, Notizen und Änderungsnachweisen.
+ * Der Platzname kann fehlen.
+ */
 export interface Locations {
     id: string;
     locationName: string;

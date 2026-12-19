@@ -1,5 +1,8 @@
+/**
+ * Zeigt eine Fehlermeldung mit dem gemeinsamen Fehlerstil innerhalb eines sicheren Bildschirmbereichs.
+ */
 import { Text } from "react-native";
-import { globalStyles } from "../styles/globalStyle";
+import { globalStyles } from "@/styles/globalStyle";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 

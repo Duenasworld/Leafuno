@@ -1,3 +1,7 @@
+/**
+ * Bestimmt die Backend-Adresse für Browser und Mobilgeräte anhand der Expo-Umgebungsvariablen.
+ * Im Browser gilt ohne Überschreibung localhost:8080.
+ */
 import { Platform } from "react-native";
 
 /** The browser runs on the computer; the phone reaches the backend over LAN. */

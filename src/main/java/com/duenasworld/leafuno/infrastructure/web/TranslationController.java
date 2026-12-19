@@ -13,6 +13,10 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.TreeMap;
 
+/**
+ * Liefert die Nachrichtentexte für Deutsch, Englisch, Französisch und Italienisch als Schlüssel-Wert-Paare.
+ * Nicht unterstützte Sprachcodes werden mit HTTP 400 abgewiesen.
+ */
 @RestController
 @RequestMapping("/translations")
 public class TranslationController {

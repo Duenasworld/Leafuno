@@ -1,3 +1,7 @@
+/**
+ * Beschreibt die berechnete Giessbewertung einer Pflanze mit Statusgrund und empfohlenem Datum.
+ * Das Datum kann bei unbekanntem Status fehlen.
+ */
 import type { PlantList } from './Plant';
 
 export type WateringStateReason =

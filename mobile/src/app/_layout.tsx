@@ -1,16 +1,20 @@
+/**
+ * Definiert die Navigation der gesamten App und legt die Darstellung der Systemstatusleiste fest.
+ */
+import { AppDataProvider } from "@/context/AppDataContext";
 import { Stack } from "expo-router";
-import { StatusBar } from 'expo-status-bar';
+import { StatusBar } from "expo-status-bar";
 
-const RootLayout = () => {
-    return (
-        <>
-        <Stack>
-            <Stack.Screen name="index" options={{ headerShown: false }}></Stack.Screen>
-            <Stack.Screen name="(tabs_plants)" options={{ headerShown: false }}></Stack.Screen>
-        </Stack>
-        <StatusBar style="dark" />
-        </>
-    );
-};
-
+const RootLayout = () => (
+  <AppDataProvider>
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="(tabs_plants)" />
+      <Stack.Screen name="settings" />
+      <Stack.Screen name="plant-details" />
+      <Stack.Screen name="species-details" />
+    </Stack>
+    <StatusBar style="dark" />
+  </AppDataProvider>
+);
 export default RootLayout;

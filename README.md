@@ -1,6 +1,6 @@
 # Leafuno
 
-Leafuno is a local application for keeping track of houseplants. JavaFX and an embedded Spring Boot server run in the same Java process. The desktop application manages the plant inventory; the web interface provides a basic inventory view and HTTP endpoints.
+Leafuno is a local houseplant application with a JavaFX desktop interface, an embedded Spring Boot API, a basic HTML view and an Expo/React Native client. The clients share the backend inventory and watering calculations.
 
 ## Current implementation
 
@@ -14,9 +14,18 @@ Leafuno is a local application for keeping track of houseplants. JavaFX and an e
 
 ## Web access
 
-The embedded server exposes JSON endpoints. `GET /` returns the startup data, `GET /plant` and `GET /location` return the current inventory and locations. `POST /plant` and `POST /location` create entries. Additional endpoints provide light and temperature requirements and assessments for a plant.
+The embedded server returns inventory data at `GET /`. Other read endpoints include
+`/location`, `/watering-states`, `/plants/{id}/light-assessment`,
+`/plants/{id}/temperature-assessment`, `/translations/{language}` and
+`/app-settings`. Species images are served under `/species-images/{id}.webp`.
+The basic HTML view is available at `/index.html`.
 
-The basic HTML view is available at `/index.html` and loads plant names from `/plant`. It is still under development.
+## Mobile and browser client
+
+The Expo client lives in [mobile/](mobile/README.md). It provides plant details,
+a watering plan with due and calendar views, locations, a species catalogue and
+read-only settings. Start the Java backend first, then follow the
+[mobile setup guide](mobile/README.md) for Android or web development.
 
 ## Start the application
 
@@ -26,7 +35,7 @@ In IntelliJ, run `Leafuno → Plugins → javafx → javafx:run` from the Maven 
 
 ```bash
 # Windows
-mvnw.cmd javafx:run
+.\mvnw.cmd javafx:run
 
 # macOS / Linux
 ./mvnw javafx:run
@@ -95,3 +104,4 @@ The tests cover JSON loading and storage, catalogue parsing and management, plan
 - Spring Boot 4.1.2
 - JavaFX 25.0.5
 - Maven Wrapper
+- Expo / React Native / TypeScript (see mobile/package.json for versions)

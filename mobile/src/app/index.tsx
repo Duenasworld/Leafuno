@@ -1,3 +1,6 @@
+/**
+ * Leitet die Startadresse direkt zur Pflanzenübersicht weiter.
+ */
 import { Redirect } from "expo-router";
 
 /** Open the plant overview when the app starts at the root URL. */

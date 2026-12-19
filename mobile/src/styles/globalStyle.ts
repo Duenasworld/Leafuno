@@ -1,3 +1,7 @@
+/**
+ * Definiert die gemeinsame Farbpalette und wiederverwendbare Layout- und Textstile.
+ * Spezielle Stile bleiben bei der jeweiligen Komponente.
+ */
 import { StyleSheet } from "react-native";
 
 export const colors = {
@@ -13,6 +17,7 @@ export const colors = {
 
 export const globalStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background, paddingHorizontal: 16 },
+  sectionHeading: { fontSize: 15, fontWeight: "600", color: colors.text },
   headline: { fontSize: 28, fontWeight: "bold", color: colors.text, marginTop: 18, marginBottom: 12 },
   cardTitleRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   cardStatusColumn: { alignItems: "flex-end" },

@@ -1,5 +1,9 @@
+/**
+ * Zeigt den Giessstatus und die letzten sowie empfohlenen Giessdaten einer Pflanze.
+ * Die Farbe wird aus dem Status abgeleitet.
+ */
 import { StyleSheet, Text, View } from "react-native";
-import { colors } from "../../styles/globalStyle";
+import { colors, globalStyles } from "../../styles/globalStyle";
 import { formatPlantDate, wateringPresentation } from "../../utils/wateringPresentation";
 import type { WateringStateResult } from "../../types/WateringStateResult";
 import type { PlantList } from "../../types/Plant";
@@ -15,6 +19,7 @@ const WateringSection = ({ plant, watering, translations }: Props) => {
   const status = wateringPresentation(watering?.reason ?? "UNKNOWN", translations);
   return (
     <View style={styles.section}>
+      <Text style={globalStyles.sectionHeading}>{translations["ui.mobile.section.watering"] ?? "Bewässerung"}</Text>
       <View style={[styles.banner, { backgroundColor: status.background }]}>
         <Text style={[styles.status, { color: status.color }]}>{status.label}</Text>
       </View>
@@ -31,7 +36,7 @@ const WateringSection = ({ plant, watering, translations }: Props) => {
 
 const styles = StyleSheet.create({
   section: { paddingHorizontal: 20, paddingTop: 16 },
-  banner: { alignSelf: "stretch", borderRadius: 4, paddingHorizontal: 8, paddingVertical: 4, alignItems: "center" },
+  banner: { marginTop: 8, alignSelf: "stretch", borderRadius: 4, paddingHorizontal: 8, paddingVertical: 4, alignItems: "center" },
   status: { fontSize: 16, fontWeight: "bold", textAlign: "center" },
   dateRow: { flexDirection: "row", flexWrap: "wrap", columnGap: 4 },
   label: { fontSize: 13, color: colors.text, marginTop: 6 },

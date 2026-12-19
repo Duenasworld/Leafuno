@@ -1,3 +1,6 @@
+/**
+ * Beschreibt die Daten einer Pflanzenart inklusive botanischem Namen, Pflegehinweisen, Synonymen, Quellen und Änderungsnachweisen.
+ */
 import type { PlantSpeciesSynonyms } from './PlantSpeciesSynonyms';
 import type { PlantSpeciesSource } from './PlantSpeciesSource';
 

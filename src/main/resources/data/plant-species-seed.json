@@ -5,7 +5,7 @@
       "id": "monstera_deliciosa",
       "name": "Köstliches Fensterblatt",
       "botanicalName": "Monstera deliciosa",
-      "synonyms": [""],
+      "synonyms": ["Monstera borsigiana","Monstera deliciosa var. borsigiana","Monstera deliciosa var. sierrana","Monstera lennea","Philodendron anatomicum","Philodendron fenestratum","Philodendron pertusum"],
       "family": "Araceae (Aronstabgewächse)",
       "lightRequirement": "BRIGHT",
       "temperatureRequirement": "WARM",
@@ -24,7 +24,8 @@
       "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"},
                   {"name": "Univ. Connecticut Extension", "url":  "https://mastergardener.uconn.edu/"},
                   {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" },
-                  {"name": "feey AG", "url": "https://feey.ch/" }]
+                  {"name": "feey AG", "url": "https://feey.ch/" },
+                  {"name":"Kew – Plants of the World Online","url":"https://powo.science.kew.org/taxon/87478-1"}]
 
     },
     {
@@ -49,13 +50,14 @@
       "updatedBy": "",
       "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"},
                   {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" },
-                  {"name": "feey AG", "url": "https://feey.ch/" }]
+                  {"name": "feey AG", "url": "https://feey.ch/" },
+                  {"name":"Kew – Plants of the World Online","url":"https://powo.science.kew.org/taxon/77164235-1"}]
     },
     {
       "id": "zamioculcas_zamiifolia",
       "name": "Glücksfeder",
       "botanicalName": "Zamioculcas zamiifolia",
-      "synonyms": [""],
+      "synonyms": ["Caladium zamiifolium","Zamioculcas loddigesii","Zamioculcas lanceolata"],
       "family": "Araceae (Aronstabgewächse)",
       "lightRequirement": "PARTIAL_SHADE",
       "temperatureRequirement": "NORMAL",
@@ -73,13 +75,14 @@
       "updatedBy": "",
       "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"},
                   {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" },
-                  {"name": "feey AG", "url": "https://feey.ch/" }]
+                  {"name": "feey AG", "url": "https://feey.ch/" },
+                  {"name":"Kew – Plants of the World Online","url":"https://powo.science.kew.org/taxon/89402-1"}]
     },
     {
       "id": "spathiphyllum_wallisii",
       "name": "Einblatt",
       "botanicalName": "Spathiphyllum wallisii",
-      "synonyms": [""],
+      "synonyms": ["Spathiphyllum clevelandii"],
       "family": "Araceae (Aronstabgewächse)",
       "lightRequirement": "PARTIAL_SHADE",
       "temperatureRequirement": "NORMAL",
@@ -97,13 +100,14 @@
       "updatedBy": "",
       "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"},
                   {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" },
-                  {"name": "feey AG", "url": "https://feey.ch/" }]
+                  {"name": "feey AG", "url": "https://feey.ch/" },
+                  {"name":"Kew – Plants of the World Online","url":"https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A89011-1"}]
     },
     {
       "id": "ficus_lyrata",
       "name": "Geigenfeige",
       "botanicalName": "Ficus lyrata",
-      "synonyms": [""],
+      "synonyms": ["Ficus pandurata"],
       "family": "Moraceae (Maulbeergewächse)",
       "lightRequirement": "BRIGHT",
       "temperatureRequirement": "NORMAL",
@@ -120,13 +124,14 @@
       "createdBy": "System",
       "updatedBy": "",
       "sources": [{"name": "NC State Extension", "url":  "https://gardening.ces.ncsu.edu/"},
-                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" }]
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" },
+                  {"name":"Kew – Plants of the World Online","url":"https://powo.science.kew.org/taxon/853158-1"}]
     },
     {
       "id": "pilea_peperomioides",
       "name": "Ufopflanze",
       "botanicalName": "Pilea peperomioides",
-      "synonyms": [""],
+      "synonyms": [],
       "family": "Urticaceae (Brennnesselgewächse)",
       "lightRequirement": "BRIGHT",
       "temperatureRequirement": "NORMAL",
@@ -143,13 +148,14 @@
       "createdBy": "System",
       "updatedBy": "",
        "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"},
-                   {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" }]
+                   {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" },
+                   {"name":"Kew – Plants of the World Online","url":"https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A855664-1"}]
     },
     {
       "id": "strelitzia_nicolai",
       "name": "Baum-Strelitzie",
       "botanicalName": "Strelitzia nicolai",
-      "synonyms": [""],
+      "synonyms": ["Strelitzia alba subsp. nicolai","Strelitzia quensonii"],
       "family": "Strelitziaceae (Strelitziengewächse)",
       "lightRequirement": "BRIGHT",
       "temperatureRequirement": "WARM",
@@ -166,13 +172,14 @@
       "createdBy": "System",
       "updatedBy": "",
       "sources": [{"name": "NC State Extension", "url":  "https://gardening.ces.ncsu.edu/"},
-                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" }]
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" },
+                  {"name":"Kew – Plants of the World Online","url":"https://powo.science.kew.org/taxon/798185-1"}]
     },
     {
       "id": "philodendron_scandens",
       "name": "Herzblatt-Philodendron",
       "botanicalName": "Philodendron scandens",
-      "synonyms": [""],
+      "synonyms": ["Philodendron hederaceum","Philodendron hederaceum var. hederaceum"],
       "family": "Araceae (Aronstabgewächse)",
       "lightRequirement": "PARTIAL_SHADE",
       "temperatureRequirement": "NORMAL",
@@ -189,13 +196,14 @@
       "createdBy": "System",
       "updatedBy": "",
       "sources": [{"name": "NC State Extension", "url":  "https://gardening.ces.ncsu.edu/"},
-                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" }]
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" },
+                  {"name":"Kew – Plants of the World Online","url":"https://powo.science.kew.org/taxon/87997-1"}]
     },
     {
       "id": "ficus_elastica",
       "name": "Gummibaum",
       "botanicalName": "Ficus elastica",
-      "synonyms": [""],
+      "synonyms": ["Stilpnophyllum elasticum","Urostigma elasticum","Visiania elastica","Macrophthalma elastica"],
       "family": "Moraceae (Maulbeergewächse)",
       "lightRequirement": "BRIGHT",
       "temperatureRequirement": "NORMAL",
@@ -212,13 +220,14 @@
       "createdBy": "System",
       "updatedBy": "",
       "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"},
-                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" }]
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" },
+                  {"name":"Kew – Plants of the World Online","url":"https://powo.science.kew.org/taxon/60458499-2"}]
     },
     {
       "id": "epipremnum_aureum",
       "name": "Efeutute",
       "botanicalName": "Epipremnum aureum",
-      "synonyms": [""],
+      "synonyms": ["Pothos aureus","Rhaphidophora aurea","Scindapsus aureus","Epipremnum mooreense"],
       "family": "Araceae (Aronstabgewächse)",
       "lightRequirement": "PARTIAL_SHADE",
       "temperatureRequirement": "NORMAL",
@@ -235,13 +244,14 @@
       "createdBy": "System",
       "updatedBy": "",
       "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"},
-                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" }]
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" },
+                  {"name":"Kew – Plants of the World Online","url":"https://powo.science.kew.org/taxon/87014-1"}]
     },
     {
       "id": "chlorophytum_comosum",
       "name": "Grünlilie",
       "botanicalName": "Chlorophytum comosum",
-      "synonyms": [""],
+      "synonyms": ["Anthericum comosum","Hartwegia comosa","Hollia comosa","Phalangium comosum","Caesia comosa"],
       "family": "Asparagaceae (Spargelgewächse)",
       "lightRequirement": "BRIGHT",
       "temperatureRequirement": "NORMAL",
@@ -258,13 +268,14 @@
       "createdBy": "System",
       "updatedBy": "",
       "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"},
-                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" }]
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" },
+                  {"name":"Kew – Plants of the World Online","url":"https://powo.science.kew.org/taxon/532810-1"}]
     },
     {
       "id": "beaucarnea_recurvata",
       "name": "Elefantenfuss",
       "botanicalName": "Beaucarnea recurvata",
-      "synonyms": [""],
+      "synonyms": ["Dasylirion recurvatum","Nolina recurvata","Pincenectia recurvata","Beaucarnea inermis","Beaucarnea tuberculata","Dasylirion inerme","Pincenectia linifolia","Pincenectia tuberculata"],
       "family": "Asparagaceae (Spargelgewächse)",
       "lightRequirement": "DIRECT_SUN",
       "temperatureRequirement": "WARM",
@@ -282,13 +293,14 @@
       "updatedBy": "",
       "sources": [{"name":"Univ. Wisconsin–Madison Extension", "url": "https://hort.extension.wisc.edu/"},
                   {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" },
-                  {"name": "feey AG", "url": "https://feey.ch/" }]
+                  {"name": "feey AG", "url": "https://feey.ch/" },
+                  {"name":"Kew – Plants of the World Online","url":"https://powo.science.kew.org/taxon/531735-1"}]
     },
     {
       "id": "aloe_vera",
       "name": "Echte Aloe",
       "botanicalName": "Aloe vera",
-      "synonyms": [""],
+      "synonyms": ["Aloe perfoliata var. vera","Aloe barbadensis","Aloe vulgaris"],
       "family": "Asphodelaceae (Affodillgewächse)",
       "lightRequirement": "DIRECT_SUN",
       "temperatureRequirement": "WARM",
@@ -305,13 +317,14 @@
       "createdBy": "System",
       "updatedBy": "",
       "sources": [{"name": "South Dakota State University Extension", "url": "https://extension.sdstate.edu/garden-yard"},
-                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" }]
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" },
+                  {"name":"Kew – Plants of the World Online","url":"https://powo.science.kew.org/taxon/530017-1"}]
     },
     {
       "id": "crassula_ovata",
       "name": "Geldbaum",
       "botanicalName": "Crassula ovata",
-      "synonyms": [""],
+      "synonyms": ["Cotyledon ovata","Toelkenia ovata","Crassula argentea","Crassula articulata","Crassula lucens","Crassula nitida","Crassula obliqua","Crassula portulacea"],
       "family": "Crassulaceae (Dickblattgewächse)",
       "lightRequirement": "DIRECT_SUN",
       "temperatureRequirement": "NORMAL",
@@ -327,13 +340,14 @@
       "modificationDateTime": "2026-12-01T12:00:00",
       "createdBy": "System",
       "updatedBy": "",
-      "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"}]
+      "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"},
+                  {"name":"Kew – Plants of the World Online","url":"https://powo.science.kew.org/taxon/273350-1"}]
     },
     {
       "id": "howea_forsteriana",
       "name": "Kentiapalme",
       "botanicalName": "Howea forsteriana",
-      "synonyms": [""],
+      "synonyms": ["Denea forsteriana","Grisebachia forsteriana","Kentia forsteriana"],
       "family": "Arecaceae (Palmengewächse)",
       "lightRequirement": "PARTIAL_SHADE",
       "temperatureRequirement": "NORMAL",
@@ -350,7 +364,8 @@
       "createdBy": "System",
       "updatedBy": "",
       "sources": [{"name": "RHS", "url": "https://www.rhs.org.uk/"},
-                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" }]
+                  {"name": "Hauenstein AG", "url": "https://www.hauenstein-rafz.ch/" },
+                  {"name":"Kew – Plants of the World Online","url":"https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A667434-1"}]
     }
   ]
 }

@@ -1,6 +1,9 @@
+/**
+ * Zeigt den Giessstatus als farbige Kennzeichnung mit Symbol und übersetztem Text.
+ */
 import { StyleSheet, Text, View } from "react-native";
-import type { WateringStateReason } from "../types/WateringStateResult";
-import { wateringPresentation } from "../utils/wateringPresentation";
+import type { WateringStateReason } from "@/types/WateringStateResult";
+import { wateringPresentation } from "@/utils/wateringPresentation";
 import WateringStatusIcon from "./WateringStatusIcon";
 
 interface Props {

@@ -102,5 +102,21 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Starr_080103-1373_Chlorophytum_comosum.jpg",
     "changes": "Resized and converted to WebP"
+  },
+  "aloe_vera": {
+    "title": "Potted Aloe vera plant.jpg",
+    "author": "Arjun01",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Potted_Aloe_vera_plant.jpg",
+    "changes": "Resized, brightened and converted to WebP"
+  },
+  "beaucarnea_recurvata": {
+    "title": "Ponytail Palm Houseplant.jpg",
+    "author": "Wcedmisten",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Ponytail_Palm_Houseplant.jpg",
+    "changes": "Resized and converted to WebP"
   }
 }

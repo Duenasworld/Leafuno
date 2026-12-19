@@ -1,3 +1,7 @@
+/**
+ * Zeigt die vom Backend berechnete Passung von Licht und Temperatur.
+ * Standortnotizen erscheinen ergänzend, wenn sie vorhanden sind.
+ */
 import { StyleSheet, Text, View } from "react-native";
 import { colors } from "../../styles/globalStyle";
 import type { AssessmentResult } from "../../types/PlantDetails";
@@ -34,21 +38,28 @@ const AssessmentRow = ({ label, assessment, translations }: RowProps) => {
 interface Props {
   light: AssessmentResult | null;
   temperature: AssessmentResult | null;
+  notes?: string | null;
   error: boolean;
   translations: Record<string, string>;
 }
 
 /** Compares the location conditions with the species requirements. */
-const LocationAssessment = ({ light, temperature, error, translations }: Props) => (
+const LocationAssessment = ({ light, temperature, notes, error, translations }: Props) => (
   <View style={styles.section}>
     <Text style={styles.title}>{translations["ui.location.title.assessment"] ?? "Standortbewertung"}</Text>
     {error ? (
-      <Text style={styles.error}>Standortbewertung konnte nicht geladen werden.</Text>
+      <Text style={styles.error}>{translations["ui.mobile.assessmentError"] ?? "Standortbewertung konnte nicht geladen werden."}</Text>
     ) : (
       <>
         <AssessmentRow label={translations["ui.location.label.light"] ?? "Licht"} assessment={light} translations={translations} />
         <AssessmentRow label={translations["ui.location.label.temperature"] ?? "Temperatur"} assessment={temperature} translations={translations} />
       </>
+    )}
+    {!!notes && (
+      <View style={styles.notes}>
+        <Text style={styles.title}>{translations["ui.location.label.notes"] ?? "Standortnotizen"}</Text>
+        <Text style={styles.label}>{notes}</Text>
+      </View>
     )}
   </View>
 );
@@ -62,7 +73,8 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
-  title: { fontSize: 17, fontWeight: "bold", color: colors.text },
+  notes: { marginTop: 12, gap: 4 },
+  title: { fontSize: 15, fontWeight: "600", color: colors.text },
   row: {
     flexDirection: "row",
     alignItems: "center",
