@@ -12,6 +12,8 @@ import com.duenasworld.leafuno.application.dto.PlantWateringConfirmationInput;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.model.Location;
 import com.duenasworld.leafuno.domain.model.Plant;
+import com.duenasworld.leafuno.domain.model.WateringStateReason;
+import com.duenasworld.leafuno.domain.model.WateringStateResult;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,8 +29,9 @@ import javafx.stage.Stage;
 
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -46,6 +49,11 @@ public class FxMainController {
     private final LocationService locationService;
     private final PlantSpeciesService plantSpeciesService;
     private final PlantAssesssmentService plantAssesssmentService;
+
+    // Giessinformationen nach Pflanzen-ID speichern
+    private final Map<String, WateringStateResult> wateringByPlantId =
+            new HashMap<>();
+
     private final StartupService startupService;
 
     // Name der Person, die die App benutzt (app.user.name in application.properties).
@@ -66,23 +74,36 @@ public class FxMainController {
         this.userName = userName;
     }
 
+    // Zeigt Warnmeldungen beim Laden der Daten an
     @FXML
-    private ListView<String> speciesListView;
-
-    @FXML
-    private Button resetSpeciesCatalogButton;
-
-    @FXML
-    private Label speciesSelectionLabel;
+    private Label statusLabel;
 
     @FXML
     private ListView<Location> locationListView;
 
+    // Liste der Pflanzen des ausgewählten Standorts
     @FXML
-    private TreeView<String> plantTreeView;
+    private ListView<Plant> plantListView;
+
+    // Suchfeld im Kopfbereich
+    @FXML
+    private TextField plantSearchField;
+
+    // Alle geladenen Pflanzen für die Suche
+    private List<Plant> allPlants = List.of();
+
+    // Dynamische Überschrift der Pflanzenliste
+    @FXML
+    private Label plantListHeading;
 
     @FXML
     Button wateredButton;
+
+    @FXML
+    private Button editPlantButton;
+
+    @FXML
+    private Button deletePlantButton;
 
     @FXML
     private Button deleteLocationButton;
@@ -90,25 +111,74 @@ public class FxMainController {
     @FXML
     private Label wateringDetailsLabel;
 
-    private final Map<TreeItem<String>, Plant> plantsByNode = new HashMap<>();
+    // Allgemeine Pflanzeninformationen
 
+    @FXML
+    private Label detailNameLabel;
+
+    @FXML
+    private Label detailSpeciesLabel;
+
+    @FXML
+    private Label detailLocationLabel;
+
+
+// Giessinformationen
+
+    @FXML
+    private Label wateringStatusLabel;
+
+    @FXML
+    private Label nextWateringLabel;
+
+
+// Lichtbewertung
+
+    @FXML
+    private Label lightStatusLabel;
+
+    @FXML
+    private Label lightReasonLabel;
+
+
+// Temperaturbewertung
+
+    @FXML
+    private Label temperatureStatusLabel;
+
+    @FXML
+    private Label temperatureReasonLabel;
 
     @FXML
     public void initialize() {
-        resetSpeciesCatalogButton.setText(DisplayTexts.text("catalog.reset.button"));
+
         // Gespeicherte Standorte und Pflanzen aus den JSON-Dateien laden, bevor etwas angezeigt wird.
         LoadAllDataResult loadResult = startupService.loadAllDataAtStart();
 
-        refreshSpeciesList();
 
-        // Meldungen beim Laden (Katalog oder Bestandsdateien): Details ins Log, verständlicher Hinweis in der Oberfläche.
+        // Warnungen beim Laden der Daten anzeigen
         if (!loadResult.warnings().isEmpty()) {
+
+            // Technische Informationen ins Log schreiben
             System.getLogger(FxMainController.class.getName())
-                    .log(System.Logger.Level.WARNING, "Recoverable data warnings: " + loadResult.warnings());
-            speciesSelectionLabel.setText(loadResult.warnings().stream()
-                    .map(warning -> DisplayTexts.text("userCode", warning.code())
-                            + (warning.context() == null ? "" : " (" + warning.context() + ")"))
-                    .collect(java.util.stream.Collectors.joining("\n")));
+                    .log(System.Logger.Level.WARNING,
+                            "Recoverable data warnings: "
+                                    + loadResult.warnings());
+
+            // Benutzerfreundliche Meldungen erstellen
+            statusLabel.setText(
+                    loadResult.warnings().stream()
+                            .map(warning ->
+                                    DisplayTexts.text("userCode", warning.code())
+                                            + (warning.context() == null
+                                            ? ""
+                                            : " (" + warning.context() + ")"))
+                            .collect(java.util.stream.Collectors.joining("\n"))
+            );
+
+            // Label nur bei vorhandenen Warnungen anzeigen
+            statusLabel.setVisible(true);
+            statusLabel.setManaged(true);
         }
 
         locationListView.setCellFactory(list -> new ListCell<>() {
@@ -119,78 +189,490 @@ public class FxMainController {
         });
         refreshLocations();
 
-        // «Standort löschen» ist nur aktiv, wenn in der Standortliste ein Standort gewählt ist.
-        locationListView.getSelectionModel().selectedItemProperty().addListener(
-                (observable, oldLocation, newLocation) -> deleteLocationButton.setDisable(newLocation == null));
+        // Reagiert auf die Auswahl eines Standorts
+        locationListView.getSelectionModel()
+                .selectedItemProperty()
+                .addListener((observable, oldLocation, newLocation) -> {
 
-        refreshPlants();
-        plantTreeView.getSelectionModel().selectedItemProperty().addListener((observable, oldNode, newNode) -> {
-                    Plant plant = getSelectedPlant();
-                    // «Gegossen» ist nur aktiv, wenn eine Pflanze (nicht ein Standort) gewählt ist.
-                    wateredButton.setDisable(plant == null);
-                    if (plant == null) {
-                        wateringDetailsLabel.setText(DisplayTexts.text("ui.main.hint.choosePlantForWatering"));
+                    // Löschen nur bei ausgewähltem Standort erlauben
+                    deleteLocationButton.setDisable(newLocation == null);
+
+                    // Eine Standortauswahl beendet die globale Suche
+                    if (newLocation != null
+                            && !plantSearchField.getText().isEmpty()) {
+
+                        plantSearchField.clear();
+
                     } else {
-                        var date = plant.getLastWateredDate();
+
+                        applyPlantFilter();
+                    }
+
+                });
+        // Reagiert auf die Auswahl einer Pflanze
+        plantListView.getSelectionModel()
+                .selectedItemProperty()
+                .addListener((observable, oldPlant, newPlant) -> {
+
+                    // Detailinformationen der ausgewählten Pflanze anzeigen
+                    showPlantDetails(newPlant);
+
+                    // Keine Pflanze ausgewählt
+                    if (newPlant == null) {
+
+                        wateringDetailsLabel.setText(
+                                DisplayTexts.text("ui.main.hint.choosePlantDetails")
+                        );
+
+                    } else {
+
+                        // Letztes Giessdatum der ausgewählten Pflanze
+                        var date = newPlant.getLastWateredDate();
+
+                        // Giessdatum formatiert anzeigen
                         wateringDetailsLabel.setText(
                                 date == null
                                         ? DisplayTexts.text("ui.main.watering.none")
-                                        // Datum im Format der Systemsprache, z. B. 13.12.2026 (de) oder 13 Dec 2026 (en).
-                                        : DisplayTexts.format("ui.main.watering.last",
-                                                date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)))
-
+                                        : DisplayTexts.format(
+                                        "ui.main.watering.last",
+                                        date.format(
+                                                DateTimeFormatter
+                                                        .ofLocalizedDate(
+                                                                FormatStyle.MEDIUM
+                                                        )
+                                        )
+                                )
                         );
                     }
-                }
+                });
 
+        // Prüfen, ob keine Pflanze ausgewählt ist
+        var noPlantSelected = plantListView
+                .getSelectionModel()
+                .selectedItemProperty()
+                .isNull();
+
+        // Buttons automatisch deaktivieren oder aktivieren
+        wateredButton.disableProperty().bind(noPlantSelected);
+        editPlantButton.disableProperty().bind(noPlantSelected);
+        deletePlantButton.disableProperty().bind(noPlantSelected);
+
+        // Giessstatus nur anzeigen, wenn ein Text vorhanden ist
+        wateringStatusLabel.visibleProperty().bind(
+                wateringStatusLabel.textProperty().isNotEmpty()
+        );
+
+        // Keinen Platz für einen ausgeblendeten Giessstatus reservieren
+        wateringStatusLabel.managedProperty().bind(
+                wateringStatusLabel.visibleProperty()
+        );
+
+        // Lichtbewertung nur anzeigen, wenn Text vorhanden ist
+        lightStatusLabel.visibleProperty().bind(
+                lightStatusLabel.textProperty().isNotEmpty()
+        );
+
+        lightStatusLabel.managedProperty().bind(
+                lightStatusLabel.visibleProperty()
+        );
+
+// Temperaturbewertung nur anzeigen, wenn Text vorhanden ist
+        temperatureStatusLabel.visibleProperty().bind(
+                temperatureStatusLabel.textProperty().isNotEmpty()
+        );
+
+        temperatureStatusLabel.managedProperty().bind(
+                temperatureStatusLabel.visibleProperty()
+        );
+
+
+        // Darstellung der Pflanzenliste vorbereiten
+        configurePlantList();
+
+        // Auf Änderungen im Suchfeld reagieren
+        plantSearchField.textProperty().addListener(
+                (observable, oldText, newText) -> {
+
+                    // Suche über alle Standorte ermöglichen
+                    if (!newText.isBlank()
+                            && !locationListView
+                            .getSelectionModel().isEmpty()) {
+
+                        locationListView
+                                .getSelectionModel()
+                                .clearSelection();
+
+                    } else {
+
+                        // Pflanzenliste beim Tippen aktualisieren
+                        applyPlantFilter();
+                    }
+                }
+        );
+
+        // Beim Start alle Pflanzen laden
+        refreshPlants();
+
+    }
+    /**
+     * Hebt die Standortauswahl auf und zeigt
+     * dadurch wieder alle Pflanzen an.
+     */
+    @FXML
+    private void showAllPlants() {
+
+        // Suchfeld leeren
+        plantSearchField.clear();
+
+        // Standortauswahl zurücksetzen
+        locationListView.getSelectionModel().clearSelection();
+    }
+
+    /**
+     * Konfiguriert die Pflanzenliste mit Pflanzenkarten
+     * und den zugehörigen Giessinformationen.
+     */
+    private void configurePlantList() {
+
+        plantListView.setCellFactory(list -> new PlantCardCell(
+
+                // Pflanzenart ermitteln
+                plant -> plantSpeciesService
+                        .findSpeciesById(plant.getPlantSpeciesId())
+                        .map(species -> species.getName())
+                        .orElse("—"),
+
+                // Standort ermitteln
+                plant -> locationService
+                        .findLocationById(plant.getLocationId())
+                        .map(this::formatLocation)
+                        .orElse("—"),
+
+                // Giessinformationen aus der Map holen
+                plant -> wateringByPlantId.get(plant.getId())
+        ));
+    }
+
+    /**
+     * Aktualisiert die Pflanzenliste abhängig vom ausgewählten Standort.
+     * Ohne Standortauswahl werden alle Pflanzen angezeigt.
+     */
+    private void refreshPlants() {
+
+        // Bisherige Giessinformationen entfernen
+        wateringByPlantId.clear();
+
+        // Aktuelle Giessinformationen aller Pflanzen laden
+        for (var result : plantAssesssmentService
+                .getPlantWateringStateForAllPlants()
+                .results()) {
+
+            wateringByPlantId.put(
+                    result.plant().getId(),
+                    result
+            );
+        }
+
+        // Alle Pflanzen aus dem Backend laden
+        allPlants = plantService.getAllPlants();
+
+        // Pflanzenliste entsprechend der Filter aktualisieren
+        applyPlantFilter();
+    }
+
+    /**
+     * Filtert die bereits geladenen Pflanzen nach
+     * Standort und Suchbegriff.
+     */
+    private void applyPlantFilter() {
+
+        // Aktuell ausgewählten Standort ermitteln
+        Location selectedLocation = locationListView
+                .getSelectionModel()
+                .getSelectedItem();
+
+        // Suchbegriff vorbereiten
+        String query = plantSearchField.getText()
+                .strip()
+                .toLowerCase(Locale.ROOT);
+
+        // Pflanzen nach Standort und Suchbegriff filtern
+        List<Plant> filteredPlants = allPlants.stream()
+                .filter(plant -> selectedLocation == null
+                        || selectedLocation.getId()
+                        .equals(plant.getLocationId()))
+                .filter(plant -> query.isEmpty()
+                        || matchesPlantSearch(plant, query))
+                .toList();
+
+        // Bisherige Auswahl zurücksetzen
+        plantListView.getSelectionModel().clearSelection();
+
+        // Pflanzenliste aktualisieren
+        plantListView.getItems().setAll(filteredPlants);
+
+        // Hinweis für eine leere Pflanzenliste erstellen
+        Label emptyMessage = new Label();
+
+        emptyMessage.getStyleClass().add("empty-message");
+        emptyMessage.setWrapText(true);
+
+        // Passende mehrsprachige Meldung auswählen
+        if (query.isEmpty()) {
+            emptyMessage.setText(
+                    DisplayTexts.text("ui.main.plants.empty")
+            );
+        } else {
+            emptyMessage.setText(
+                    DisplayTexts.text("ui.main.search.noResults")
+            );
+        }
+
+        // Hinweis nur bei einer leeren Liste anzeigen
+        plantListView.setPlaceholder(emptyMessage);
+
+        // Überschrift aktualisieren
+        if (selectedLocation == null) {
+
+            plantListHeading.setText(
+                    DisplayTexts.text("ui.main.heading.myPlants")
+            );
+
+        } else {
+
+            plantListHeading.setText(
+                    formatLocation(selectedLocation)
+            );
+        }
+    }
+    /**
+     * Prüft, ob eine Pflanze zum Suchbegriff passt.
+     */
+    private boolean matchesPlantSearch(Plant plant, String query) {
+
+        // Persönlichen Pflanzennamen durchsuchen
+        if (containsQuery(plant.getPersonalName(), query)) {
+            return true;
+        }
+
+        // Pflanzenart und botanischen Namen durchsuchen
+        boolean matchesSpecies = plantSpeciesService
+                .findSpeciesById(plant.getPlantSpeciesId())
+                .map(species -> containsQuery(species.getName(), query)
+                        || containsQuery(species.getBotanicalName(), query))
+                .orElse(false);
+
+        // Standort durchsuchen
+        return matchesSpecies || locationService
+                .findLocationById(plant.getLocationId())
+                .map(this::formatLocation)
+                .map(location -> containsQuery(location, query))
+                .orElse(false);
+    }
+
+    /**
+     * Vergleicht Texte unabhängig von Gross- und Kleinschreibung.
+     */
+    private static boolean containsQuery(String value, String query) {
+        return value != null
+                && value.toLowerCase(Locale.ROOT).contains(query);
+    }
+    /**
+     * Gibt die aktuell ausgewählte Pflanze zurück.
+     * Wenn keine Pflanze ausgewählt ist, wird null zurückgegeben.
+     */
+    private Plant getSelectedPlant() {
+
+        return plantListView.getSelectionModel().getSelectedItem();
+    }
+
+    /**
+     * Zeigt die Detailinformationen der ausgewählten Pflanze an.
+     */
+    private void showPlantDetails(Plant plant) {
+
+        // Keine Pflanze ausgewählt
+        if (plant == null) {
+
+            // Allgemeine Pflanzeninformationen entfernen
+            detailNameLabel.setText("");
+            detailSpeciesLabel.setText("");
+            detailLocationLabel.setText("");
+
+            // Lichtbewertung entfernen
+            lightStatusLabel.setText("");
+            lightReasonLabel.setText("");
+
+            // Temperaturbewertung entfernen
+            temperatureStatusLabel.setText("");
+            temperatureReasonLabel.setText("");
+            wateringStatusLabel.setText("");
+            nextWateringLabel.setText("");
+            return;
+        }
+
+        // Persönlichen Namen der Pflanze anzeigen
+        detailNameLabel.setText(plant.getPersonalName());
+
+        // Zugehörige Pflanzenart aus dem Backend laden
+        String speciesName = plantSpeciesService
+                .findSpeciesById(plant.getPlantSpeciesId())
+                .map(species -> species.getName()
+                        + " (" + species.getBotanicalName() + ")")
+                .orElse("–");
+
+        // Pflanzenart mit übersetzter Beschriftung anzeigen
+        detailSpeciesLabel.setText(
+                DisplayTexts.format("ui.main.detail.species", speciesName)
+        );
+
+        // Zugehörigen Standort aus dem Backend laden
+        String locationName = locationService
+                .findLocationById(plant.getLocationId())
+                .map(this::formatLocation)
+                .orElse("–");
+
+        // Standort mit übersetzter Beschriftung anzeigen
+        detailLocationLabel.setText(
+                DisplayTexts.format("ui.main.detail.location", locationName)
+        );
+
+        // Standortbewertung anzeigen
+        showPlantAssessment(plant);
+
+        // Giessinformationen anzeigen
+        showWateringDetails(plant);
+    }
+
+    /**
+     * Zeigt die Licht- und Temperaturbewertung
+     * der ausgewählten Pflanze an.
+     */
+    private void showPlantAssessment(Plant plant) {
+
+        // Lichtbewertung aus dem Backend holen
+        var lightAssessment =
+                plantAssesssmentService.getLightAssessmentForPlant(
+                        plant.getId()
+                );
+
+        // Lichtbewertung übersetzen
+        String lightStatus = DisplayTexts.text(
+                "suitability",
+                lightAssessment.suitability()
+        );
+
+        // Begründung der Lichtbewertung übersetzen
+        String lightReason = DisplayTexts.text(
+                "reason",
+                lightAssessment.reason()
+        );
+
+        // Lichtinformationen anzeigen
+        lightStatusLabel.setText(
+                DisplayTexts.format(
+                        "ui.main.detail.light",
+                        lightStatus
+                )
+        );
+
+        lightReasonLabel.setText(lightReason);
+
+        // Lichtbewertung farblich darstellen
+        StatusStyles.applySuitability(
+                lightStatusLabel,
+                lightAssessment.suitability()
+        );
+
+        // Temperaturbewertung aus dem Backend holen
+        var temperatureAssessment =
+                plantAssesssmentService.getTemperatureAssessmentForPlant(
+                        plant.getId()
+                );
+
+        // Temperaturbewertung übersetzen
+        String temperatureStatus = DisplayTexts.text(
+                "suitability",
+                temperatureAssessment.suitability()
+        );
+
+        // Begründung der Temperaturbewertung übersetzen
+        String temperatureReason = DisplayTexts.text(
+                "reason",
+                temperatureAssessment.reason()
+        );
+
+        // Temperaturinformationen anzeigen
+        temperatureStatusLabel.setText(
+                DisplayTexts.format(
+                        "ui.main.detail.temperature",
+                        temperatureStatus
+                )
+        );
+
+        temperatureReasonLabel.setText(temperatureReason);
+
+        // Temperaturbewertung farblich darstellen
+        StatusStyles.applySuitability(
+                temperatureStatusLabel,
+                temperatureAssessment.suitability()
         );
     }
+    // Giessstatus und nächstes Giessdatum anzeigen
+    private void showWateringDetails(Plant plant) {
 
-    private void refreshPlants() {
-        plantsByNode.clear();
-        TreeItem<String> root = new TreeItem<>(DisplayTexts.text("ui.main.heading.myPlants"));
-        root.setExpanded(true);
-        Map<String, TreeItem<String>> locationNodes = new HashMap<>();
+        // Giessinformationen der ausgewählten Pflanze suchen
+        var wateringState = plantAssesssmentService
+                .getPlantWateringStateForAllPlants()
+                .results()
+                .stream()
+                .filter(result -> plant.getId().equals(result.plant().getId()))
+                .findFirst();
 
-        for (Location location : locationService.getAllLocations()) {
-            TreeItem<String> locationNode = new TreeItem<>(formatLocation(location));
-            locationNode.setExpanded(true);
-            root.getChildren().add(locationNode);
-            locationNodes.put(location.getId(), locationNode);
+        // Falls keine Giessinformationen vorhanden sind
+        if (wateringState.isEmpty()) {
+            wateringStatusLabel.setText(
+                    DisplayTexts.text("wateringStateReason.UNKNOWN")
+            );
+
+            // Unbekannten Giessstatus grau darstellen
+            StatusStyles.applyWatering(
+                    wateringStatusLabel,
+                    WateringStateReason.UNKNOWN
+            );
+
+            nextWateringLabel.setText("");
+            return;
         }
 
-        for (Plant plant : plantService.getAllPlants()) {
-            String name = plant.getPersonalName();
-            String label = plantSpeciesService.findSpeciesById(plant.getPlantSpeciesId())
-                    .map(species -> name + " (" + species.getName() + ")")
-                    .orElse(name);
+        var result = wateringState.get();
 
-            TreeItem<String> locationNode = locationNodes.get(plant.getLocationId());
-            if (locationNode != null) {
-                var assessment = plantAssesssmentService.getLightAssessmentForPlant(plant.getId());
-                String lightStatus = DisplayTexts.text("suitability", assessment.suitability());
-                String lightReason = DisplayTexts.text("reason", assessment.reason());
+        // Giessstatus anzeigen
+        wateringStatusLabel.setText(
+                DisplayTexts.text("wateringStateReason", result.reason())
+        );
 
-                var temperatureAssessment = plantAssesssmentService.getTemperatureAssessmentForPlant(plant.getId());
-                String temperatureStatus = DisplayTexts.text("suitability", temperatureAssessment.suitability());
-                String temperatureReason = DisplayTexts.text("reason", temperatureAssessment.reason());
+        // Giessstatus farblich darstellen
+        StatusStyles.applyWatering(
+                wateringStatusLabel,
+                result.reason()
+        );
 
-                // Aufbau der Zeile steht in messages*.properties (ui.main.plantLine), {0} bis {4} = diese fünf Werte.
-                TreeItem<String> plantNode = new TreeItem<>(DisplayTexts.format("ui.main.plantLine",
-                        label, lightStatus, lightReason, temperatureStatus, temperatureReason));
-                locationNode.getChildren().add(plantNode);
-                plantsByNode.put(plantNode, plant);
-
-            }
-
+        // Nächstes Giessdatum anzeigen
+        if (result.nextWateringDate() != null) {
+            nextWateringLabel.setText(
+                    DisplayTexts.format(
+                            "ui.main.watering.next",
+                            result.nextWateringDate().format(
+                                    DateTimeFormatter.ofLocalizedDate(
+                                            FormatStyle.MEDIUM
+                                    )
+                            )
+                    )
+            );
+        } else {
+            nextWateringLabel.setText("");
         }
-        plantTreeView.setRoot(root);
-
-    }
-
-    private Plant getSelectedPlant() {
-        TreeItem<String> selectedNode = plantTreeView.getSelectionModel().getSelectedItem();
-        return plantsByNode.get(selectedNode);
     }
 
     private void refreshLocations() {
@@ -204,6 +686,42 @@ public class FxMainController {
                 : location.getLocationName() + " – " + spot;
     }
 
+    /**
+     * Öffnet den Artenkatalog in einem eigenen Fenster.
+     */
+    @FXML
+    private void openSpeciesCatalog() throws IOException {
+
+        // FXML-Datei mit den aktuellen Übersetzungen vorbereiten
+        FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("/fxml/species-catalog-view.fxml"),
+                DisplayTexts.bundle()
+        );
+
+        // Neues Fenster erstellen
+        Stage window = new Stage();
+
+        // Fenstertitel festlegen
+        window.setTitle(DisplayTexts.text("ui.catalog.title"));
+
+        // Hauptfenster als übergeordnetes Fenster festlegen
+        window.initOwner(locationListView.getScene().getWindow());
+
+        // Hauptfenster während der Anzeige des Katalogs sperren
+        window.initModality(Modality.WINDOW_MODAL);
+
+        // FXML laden und die Szene erstellen
+        window.setScene(new Scene(loader.load()));
+
+        // Controller des Artenkatalogs holen
+        SpeciesCatalogController controller = loader.getController();
+
+        // Bestehenden Backend-Service übergeben
+        controller.setServices(plantSpeciesService);
+
+        // Fenster anzeigen
+        window.show();
+    }
 
     @FXML
     private void openLocationDialog() throws IOException {
@@ -303,43 +821,6 @@ public class FxMainController {
         }
         showLocationDialog(location);
     }
-    private void refreshSpeciesList() {
-        speciesListView.getItems().setAll(
-                plantSpeciesService.getAllSpecies().stream()
-                        .map(species -> species.getName()
-                                + " (" + species.getBotanicalName() + ")")
-                        .toList()
-        );
-    }
-
-    /**
-     * Shows a confirmation before replacing the editable catalogue with bundled defaults.
-     * The reset is an agreed extension and has no separate requirement ID in the current specification.
-     * @implNote Related catalogue persistence: SFA-01, NFA-02.
-     */
-    @FXML
-    private void resetSpeciesCatalog() {
-        Alert confirmation = new Alert(
-                Alert.AlertType.CONFIRMATION,
-                DisplayTexts.text("catalog.reset.confirm"),
-                ButtonType.OK,
-                ButtonType.CANCEL
-        );
-        confirmation.setTitle(DisplayTexts.text("catalog.reset.title"));
-        confirmation.setHeaderText(null);
-        if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
-            return;
-        }
-
-        try {
-            plantSpeciesService.resetToDefaultCatalog();
-            refreshSpeciesList();
-            new Alert(Alert.AlertType.INFORMATION,
-                    DisplayTexts.text("catalog.reset.completed")).showAndWait();
-        } catch (RuntimeException failure) {
-            FxExceptionHandler.show(failure);
-        }
-    }
 
     private boolean confirmPlantDeletion(Plant plant) {
         Alert confirmation = new Alert(
@@ -419,12 +900,20 @@ public class FxMainController {
     }
 
     /**
-     * Wählt die Pflanze mit dieser ID unter «Meine Pflanzen» aus.
+     * Wählt eine Pflanze anhand ihrer ID
+     * in der aktuellen Pflanzenliste aus.
      */
     private void selectPlant(String plantId) {
-        for (Map.Entry<TreeItem<String>, Plant> entry : plantsByNode.entrySet()) {
-            if (entry.getValue().getId().equals(plantId)) {
-                plantTreeView.getSelectionModel().select(entry.getKey());
+
+        // Alle angezeigten Pflanzen durchlaufen
+        for (Plant plant : plantListView.getItems()) {
+
+            // Prüfen, ob die Pflanzen-ID übereinstimmt
+            if (plant.getId().equals(plantId)) {
+
+                // Gefundene Pflanze auswählen
+                plantListView.getSelectionModel().select(plant);
+
                 return;
             }
         }

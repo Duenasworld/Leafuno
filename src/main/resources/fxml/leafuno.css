@@ -1,0 +1,454 @@
+/* =========================================
+   Leafuno – Hauptfenster
+   ========================================= */
+
+.root {
+    -fx-background-color: #F4F5F0;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 14px;
+}
+/* =========================================
+   Hauptbereiche – Panels
+   ========================================= */
+
+.panel {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 16px;
+
+    -fx-border-color: #E2E6DC;
+    -fx-border-width: 1px;
+    -fx-border-radius: 16px;
+
+    -fx-padding: 16px;
+}
+/* =========================================
+   Kopfbereich
+   ========================================= */
+
+.header {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 16px;
+    -fx-border-color: #E2E6DC;
+    -fx-border-radius: 16px;
+    -fx-border-width: 1px;
+    -fx-padding: 14px 20px;
+}
+
+/* Leafuno Schriftzug */
+
+.app-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1C2B24;
+}
+/* =========================================
+   Hauptbutton
+   ========================================= */
+
+.button-primary {
+    -fx-background-color: #2F6B4F;
+    -fx-background-radius: 10px;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 10px 16px;
+    -fx-min-height: 40px;
+    -fx-cursor: hand;
+}
+
+.button-primary:hover {
+    -fx-background-color: #245640;
+}
+
+.button-primary:pressed {
+    -fx-background-color: #1E4A36;
+}
+
+.button-primary:disabled {
+    -fx-opacity: 0.45;
+}
+/* =========================================
+   Nebenbutton
+   ========================================= */
+
+.button-secondary {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+    -fx-border-color: #CBD2C4;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-text-fill: #1C2B24;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 10px 16px;
+    -fx-min-height: 40px;
+    -fx-cursor: hand;
+}
+
+.button-secondary:hover {
+    -fx-background-color: #F4F5F0;
+}
+
+.button-secondary:pressed {
+    -fx-background-color: #E2E6DC;
+}
+
+.button-secondary:disabled {
+    -fx-opacity: 0.45;
+}
+.button-primary:focused,
+.button-secondary:focused {
+    -fx-effect: dropshadow(gaussian, #79A98C, 5, 0.5, 0, 0);
+}
+/* =========================================
+   Leafuno – Branding und Logo
+   ========================================= */
+
+/* Grüner Hintergrundkreis */
+
+.logo-circle {
+    -fx-fill: #41775D;
+}
+
+/* Weisse Leafuno-Bildmarke */
+
+.logo-mark {
+    -fx-fill: #FFFFFF;
+}
+/* =========================================
+   Überschriften der Hauptbereiche
+   ========================================= */
+
+.panel-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1C2B24;
+}
+
+/* Überschriften innerhalb eines Bereichs */
+
+.section-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #285943;
+}
+
+/* =========================================
+   Standortliste
+   ========================================= */
+
+#locationListView {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+/* Einzelne Standorte */
+
+#locationListView .list-cell {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10px;
+    -fx-background-insets: 2px 0px;
+
+    -fx-border-color: transparent;
+    -fx-border-radius: 10px;
+    -fx-border-insets: 2px 0px;
+    -fx-border-width: 1px;
+
+    -fx-text-fill: #1C2B24;
+    -fx-font-size: 14px;
+    -fx-padding: 12px;
+}
+
+/* Maus über einem Standort */
+
+#locationListView .list-cell:filled:hover {
+    -fx-background-color: #F4F5F0;
+    -fx-cursor: hand;
+}
+
+/* Ausgewählter Standort */
+
+#locationListView .list-cell:filled:selected {
+    -fx-background-color: #E8F0E9;
+    -fx-border-color: #BFD3C4;
+    -fx-text-fill: #285943;
+    -fx-font-weight: bold;
+}
+
+/* Tastaturfokus */
+
+#locationListView:focused .list-cell:filled:focused {
+    -fx-border-color: #41775D;
+}
+/* =========================================
+   Löschbutton
+   ========================================= */
+
+.button-danger {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+
+    -fx-border-color: #E8BDBD;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+
+    -fx-text-fill: #A1261B;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+
+    -fx-padding: 10px 12px;
+    -fx-min-height: 40px;
+    -fx-cursor: hand;
+}
+
+.button-danger:hover {
+    -fx-background-color: #FDE4E1;
+}
+
+.button-danger:pressed {
+    -fx-background-color: #F5C8C4;
+}
+
+.button-danger:disabled {
+    -fx-opacity: 0.45;
+}
+
+.button-danger:focused {
+    -fx-effect: dropshadow(gaussian, #E8BDBD, 5, 0.5, 0, 0);
+}
+
+/* =========================================
+   Pflanzenliste – Hauptbereich
+   ========================================= */
+
+#plantListView {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+/* Einzelne Listenzellen */
+
+#plantListView .list-cell {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 6px 2px;
+    -fx-text-fill: #1C2B24;
+}
+/* Maus über einer Listenzelle */
+
+
+#plantListView .list-cell:filled:hover {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+}
+
+/* Ausgewählte Listenzelle */
+
+#plantListView .list-cell:filled:selected {
+    -fx-background-color: transparent;
+}
+
+/* Tastaturfokus direkt auf der Pflanzenkarte */
+
+#plantListView:focused .list-cell:filled:focused .plant-card {
+    -fx-border-color: #2F6B4F;
+    -fx-border-width: 2px;
+}
+
+/* Leere Listenzellen */
+
+#plantListView .list-cell:empty {
+    -fx-background-color: transparent;
+}
+/* =========================================
+   Pflanzenkarten
+   ========================================= */
+
+.plant-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 14px;
+
+    -fx-border-color: #E2E6DC;
+    -fx-border-radius: 14px;
+    -fx-border-width: 1px;
+
+    -fx-padding: 16px;
+    -fx-spacing: 6px;
+}
+
+/* Maus über einer Pflanzenkarte */
+
+#plantListView .list-cell:filled:hover .plant-card {
+    -fx-border-color: #9DB8A6;
+    -fx-background-color: #F7F8F4;
+}
+
+/* Ausgewählte Pflanzenkarte */
+
+#plantListView .list-cell:filled:selected .plant-card {
+    -fx-background-color: #E8F0E9;
+    -fx-border-color: #2F6B4F;
+}
+
+/* Pflanzenname */
+
+.plant-name {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1C2B24;
+}
+
+/* Pflanzenart */
+
+.plant-species {
+    -fx-font-size: 14px;
+    -fx-text-fill: #5D6B62;
+}
+
+/* Standort der Pflanze */
+
+.plant-location {
+    -fx-font-size: 13px;
+    -fx-text-fill: #5D6B62;
+}
+
+/* Nächstes Giessdatum */
+
+.plant-watering-date {
+    -fx-font-size: 13px;
+    -fx-text-fill: #5D6B62;
+}
+/* =========================================
+   Statusanzeigen – Grundgestaltung
+   ========================================= */
+
+.plant-watering-status,
+.assessment-status {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 99px;
+    -fx-padding: 5px 12px;
+    -fx-alignment: center;
+}
+/* Grün – Alles in Ordnung */
+
+.status-ok {
+    -fx-background-color: #E3F1E7;
+    -fx-text-fill: #1E6B3A;
+}
+
+/* Blau – Bald giessen */
+
+.status-info {
+    -fx-background-color: #E2ECFA;
+    -fx-text-fill: #1F4E8C;
+}
+
+/* Orange – Heute giessen */
+
+.status-warn {
+    -fx-background-color: #FFF0D2;
+    -fx-text-fill: #8A5300;
+}
+
+/* Rot – Überfällig */
+
+.status-bad {
+    -fx-background-color: #FDE4E1;
+    -fx-text-fill: #A1261B;
+}
+
+/* Grau – Unbekannter Status */
+
+.status-na {
+    -fx-background-color: #ECEDEA;
+    -fx-text-fill: #54584F;
+}
+/* =========================================
+   Detailbereich – ScrollPane
+   ========================================= */
+
+.detail-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.detail-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.detail-scroll:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+}
+/* =========================================
+   Detailbereich – Pflanzeninformationen
+   ========================================= */
+
+.detail-plant-name {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1F2D26;
+}
+
+.detail-plant-species {
+    -fx-font-size: 14px;
+    -fx-text-fill: #52645A;
+}
+
+.detail-plant-location {
+    -fx-font-size: 13px;
+    -fx-text-fill: #64756A;
+}
+/* =========================================
+   Plus-Symbol – Pflanze hinzufügen
+   ========================================= */
+
+.button-plus-icon {
+    -fx-fill: #FFFFFF;
+}
+/* =========================================
+   Suchfeld im Kopfbereich
+   ========================================= */
+
+.plant-search {
+    -fx-background-color: #F7F8F4;
+    -fx-background-radius: 12px;
+
+    -fx-border-color: #D5DFD1;
+    -fx-border-radius: 12px;
+    -fx-border-width: 1px;
+
+    -fx-padding: 10px 16px;
+    -fx-font-size: 14px;
+
+    -fx-text-fill: #1C2B24;
+    -fx-prompt-text-fill: #64756A;
+}
+
+.plant-search:hover {
+    -fx-border-color: #9DB8A6;
+}
+
+.plant-search:focused {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #2F6B4F;
+}
+/* =========================================
+   Leere Pflanzenliste und Suchergebnisse
+   ========================================= */
+
+.empty-message {
+    -fx-font-size: 16px;
+    -fx-text-fill: #64756A;
+    -fx-font-weight: normal;
+    -fx-padding: 20px;
+    -fx-alignment: center;
+    -fx-text-alignment: center;
+}

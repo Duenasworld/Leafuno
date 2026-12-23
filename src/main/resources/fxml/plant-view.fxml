@@ -6,10 +6,18 @@
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.control.Button?>
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.TreeView?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.control.TextField?>
 
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
+            stylesheets="@leafuno.css"
             fx:controller="com.duenasworld.leafuno.presentation.fx.FxMainController">
 
 
@@ -21,35 +29,104 @@
     <!-- Kopfzeile mit allgemeinen Aktionen -->
     <top>
 
-        <FlowPane hgap="10" vgap="8" alignment="CENTER_LEFT">
+        <HBox alignment="CENTER_LEFT"
+              spacing="12"
+              styleClass="header">
 
-            <padding>
+            <!-- Abstand zwischen Kopfbereich und Hauptbereich -->
+            <BorderPane.margin>
                 <Insets bottom="12"/>
-            </padding>
+            </BorderPane.margin>
 
-            <Label text="Leafuno"/>
+            <!-- Leafuno Logo und Anwendungstitel -->
+            <Label text="Leafuno"
+                   styleClass="app-title"
+                   graphicTextGap="10">
 
+                <graphic>
+                    <Group>
+
+                        <!-- Grüner Kreis -->
+                        <Circle centerX="16"
+                                centerY="16"
+                                radius="16"
+                                styleClass="logo-circle"/>
+
+                        <!-- Original Leafuno Bildmarke nachgezeichnet -->
+                        <SVGPath styleClass="logo-mark"
+                                 fillRule="EVEN_ODD"
+                                 content="
+                        M16 7.2
+                        C14.24 10.96 10.08 12.72 9.6 17.44
+                        C9.36 19.76 10.64 22 12.56 23.2
+                        C11.28 21.12 12.16 19.2 14.48 18
+                        C16.08 17.2 17.6 16.8 18.4 14.4
+                        C19.36 11.28 16.96 9.2 16 7.2 Z
+
+                        M11.36 20.4
+                        C10.4 16.16 14.72 14.64 16.08 11.76
+                        C15.36 14.8 11.52 16.16 11.36 20.4 Z
+
+                        M19.64 12.36
+                        C20.88 15.52 19.04 17.04 16.4 18.4
+                        C13.2 20.08 12.96 22.96 14.48 24.32
+                        C15.52 25.2 19.44 25.12 21.44 21.6
+                        C23.28 18.4 22.32 15.12 19.64 12.36 Z
+
+                        M14.48 24.32
+                        C15.6 20.64 18.72 22 20.56 18.4
+                        C19.36 22.08 16.32 21.28 14.48 24.32 Z"/>
+
+                    </Group>
+                </graphic>
+
+            </Label>
+
+            <!-- Suchfeld für Pflanzen, Pflanzenarten und Standorte -->
+            <TextField fx:id="plantSearchField"
+                       promptText="%ui.main.search.prompt"
+                       styleClass="plant-search"
+                       HBox.hgrow="ALWAYS"
+                       minWidth="120"
+                       maxWidth="Infinity"/>
+
+            <!-- Artenkatalog öffnen -->
+            <Button text="%ui.main.button.speciesCatalog"
+                    onAction="#openSpeciesCatalog"
+                    styleClass="button-secondary"/>
+
+            <!-- Neue Pflanze hinzufügen -->
             <Button text="%ui.main.button.addPlant"
-                    onAction="#openPlantDialog"/>
+                    styleClass="button-primary"
+                    onAction="#openPlantDialog"
+                    graphicTextGap="8">
 
-            <Button fx:id="resetSpeciesCatalogButton"
-                    onAction="#resetSpeciesCatalog"/>
+                <graphic>
+                    <SVGPath content="M7 0 H9 V7 H16 V9 H9 V16 H7 V9 H0 V7 H7 Z"
+                             styleClass="button-plus-icon"/>
+                </graphic>
 
-        </FlowPane>
+            </Button>
+
+        </HBox>
 
     </top>
 
     <!-- LINKS: Standortverwaltung und Artenkatalog -->
     <left>
-
-        <VBox spacing="8" prefWidth="240">
-
-            <padding>
-                <Insets right="12"/>
-            </padding>
+        <VBox styleClass="panel"
+              spacing="8"
+              prefWidth="230">
 
             <!-- Überschrift Standorte -->
-            <Label text="%ui.main.heading.locations"/>
+            <Label text="%ui.main.heading.locations"
+                   styleClass="panel-title"/>
+
+            <!-- Alle Pflanzen unabhängig vom Standort anzeigen -->
+            <Button text="%ui.main.button.allPlants"
+                    onAction="#showAllPlants"
+                    styleClass="button-secondary"
+                    maxWidth="Infinity"/>
 
             <!-- Liste aller Standorte -->
             <ListView fx:id="locationListView"
@@ -57,81 +134,184 @@
 
             <!-- Standort hinzufügen -->
             <Button text="%ui.main.button.addLocation"
-                    onAction="#openLocationDialog"/>
+                    onAction="#openLocationDialog"
+                    styleClass="button-primary"
+                    maxWidth="Infinity"/>
 
             <!-- Standort bearbeiten -->
             <Button text="%ui.main.button.editLocation"
-                    onAction="#editSelectedLocation"/>
+                    onAction="#editSelectedLocation"
+                    styleClass="button-secondary"
+                    maxWidth="Infinity"/>
 
             <!-- Standort löschen -->
             <Button fx:id="deleteLocationButton"
                     text="%ui.main.button.deleteLocation"
                     disable="true"
-                    onAction="#deleteSelectedLocation"/>
-
-            <!-- Vorübergehender Artenkatalog -->
-            <Label text="%ui.main.heading.catalog"
-                   wrapText="true"/>
-
-            <Label fx:id="speciesSelectionLabel"
-                   text="%ui.main.hint.chooseSpecies"
-                   wrapText="true"/>
-
-            <ListView fx:id="speciesListView"
-                      prefHeight="130"
-                      VBox.vgrow="ALWAYS"/>
+                    onAction="#deleteSelectedLocation"
+                    styleClass="button-danger"
+                    maxWidth="Infinity"/>
 
         </VBox>
-
     </left>
-    <!-- MITTE: Übersicht meiner Pflanzen -->
+    <!-- MITTE: Pflanzen des ausgewählten Standorts -->
     <center>
 
-        <VBox spacing="8" minWidth="0">
+        <VBox styleClass="panel"
+              spacing="8">
 
-            <!-- Überschrift -->
-            <Label text="%ui.main.heading.myPlants"/>
+            <BorderPane.margin>
+                <Insets left="12" right="12"/>
+            </BorderPane.margin>
 
-            <!-- Pflanzen nach Standort gruppiert -->
-            <TreeView fx:id="plantTreeView"
-                      showRoot="false"
+            <!-- Dynamische Überschrift -->
+            <Label fx:id="plantListHeading"
+                   text="%ui.main.heading.myPlants"
+                   styleClass="panel-title"/>
+
+            <!-- Liste der Pflanzen -->
+            <ListView fx:id="plantListView"
                       minWidth="0"
                       VBox.vgrow="ALWAYS"/>
 
         </VBox>
 
     </center>
-    <!-- RECHTS: Pflanzendetails und Aktionen -->
-    <right>
 
-        <VBox spacing="8" prefWidth="240">
+    <!-- RECHTS: Detailinformationen der ausgewählten Pflanze -->
+    <right>
+        <VBox styleClass="panel"
+              spacing="10"
+              prefWidth="310">
 
             <padding>
                 <Insets left="12"/>
             </padding>
 
-            <!-- Informationen zum letzten Giessdatum -->
-            <Label fx:id="wateringDetailsLabel"
-                   text="%ui.main.hint.choosePlantForWatering"
-                   wrapText="true"/>
+            <!-- Überschrift -->
+            <Label text="%ui.main.heading.details"
+                   styleClass="panel-title"/>
 
-            <!-- Ausgewählte Pflanze als gegossen markieren -->
-            <Button fx:id="wateredButton"
-                    text="%ui.main.button.watered"
-                    disable="true"
-                    onAction="#markSelectedPlantWatered"/>
+            <!-- Scrollbarer Detailbereich -->
+            <ScrollPane styleClass="detail-scroll"
+                        fitToWidth="true"
+                        hbarPolicy="NEVER"
+                        VBox.vgrow="ALWAYS">
 
-            <!-- Ausgewählte Pflanze bearbeiten -->
-            <Button text="%ui.main.button.editPlant"
-                    onAction="#editSelectedPlant"/>
+                <content>
 
-            <!-- Ausgewählte Pflanze löschen -->
-            <Button text="%ui.main.button.deletePlant"
-                    onAction="#deleteSelectedPlant"/>
+                    <VBox spacing="8">
+
+                        <padding>
+                            <Insets top="4" right="8"
+                                    bottom="4" left="4"/>
+                        </padding>
+
+                        <!-- Allgemeine Pflanzeninformationen -->
+
+                        <!-- Pflanzenname -->
+                        <Label fx:id="detailNameLabel"
+                               styleClass="detail-plant-name"
+                               wrapText="true"/>
+
+                        <!-- Pflanzenart -->
+                        <Label fx:id="detailSpeciesLabel"
+                               styleClass="detail-plant-species"
+                               wrapText="true"/>
+
+                        <!-- Standort -->
+                        <Label fx:id="detailLocationLabel"
+                               styleClass="detail-plant-location"
+                               wrapText="true"/>
+
+                        <Separator/>
+
+                        <!-- Giessinformationen -->
+                        <Label text="%ui.main.heading.watering"
+                               styleClass="section-title"/>
+
+                        <!-- Aktueller Giessstatus -->
+                        <Label fx:id="wateringStatusLabel"
+                               styleClass="plant-watering-status"
+                               wrapText="true"/>
+
+                        <!-- Letztes Giessdatum -->
+                        <Label fx:id="wateringDetailsLabel"
+                               text="%ui.main.hint.choosePlantDetails"
+                               wrapText="true"/>
+
+                        <!-- Nächstes Giessdatum -->
+                        <Label fx:id="nextWateringLabel"
+                               wrapText="true"/>
+
+                        <!-- Pflanze als gegossen markieren -->
+                        <Button fx:id="wateredButton"
+                                text="%ui.main.button.watered"
+                                styleClass="button-primary"
+                                disable="true"
+                                onAction="#markSelectedPlantWatered"
+                                maxWidth="Infinity"/>
+
+                        <Separator/>
+
+                        <!-- Bewertung des Standorts -->
+                        <Label text="%ui.main.heading.assessment"
+                               styleClass="section-title"
+                               wrapText="true"/>
+
+                        <!-- Lichtbewertung -->
+                        <Label fx:id="lightStatusLabel"
+                               styleClass="assessment-status"
+                               wrapText="true"/>
+
+                        <!-- Begründung der Lichtbewertung -->
+                        <Label fx:id="lightReasonLabel"
+                               wrapText="true"/>
+
+                        <!-- Temperaturbewertung -->
+                        <Label fx:id="temperatureStatusLabel"
+                               styleClass="assessment-status"
+                               wrapText="true"/>
+
+                        <!-- Begründung der Temperaturbewertung -->
+                        <Label fx:id="temperatureReasonLabel"
+                               wrapText="true"/>
+
+                    </VBox>
+
+                </content>
+
+            </ScrollPane>
+
+            <!-- Aktionen zur ausgewählten Pflanze -->
+            <Separator/>
+
+            <Button fx:id="editPlantButton"
+                    text="%ui.main.button.editPlant"
+                    styleClass="button-secondary"
+                    onAction="#editSelectedPlant"
+                    maxWidth="Infinity"/>
+
+            <Button fx:id="deletePlantButton"
+                    text="%ui.main.button.deletePlant"
+                    styleClass="button-danger"
+                    onAction="#deleteSelectedPlant"
+                    maxWidth="Infinity"/>
 
         </VBox>
 
     </right>
+
+    <!-- UNTEN: Warnmeldungen beim Laden der Daten -->
+    <bottom>
+
+        <Label fx:id="statusLabel"
+               wrapText="true"
+               visible="false"
+               managed="false"/>
+
+    </bottom>
+
 </BorderPane>
 
 

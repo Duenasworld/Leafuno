@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.duenasworld.leafuno.presentation.fx.SpeciesCatalogController"
+            prefWidth="1000"
+            prefHeight="700">
+
+    <!-- Allgemeiner Abstand zum Fensterrand -->
+    <padding>
+        <Insets top="16" right="16" bottom="16" left="16"/>
+    </padding>
+
+    <!-- OBEN: Überschrift und Katalogverwaltung -->
+    <top>
+
+        <HBox spacing="12" alignment="CENTER_LEFT">
+
+            <padding>
+                <Insets bottom="16"/>
+            </padding>
+
+            <Label text="%ui.catalog.title"/>
+
+            <Button fx:id="resetSpeciesCatalogButton"
+                    text="%catalog.reset.button"
+                    onAction="#resetSpeciesCatalog"/>
+
+        </HBox>
+
+    </top>
+
+    <!-- LINKS: Liste aller Pflanzenarten -->
+    <left>
+
+        <VBox spacing="10" prefWidth="300">
+
+            <padding>
+                <Insets right="16"/>
+            </padding>
+
+            <ListView fx:id="speciesListView"
+                      VBox.vgrow="ALWAYS"/>
+
+        </VBox>
+
+    </left>
+
+    <!-- MITTE: Detailinformationen der Pflanzenart -->
+    <center>
+
+        <ScrollPane fitToWidth="true">
+
+            <content>
+
+                <VBox spacing="12">
+
+                    <padding>
+                        <Insets top="16" right="16"
+                                bottom="16" left="16"/>
+                    </padding>
+
+                    <!-- Name der Pflanzenart -->
+                    <Label fx:id="speciesNameLabel"
+                           text="%ui.catalog.hint.choose"
+                           wrapText="true"/>
+
+                    <!-- Botanischer Name -->
+                    <Label fx:id="botanicalNameLabel"
+                           wrapText="true"/>
+
+                    <!-- Pflanzenfamilie -->
+                    <Label fx:id="familyLabel"
+                           wrapText="true"/>
+
+                    <!-- Synonyme -->
+                    <Label fx:id="synonymsLabel"
+                           wrapText="true"/>
+
+                    <!-- Lichtbedarf -->
+                    <Label fx:id="lightLevelLabel"
+                           wrapText="true"/>
+
+                    <!-- Temperaturbedarf -->
+                    <Label fx:id="temperatureLevelLabel"
+                           wrapText="true"/>
+
+                    <!-- Idealer Standort -->
+                    <Label fx:id="idealLocationLabel"
+                           wrapText="true"/>
+
+                    <!-- Bevorzugter Temperaturbereich -->
+                    <Label fx:id="temperatureRangeLabel"
+                           wrapText="true"/>
+
+                    <!-- Giessintervall -->
+                    <Label fx:id="wateringIntervalLabel"
+                           wrapText="true"/>
+
+                    <!-- Praktische Giesshinweise -->
+                    <Label fx:id="wateringPracticeLabel"
+                           wrapText="true"/>
+
+                    <!-- Prüfung vor dem Giessen -->
+                    <Label fx:id="wateringCheckLabel"
+                           wrapText="true"/>
+
+                    <!-- Pflegehinweise -->
+                    <Label fx:id="careNoteLabel"
+                           wrapText="true"/>
+
+                    <!-- Quellen -->
+                    <Label fx:id="sourcesLabel"
+                           wrapText="true"/>
+
+                </VBox>
+
+            </content>
+
+        </ScrollPane>
+
+    </center>
+
+</BorderPane>
