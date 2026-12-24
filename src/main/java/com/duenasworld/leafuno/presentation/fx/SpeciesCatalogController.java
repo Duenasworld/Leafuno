@@ -2,7 +2,6 @@ package com.duenasworld.leafuno.presentation.fx;
 
 import com.duenasworld.leafuno.domain.model.PlantSpecies;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ListCell;
@@ -28,10 +27,6 @@ public class SpeciesCatalogController {
     // Liste aller Pflanzenarten
     @FXML
     private ListView<PlantSpecies> speciesListView;
-
-    // Button zum Zurücksetzen des Artenkatalogs
-    @FXML
-    private Button resetSpeciesCatalogButton;
 
     // Name der Pflanzenart
     @FXML
@@ -93,7 +88,7 @@ public class SpeciesCatalogController {
     private void initialize() {
 
         // Bestimmt die Darstellung einer einzelnen Pflanzenart
-        speciesListView.setCellFactory(list -> new ListCell<>() {
+        speciesListView.setCellFactory(_ -> new ListCell<>() {
 
             @Override
             protected void updateItem(PlantSpecies species, boolean empty) {
@@ -116,11 +111,7 @@ public class SpeciesCatalogController {
         // Reagiert auf die Auswahl einer Pflanzenart
         speciesListView.getSelectionModel()
                 .selectedItemProperty()
-                .addListener((observable, oldSpecies, newSpecies) -> {
-
-                    showSpeciesDetails(newSpecies);
-
-                });
+                .addListener((_, _, newSpecies) -> showSpeciesDetails(newSpecies));
     }
 
     /**

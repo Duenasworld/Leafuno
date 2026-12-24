@@ -31,10 +31,7 @@ public class FxApplication extends Application {
     @Override
     public void start(Stage stage) throws Exception {
 
-/**
- * Das Schliessen des Startdialogs soll die App nicht beenden.
- */
-
+        // Das Schliessen des Startdialogs soll die App nicht beenden.
         Platform.setImplicitExit(false);
 
         UserSettingsFile settingsFile = new UserSettingsFile();
