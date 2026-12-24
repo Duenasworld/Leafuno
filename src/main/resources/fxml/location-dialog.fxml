@@ -11,25 +11,33 @@
 <VBox xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.duenasworld.leafuno.presentation.fx.LocationDialogController"
-      spacing="6" prefWidth="420">
-
+      stylesheets="@leafuno.css"
+      styleClass="location-dialog"
+      spacing="8" prefWidth="460">
 
     <padding>
 
         <Insets top="16" right="16" bottom="16" left="16"/>
 
     </padding>
-
-    <Label text="%ui.location.label.name"/>
+    <!-- Standortname -->
+    <Label text="%ui.location.label.name"
+           styleClass="section-title"/>
     <TextField fx:id="locationNameField" promptText="%ui.location.prompt.name"/>
 
-    <Label text="%ui.location.label.spot"/>
+    <!-- Platzbezeichnung -->
+    <Label text="%ui.location.label.spot"
+           styleClass="section-title"/>
     <TextField fx:id="spotNameField" promptText="%ui.location.prompt.spot"/>
 
-    <Label text="%ui.location.label.lightLevel"/>
+    <!-- Lichtverhältnisse -->
+    <Label text="%ui.location.label.lightLevel"
+           styleClass="section-title"/>
     <ComboBox fx:id="lightLevelBox" promptText="%ui.location.prompt.lightLevel" maxWidth="Infinity"/>
 
-    <Label text="%ui.location.label.temperatureLevel"/>
+    <!-- Temperatur-->
+    <Label text="%ui.location.label.temperatureLevel"
+           styleClass="section-title"/>
     <ComboBox fx:id="temperatureLevelBox" promptText="%ui.location.prompt.temperatureLevel" maxWidth="Infinity"/>
 
     <HBox spacing="12" alignment="CENTER_RIGHT">
@@ -38,8 +46,16 @@
             <Insets top="10"/>
         </padding>
 
-        <Button text="%ui.common.cancel" onAction="#cancel"/>
-        <Button fx:id="saveLocationButton" text="%ui.common.add" onAction="#saveLocation"/>
+        <!-- Dialog ohne Speichern schliessen -->
+        <Button text="%ui.common.cancel"
+                styleClass="button-secondary"
+                onAction="#cancel"/>
+
+        <!-- Standort hinzufügen oder Änderungen speichern -->
+        <Button fx:id="saveLocationButton"
+                text="%ui.common.add"
+                styleClass="button-primary"
+                onAction="#saveLocation"/>
 
     </HBox>
 

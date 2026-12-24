@@ -11,6 +11,9 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
 import java.io.IOException;
+import javafx.collections.ListChangeListener;
+import javafx.scene.control.DialogPane;
+import javafx.stage.Window;
 
 /**
  * FxApplication – der Regisseur - Das eigentliche Fenster. Sie erbt von Application und steuert den
@@ -41,6 +44,33 @@ public class FxApplication extends Application {
                 Platform.exit();
                 return;
             }
+        }
+
+        // Gemeinsames Leafuno-Design für JavaFX-Dialogfenster
+        var css = getClass().getResource("/fxml/leafuno.css");
+
+        if (css != null) {
+
+            String url = css.toExternalForm();
+
+            // Neu geöffnete Fenster erkennen
+            Window.getWindows().addListener(
+                    (ListChangeListener<Window>) change -> {
+
+                        while (change.next()) {
+
+                            for (Window window : change.getAddedSubList()) {
+
+                                // CSS nur auf Dialogfenster anwenden
+                                if (window.getScene() != null
+                                        && window.getScene().getRoot() instanceof DialogPane pane
+                                        && !pane.getStylesheets().contains(url)) {
+
+                                    pane.getStylesheets().add(url);
+                                }
+                            }
+                        }
+                    });
         }
 
         // Erst jetzt starten: Spring liest dabei die gespeicherten Einstellungen.

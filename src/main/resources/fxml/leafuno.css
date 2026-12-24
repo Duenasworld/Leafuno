@@ -452,3 +452,310 @@
     -fx-alignment: center;
     -fx-text-alignment: center;
 }
+/* =========================================
+   Pflanzendialog – Eingabefelder
+   ========================================= */
+
+.plant-dialog #personalNameField,
+.plant-dialog .combo-box,
+.plant-dialog .date-picker,
+.plant-dialog .text-area {
+
+    -fx-background-color: #F7F8F5;
+    -fx-background-radius: 9px;
+
+    -fx-border-color: #CBD2C4;
+    -fx-border-radius: 9px;
+    -fx-border-width: 1px;
+
+    -fx-min-height: 36px;
+    -fx-prompt-text-fill: #586B60;
+}
+
+
+/* Persönlicher Pflanzenname */
+
+.plant-dialog #personalNameField {
+    -fx-padding: 7px 10px;
+}
+
+
+/* Hintergrund der inneren Eingabebereiche */
+
+.plant-dialog .text-area .content,
+.plant-dialog .date-picker > .text-field,
+.plant-dialog .date-picker > .arrow-button {
+
+    -fx-background-color: transparent;
+}
+
+
+/* Kalendersymbol */
+
+.plant-dialog .date-picker > .arrow-button > .arrow {
+    -fx-background-color: #2F6B4F;
+}
+
+
+/* =========================================
+   Pflanzendialog – Aktives Eingabefeld
+   ========================================= */
+
+.plant-dialog #personalNameField:focused,
+.plant-dialog .combo-box:focused,
+.plant-dialog .date-picker:focused,
+.plant-dialog .text-area:focused {
+
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #2F6B4F;
+
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(47, 107, 79, 0.22),
+            5, 0, 0, 0
+    );
+}
+/* Pflanzendialog – Hintergrund des Notizfeldes */
+
+.plant-dialog .text-area .scroll-pane,
+.plant-dialog .text-area .scroll-pane .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+}
+
+.plant-dialog .text-area .content {
+    -fx-background-color: transparent;
+    -fx-background-radius: 9px;
+}
+/* =========================================
+   Standortdialog – Eingabefelder
+   ========================================= */
+
+.location-dialog .text-field,
+.location-dialog .combo-box {
+
+    -fx-background-color: #F7F8F5;
+    -fx-background-radius: 9px;
+
+    -fx-border-color: #CBD2C4;
+    -fx-border-radius: 9px;
+    -fx-border-width: 1px;
+
+    -fx-min-height: 36px;
+    -fx-prompt-text-fill: #586B60;
+}
+
+
+/* Innenabstand der Textfelder */
+
+.location-dialog .text-field {
+    -fx-padding: 7px 10px;
+}
+
+
+/* =========================================
+   Standortdialog – Aktives Eingabefeld
+   ========================================= */
+
+.location-dialog .text-field:focused,
+.location-dialog .combo-box:focused {
+
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #2F6B4F;
+
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(47, 107, 79, 0.22),
+            5, 0, 0, 0
+    );
+}
+/* =========================================
+   Artenkatalog – Pflanzenartenliste
+   ========================================= */
+
+.species-list {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+
+/* Fokusrahmen der Liste */
+
+.species-list:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+}
+
+
+/* Einzelne Pflanzenarten */
+
+.species-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10px;
+
+    -fx-text-fill: #1C2B24;
+    -fx-font-size: 14px;
+
+    -fx-padding: 12px;
+    -fx-cursor: hand;
+
+    -fx-wrap-text: true;
+}
+
+
+/* Mauszeiger über einer Pflanzenart */
+
+.species-list .list-cell:filled:hover {
+    -fx-background-color: #F4F5F0;
+}
+
+
+/* Ausgewählte Pflanzenart */
+
+.species-list .list-cell:filled:selected {
+    -fx-background-color: #E7F0EA;
+    -fx-background-radius: 10px;
+
+    -fx-text-fill: #245640;
+    -fx-font-weight: bold;
+
+    -fx-border-color: #B8D3C1;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+}
+
+
+/* Leere Listeneinträge */
+
+.species-list .list-cell:empty {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-cursor: default;
+}
+/* =========================================
+   Startdialog – Eingabefelder
+   ========================================= */
+
+.start-dialog .text-field {
+
+    -fx-background-color: #F7F8F5;
+    -fx-background-radius: 9px;
+
+    -fx-border-color: #CBD2C4;
+    -fx-border-radius: 9px;
+    -fx-border-width: 1px;
+
+    -fx-min-height: 40px;
+    -fx-padding: 7px 10px;
+
+    -fx-prompt-text-fill: #586B60;
+}
+
+
+/* Aktives Eingabefeld */
+
+.start-dialog .text-field:focused {
+
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #2F6B4F;
+
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(47, 107, 79, 0.22),
+            5, 0, 0, 0
+    );
+}
+
+
+/* =========================================
+   Startdialog – Hinweistext
+   ========================================= */
+
+.start-hint {
+
+    -fx-font-size: 13px;
+    -fx-text-fill: #64756A;
+    -fx-padding: 0 4px 4px 4px;
+}
+/* =========================================
+   Leafuno – Dialogmeldungen
+   ========================================= */
+
+.dialog-pane {
+    -fx-background-color: #F4F5F0;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 14px;
+}
+
+
+/* Kopfbereich der Meldung */
+
+.dialog-pane .header-panel {
+    -fx-background-color: #FFFFFF;
+    -fx-padding: 16px;
+}
+
+
+/* Überschrift */
+
+.dialog-pane .header-panel .label {
+    -fx-text-fill: #245640;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+
+/* Meldungstext */
+
+.dialog-pane .content.label {
+    -fx-text-fill: #1C2B24;
+    -fx-padding: 16px;
+}
+
+
+/* Buttons */
+
+.dialog-pane .button {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+
+    -fx-border-color: #CBD2C4;
+    -fx-border-radius: 10px;
+
+    -fx-text-fill: #1C2B24;
+    -fx-font-weight: bold;
+
+    -fx-padding: 10px 16px;
+    -fx-min-height: 40px;
+    -fx-cursor: hand;
+}
+
+
+/* Hauptbutton */
+
+.dialog-pane .button:default {
+    -fx-background-color: #2F6B4F;
+    -fx-border-color: #2F6B4F;
+    -fx-text-fill: #FFFFFF;
+}
+
+
+/* Mauszeiger über Hauptbutton */
+
+.dialog-pane .button:default:hover {
+    -fx-background-color: #245640;
+    -fx-border-color: #245640;
+}
+
+
+/* Mauszeiger über Nebenbutton */
+
+.dialog-pane .button:hover {
+    -fx-background-color: #E7F0EA;
+}
+
+.dialog-pane .button:default:hover {
+    -fx-background-color: #245640;
+}

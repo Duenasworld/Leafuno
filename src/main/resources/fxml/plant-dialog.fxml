@@ -12,29 +12,58 @@
 
 <VBox xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.duenasworld.leafuno.presentation.fx.PlantDialogController"
-      spacing="6" prefWidth="420">
+      stylesheets="@leafuno.css"
+      styleClass="plant-dialog"
+      spacing="8" prefWidth="460">
 
     <padding>
         <Insets top="16" right="16" bottom="16" left="16"/>
     </padding>
-
-    <Label text="%ui.plant.label.name"/>
+    <!-- Pflanzenname-->
+    <Label text="%ui.plant.label.name"
+           styleClass="section-title"/>
     <TextField fx:id="personalNameField" promptText="%ui.plant.prompt.name"/>
-    <Label text="%ui.plant.label.species"/>
+
+    <!-- Pflanzenart-->
+    <Label text="%ui.plant.label.species"
+           styleClass="section-title"/>
     <ComboBox fx:id="speciesBox" promptText="%ui.plant.prompt.species" maxWidth="Infinity"/>
-    <Label text="%ui.plant.label.location"/>
+
+    <!-- Standort-->
+    <Label text="%ui.plant.label.location"
+           styleClass="section-title"/>
     <ComboBox fx:id="locationBox" promptText="%ui.plant.prompt.location" maxWidth="Infinity"/>
-    <Label text="%ui.plant.label.lastWatered"/>
+
+    <!-- Letztes Giessdatum-->
+    <Label text="%ui.plant.label.lastWatered"
+           styleClass="section-title"/>
     <DatePicker fx:id="lastWateredDatePicker" promptText="%ui.plant.prompt.lastWatered" maxWidth="Infinity"/>
-    <Label text="%ui.plant.label.notes"/>
-    <TextArea fx:id="ownNotesArea" promptText="%ui.plant.prompt.notes" prefRowCount="3"/>
+
+    <!-- Notizen-->
+    <Label text="%ui.plant.label.notes"
+           styleClass="section-title"/>
+
+    <!-- Persönliche Notizen mit automatischem Zeilenumbruch -->
+    <TextArea fx:id="ownNotesArea"
+              promptText="%ui.plant.prompt.notes"
+              prefRowCount="3"
+              wrapText="true"/>
 
     <HBox spacing="12" alignment="CENTER_RIGHT">
         <padding>
             <Insets top="10"/>
         </padding>
-        <Button text="%ui.common.cancel" onAction="#cancel"/>
-        <Button fx:id="savePlantButton" text="%ui.common.add" onAction="#savePlant"/>
+
+        <!-- Dialog ohne Speichern schliessen -->
+        <Button text="%ui.common.cancel"
+                styleClass="button-secondary"
+                onAction="#cancel"/>
+
+        <!-- Pflanze hinzufügen oder Änderungen speichern -->
+        <Button fx:id="savePlantButton"
+                text="%ui.common.add"
+                styleClass="button-primary"
+                onAction="#savePlant"/>
     </HBox>
 
 </VBox>

@@ -2,6 +2,7 @@ package com.duenasworld.leafuno.presentation.fx;
 
 import com.duenasworld.leafuno.domain.model.PlantSpecies;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ListCell;
@@ -27,6 +28,10 @@ public class SpeciesCatalogController {
     // Liste aller Pflanzenarten
     @FXML
     private ListView<PlantSpecies> speciesListView;
+
+    // Button zum Zurücksetzen des Artenkatalogs
+    @FXML
+    private Button resetSpeciesCatalogButton;
 
     // Name der Pflanzenart
     @FXML
@@ -88,7 +93,7 @@ public class SpeciesCatalogController {
     private void initialize() {
 
         // Bestimmt die Darstellung einer einzelnen Pflanzenart
-        speciesListView.setCellFactory(_ -> new ListCell<>() {
+        speciesListView.setCellFactory(list -> new ListCell<>() {
 
             @Override
             protected void updateItem(PlantSpecies species, boolean empty) {
@@ -100,9 +105,10 @@ public class SpeciesCatalogController {
                     setText(null);
                 } else {
 
-                    // Name und botanischen Namen anzeigen
+                    // Pflanzenname und botanischen Namen
+                    // untereinander anzeigen
                     setText(species.getName()
-                            + " (" + species.getBotanicalName() + ")");
+                            + "\n" + species.getBotanicalName());
                 }
             }
         });
@@ -110,7 +116,11 @@ public class SpeciesCatalogController {
         // Reagiert auf die Auswahl einer Pflanzenart
         speciesListView.getSelectionModel()
                 .selectedItemProperty()
-                .addListener((_, _, newSpecies) -> showSpeciesDetails(newSpecies));
+                .addListener((observable, oldSpecies, newSpecies) -> {
+
+                    showSpeciesDetails(newSpecies);
+
+                });
     }
 
     /**
@@ -324,6 +334,13 @@ public class SpeciesCatalogController {
         );
 
         confirmation.setHeaderText(null);
+
+        // Dialoggrösse an längere Meldungstexte anpassen
+        confirmation.getDialogPane().setPrefWidth(520);
+
+        confirmation.getDialogPane().setMinHeight(
+                javafx.scene.layout.Region.USE_PREF_SIZE
+        );
 
         // Bei Abbrechen die Methode verlassen
         if (confirmation.showAndWait()

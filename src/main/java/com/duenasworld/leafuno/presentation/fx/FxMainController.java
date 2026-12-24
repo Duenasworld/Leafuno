@@ -35,6 +35,7 @@ import java.util.Locale;
 import java.util.HashMap;
 import java.util.Map;
 
+
 /**
  * FxMainController – der Fernbedienung der Oberfläche
  * Gehört zur FXML-Datei: Alle Buttons, Labels und Eingabefelder aus plant-view.fxml steuert man über ihn.

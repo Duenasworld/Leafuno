@@ -3,15 +3,19 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.Region?>
 
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.duenasworld.leafuno.presentation.fx.SpeciesCatalogController"
+            stylesheets="@leafuno.css"
+            styleClass="species-catalog"
             prefWidth="1000"
             prefHeight="700">
 
@@ -23,15 +27,25 @@
     <!-- OBEN: Überschrift und Katalogverwaltung -->
     <top>
 
-        <HBox spacing="12" alignment="CENTER_LEFT">
+        <HBox spacing="12"
+              alignment="CENTER_LEFT"
+              styleClass="header">
 
-            <padding>
-                <Insets bottom="16"/>
-            </padding>
+            <!-- Abstand zum darunterliegenden Hauptbereich -->
+            <BorderPane.margin>
+                <Insets bottom="12"/>
+            </BorderPane.margin>
 
-            <Label text="%ui.catalog.title"/>
+            <!-- Titel des Artenkatalogs -->
+            <Label text="%ui.catalog.title"
+                   styleClass="app-title"/>
 
+            <!-- Flexibler Abstandshalter -->
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <!-- Artenkatalog zurücksetzen -->
             <Button text="%catalog.reset.button"
+                    styleClass="button-secondary"
                     onAction="#resetSpeciesCatalog"/>
 
         </HBox>
@@ -41,13 +55,18 @@
     <!-- LINKS: Liste aller Pflanzenarten -->
     <left>
 
-        <VBox spacing="10" prefWidth="300">
+        <VBox spacing="10"
+              prefWidth="340"
+              styleClass="panel">
 
-            <padding>
-                <Insets right="16"/>
-            </padding>
+            <!-- Abstand zum Detailbereich -->
+            <BorderPane.margin>
+                <Insets right="12"/>
+            </BorderPane.margin>
 
+            <!-- Liste der verfügbaren Pflanzenarten -->
             <ListView fx:id="speciesListView"
+                      styleClass="species-list"
                       VBox.vgrow="ALWAYS"/>
 
         </VBox>
@@ -57,9 +76,13 @@
     <!-- MITTE: Detailinformationen der Pflanzenart -->
     <center>
 
-        <ScrollPane fitToWidth="true">
+        <ScrollPane fitToWidth="true"
+                    fitToHeight="true"
+                    hbarPolicy="NEVER"
+                    styleClass="detail-scroll">
 
-            <VBox spacing="12">
+            <VBox spacing="12"
+                  styleClass="panel">
 
                 <padding>
                     <Insets top="16" right="16"
@@ -69,26 +92,35 @@
                 <!-- Name der Pflanzenart -->
                 <Label fx:id="speciesNameLabel"
                        text="%ui.catalog.hint.choose"
+                       styleClass="detail-plant-name"
                        wrapText="true"/>
 
                 <!-- Botanischer Name -->
                 <Label fx:id="botanicalNameLabel"
+                       styleClass="detail-plant-species"
                        wrapText="true"/>
 
                 <!-- Pflanzenfamilie -->
                 <Label fx:id="familyLabel"
+                       styleClass="detail-plant-species"
                        wrapText="true"/>
 
                 <!-- Synonyme -->
                 <Label fx:id="synonymsLabel"
+                       styleClass="detail-plant-location"
                        wrapText="true"/>
+
+                <!-- Trennlinie nach den botanischen Informationen -->
+                <Separator/>
 
                 <!-- Lichtbedarf -->
                 <Label fx:id="lightLevelLabel"
+                       styleClass="section-title"
                        wrapText="true"/>
 
                 <!-- Temperaturbedarf -->
                 <Label fx:id="temperatureLevelLabel"
+                       styleClass="section-title"
                        wrapText="true"/>
 
                 <!-- Idealer Standort -->
@@ -99,8 +131,12 @@
                 <Label fx:id="temperatureRangeLabel"
                        wrapText="true"/>
 
+                <!-- Trennlinie vor den Giessinformationen -->
+                <Separator/>
+
                 <!-- Giessintervall -->
                 <Label fx:id="wateringIntervalLabel"
+                       styleClass="section-title"
                        wrapText="true"/>
 
                 <!-- Praktische Giesshinweise -->
@@ -115,8 +151,12 @@
                 <Label fx:id="careNoteLabel"
                        wrapText="true"/>
 
+                <!-- Trennlinie vor den Quellen -->
+                <Separator/>
+
                 <!-- Quellen -->
                 <Label fx:id="sourcesLabel"
+                       styleClass="detail-plant-location"
                        wrapText="true"/>
 
             </VBox>
