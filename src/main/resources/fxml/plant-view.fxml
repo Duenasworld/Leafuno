@@ -3,13 +3,11 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.control.Button?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
 <?import javafx.scene.shape.SVGPath?>
 <?import javafx.scene.Group?>
 <?import javafx.scene.shape.Circle?>
@@ -198,88 +196,84 @@
                         hbarPolicy="NEVER"
                         VBox.vgrow="ALWAYS">
 
-                <content>
+                <VBox spacing="8">
 
-                    <VBox spacing="8">
+                    <padding>
+                        <Insets top="4" right="8"
+                                bottom="4" left="4"/>
+                    </padding>
 
-                        <padding>
-                            <Insets top="4" right="8"
-                                    bottom="4" left="4"/>
-                        </padding>
+                    <!-- Allgemeine Pflanzeninformationen -->
 
-                        <!-- Allgemeine Pflanzeninformationen -->
+                    <!-- Pflanzenname -->
+                    <Label fx:id="detailNameLabel"
+                           styleClass="detail-plant-name"
+                           wrapText="true"/>
 
-                        <!-- Pflanzenname -->
-                        <Label fx:id="detailNameLabel"
-                               styleClass="detail-plant-name"
-                               wrapText="true"/>
+                    <!-- Pflanzenart -->
+                    <Label fx:id="detailSpeciesLabel"
+                           styleClass="detail-plant-species"
+                           wrapText="true"/>
 
-                        <!-- Pflanzenart -->
-                        <Label fx:id="detailSpeciesLabel"
-                               styleClass="detail-plant-species"
-                               wrapText="true"/>
+                    <!-- Standort -->
+                    <Label fx:id="detailLocationLabel"
+                           styleClass="detail-plant-location"
+                           wrapText="true"/>
 
-                        <!-- Standort -->
-                        <Label fx:id="detailLocationLabel"
-                               styleClass="detail-plant-location"
-                               wrapText="true"/>
+                    <Separator/>
 
-                        <Separator/>
+                    <!-- Giessinformationen -->
+                    <Label text="%ui.main.heading.watering"
+                           styleClass="section-title"/>
 
-                        <!-- Giessinformationen -->
-                        <Label text="%ui.main.heading.watering"
-                               styleClass="section-title"/>
+                    <!-- Aktueller Giessstatus -->
+                    <Label fx:id="wateringStatusLabel"
+                           styleClass="plant-watering-status"
+                           wrapText="true"/>
 
-                        <!-- Aktueller Giessstatus -->
-                        <Label fx:id="wateringStatusLabel"
-                               styleClass="plant-watering-status"
-                               wrapText="true"/>
+                    <!-- Letztes Giessdatum -->
+                    <Label fx:id="wateringDetailsLabel"
+                           text="%ui.main.hint.choosePlantDetails"
+                           wrapText="true"/>
 
-                        <!-- Letztes Giessdatum -->
-                        <Label fx:id="wateringDetailsLabel"
-                               text="%ui.main.hint.choosePlantDetails"
-                               wrapText="true"/>
+                    <!-- Nächstes Giessdatum -->
+                    <Label fx:id="nextWateringLabel"
+                           wrapText="true"/>
 
-                        <!-- Nächstes Giessdatum -->
-                        <Label fx:id="nextWateringLabel"
-                               wrapText="true"/>
+                    <!-- Pflanze als gegossen markieren -->
+                    <Button fx:id="wateredButton"
+                            text="%ui.main.button.watered"
+                            styleClass="button-primary"
+                            disable="true"
+                            onAction="#markSelectedPlantWatered"
+                            maxWidth="Infinity"/>
 
-                        <!-- Pflanze als gegossen markieren -->
-                        <Button fx:id="wateredButton"
-                                text="%ui.main.button.watered"
-                                styleClass="button-primary"
-                                disable="true"
-                                onAction="#markSelectedPlantWatered"
-                                maxWidth="Infinity"/>
+                    <Separator/>
 
-                        <Separator/>
+                    <!-- Bewertung des Standorts -->
+                    <Label text="%ui.main.heading.assessment"
+                           styleClass="section-title"
+                           wrapText="true"/>
 
-                        <!-- Bewertung des Standorts -->
-                        <Label text="%ui.main.heading.assessment"
-                               styleClass="section-title"
-                               wrapText="true"/>
+                    <!-- Lichtbewertung -->
+                    <Label fx:id="lightStatusLabel"
+                           styleClass="assessment-status"
+                           wrapText="true"/>
 
-                        <!-- Lichtbewertung -->
-                        <Label fx:id="lightStatusLabel"
-                               styleClass="assessment-status"
-                               wrapText="true"/>
+                    <!-- Begründung der Lichtbewertung -->
+                    <Label fx:id="lightReasonLabel"
+                           wrapText="true"/>
 
-                        <!-- Begründung der Lichtbewertung -->
-                        <Label fx:id="lightReasonLabel"
-                               wrapText="true"/>
+                    <!-- Temperaturbewertung -->
+                    <Label fx:id="temperatureStatusLabel"
+                           styleClass="assessment-status"
+                           wrapText="true"/>
 
-                        <!-- Temperaturbewertung -->
-                        <Label fx:id="temperatureStatusLabel"
-                               styleClass="assessment-status"
-                               wrapText="true"/>
+                    <!-- Begründung der Temperaturbewertung -->
+                    <Label fx:id="temperatureReasonLabel"
+                           wrapText="true"/>
 
-                        <!-- Begründung der Temperaturbewertung -->
-                        <Label fx:id="temperatureReasonLabel"
-                               wrapText="true"/>
-
-                    </VBox>
-
-                </content>
+                </VBox>
 
             </ScrollPane>
 

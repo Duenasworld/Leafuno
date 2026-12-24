@@ -12,6 +12,7 @@ import com.duenasworld.leafuno.application.dto.PlantWateringConfirmationInput;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.model.Location;
 import com.duenasworld.leafuno.domain.model.Plant;
+import com.duenasworld.leafuno.domain.model.PlantSpecies;
 import com.duenasworld.leafuno.domain.model.WateringStateReason;
 import com.duenasworld.leafuno.domain.model.WateringStateResult;
 import javafx.fxml.FXML;
@@ -181,7 +182,7 @@ public class FxMainController {
             statusLabel.setManaged(true);
         }
 
-        locationListView.setCellFactory(list -> new ListCell<>() {
+        locationListView.setCellFactory(_ -> new ListCell<>() {
             protected void updateItem(Location item, boolean empty) {
                 super.updateItem(item, empty);
                 setText(empty || item == null ? null : formatLocation(item));
@@ -192,7 +193,7 @@ public class FxMainController {
         // Reagiert auf die Auswahl eines Standorts
         locationListView.getSelectionModel()
                 .selectedItemProperty()
-                .addListener((observable, oldLocation, newLocation) -> {
+                .addListener((_, _, newLocation) -> {
 
                     // Löschen nur bei ausgewähltem Standort erlauben
                     deleteLocationButton.setDisable(newLocation == null);
@@ -212,7 +213,7 @@ public class FxMainController {
         // Reagiert auf die Auswahl einer Pflanze
         plantListView.getSelectionModel()
                 .selectedItemProperty()
-                .addListener((observable, oldPlant, newPlant) -> {
+                .addListener((_, _, newPlant) -> {
 
                     // Detailinformationen der ausgewählten Pflanze anzeigen
                     showPlantDetails(newPlant);
@@ -291,7 +292,7 @@ public class FxMainController {
 
         // Auf Änderungen im Suchfeld reagieren
         plantSearchField.textProperty().addListener(
-                (observable, oldText, newText) -> {
+                (_, _, newText) -> {
 
                     // Suche über alle Standorte ermöglichen
                     if (!newText.isBlank()
@@ -334,12 +335,12 @@ public class FxMainController {
      */
     private void configurePlantList() {
 
-        plantListView.setCellFactory(list -> new PlantCardCell(
+        plantListView.setCellFactory(_ -> new PlantCardCell(
 
                 // Pflanzenart ermitteln
                 plant -> plantSpeciesService
                         .findSpeciesById(plant.getPlantSpeciesId())
-                        .map(species -> species.getName())
+                        .map(PlantSpecies::getName)
                         .orElse("—"),
 
                 // Standort ermitteln
@@ -748,7 +749,7 @@ public class FxMainController {
             locationDialogController.fillForm(location);
         }
 
-        window.setOnHidden(event -> {
+        window.setOnHidden(_ -> {
             refreshLocations();
             refreshPlants();
         });
@@ -793,7 +794,7 @@ public class FxMainController {
             dialogController.fillForm(plant);
         }
 
-        window.setOnHidden(event -> refreshPlants());
+        window.setOnHidden(_ -> refreshPlants());
         window.show();
     }
 

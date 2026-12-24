@@ -31,8 +31,7 @@
 
             <Label text="%ui.catalog.title"/>
 
-            <Button fx:id="resetSpeciesCatalogButton"
-                    text="%catalog.reset.button"
+            <Button text="%catalog.reset.button"
                     onAction="#resetSpeciesCatalog"/>
 
         </HBox>
@@ -60,71 +59,67 @@
 
         <ScrollPane fitToWidth="true">
 
-            <content>
+            <VBox spacing="12">
 
-                <VBox spacing="12">
+                <padding>
+                    <Insets top="16" right="16"
+                            bottom="16" left="16"/>
+                </padding>
 
-                    <padding>
-                        <Insets top="16" right="16"
-                                bottom="16" left="16"/>
-                    </padding>
+                <!-- Name der Pflanzenart -->
+                <Label fx:id="speciesNameLabel"
+                       text="%ui.catalog.hint.choose"
+                       wrapText="true"/>
 
-                    <!-- Name der Pflanzenart -->
-                    <Label fx:id="speciesNameLabel"
-                           text="%ui.catalog.hint.choose"
-                           wrapText="true"/>
+                <!-- Botanischer Name -->
+                <Label fx:id="botanicalNameLabel"
+                       wrapText="true"/>
 
-                    <!-- Botanischer Name -->
-                    <Label fx:id="botanicalNameLabel"
-                           wrapText="true"/>
+                <!-- Pflanzenfamilie -->
+                <Label fx:id="familyLabel"
+                       wrapText="true"/>
 
-                    <!-- Pflanzenfamilie -->
-                    <Label fx:id="familyLabel"
-                           wrapText="true"/>
+                <!-- Synonyme -->
+                <Label fx:id="synonymsLabel"
+                       wrapText="true"/>
 
-                    <!-- Synonyme -->
-                    <Label fx:id="synonymsLabel"
-                           wrapText="true"/>
+                <!-- Lichtbedarf -->
+                <Label fx:id="lightLevelLabel"
+                       wrapText="true"/>
 
-                    <!-- Lichtbedarf -->
-                    <Label fx:id="lightLevelLabel"
-                           wrapText="true"/>
+                <!-- Temperaturbedarf -->
+                <Label fx:id="temperatureLevelLabel"
+                       wrapText="true"/>
 
-                    <!-- Temperaturbedarf -->
-                    <Label fx:id="temperatureLevelLabel"
-                           wrapText="true"/>
+                <!-- Idealer Standort -->
+                <Label fx:id="idealLocationLabel"
+                       wrapText="true"/>
 
-                    <!-- Idealer Standort -->
-                    <Label fx:id="idealLocationLabel"
-                           wrapText="true"/>
+                <!-- Bevorzugter Temperaturbereich -->
+                <Label fx:id="temperatureRangeLabel"
+                       wrapText="true"/>
 
-                    <!-- Bevorzugter Temperaturbereich -->
-                    <Label fx:id="temperatureRangeLabel"
-                           wrapText="true"/>
+                <!-- Giessintervall -->
+                <Label fx:id="wateringIntervalLabel"
+                       wrapText="true"/>
 
-                    <!-- Giessintervall -->
-                    <Label fx:id="wateringIntervalLabel"
-                           wrapText="true"/>
+                <!-- Praktische Giesshinweise -->
+                <Label fx:id="wateringPracticeLabel"
+                       wrapText="true"/>
 
-                    <!-- Praktische Giesshinweise -->
-                    <Label fx:id="wateringPracticeLabel"
-                           wrapText="true"/>
+                <!-- Prüfung vor dem Giessen -->
+                <Label fx:id="wateringCheckLabel"
+                       wrapText="true"/>
 
-                    <!-- Prüfung vor dem Giessen -->
-                    <Label fx:id="wateringCheckLabel"
-                           wrapText="true"/>
+                <!-- Pflegehinweise -->
+                <Label fx:id="careNoteLabel"
+                       wrapText="true"/>
 
-                    <!-- Pflegehinweise -->
-                    <Label fx:id="careNoteLabel"
-                           wrapText="true"/>
+                <!-- Quellen -->
+                <Label fx:id="sourcesLabel"
+                       wrapText="true"/>
 
-                    <!-- Quellen -->
-                    <Label fx:id="sourcesLabel"
-                           wrapText="true"/>
-
-                </VBox>
-
-            </content>
+            </VBox>
 
         </ScrollPane>
 
