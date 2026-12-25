@@ -14,6 +14,10 @@ import javafx.stage.Stage;
 import javafx.util.StringConverter;
 
 
+/**
+ * Steuert den JavaFX-Dialog zum Anlegen und Bearbeiten von Standorten.
+ * Initialisiert die Eingaben und übergibt gespeicherte Standortdaten an die Anwendungsschicht.
+ */
 public class LocationDialogController {
 
     // Backend-Service für Standorte (wird vom FxMainController übergeben).

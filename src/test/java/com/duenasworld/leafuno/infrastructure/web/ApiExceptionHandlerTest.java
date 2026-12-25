@@ -70,6 +70,18 @@ class ApiExceptionHandlerTest {
     }
 
     @Test
+    void mapsMissingStaticResourcesTo404() {
+        assertEquals(HttpStatus.NOT_FOUND, handler.handleMissingResource().getStatusCode());
+    }
+
+    @Test
+    void preservesExplicitHttpStatus() {
+        var response = handler.handleResponseStatus(
+                new org.springframework.web.server.ResponseStatusException(HttpStatus.BAD_REQUEST));
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+    }
+
+    @Test
     void hidesUnexpectedExceptionDetails() {
         var response = withoutExpectedErrorLog(() -> handler.handleUnexpected(
                 new IllegalStateException("secret internal detail")));

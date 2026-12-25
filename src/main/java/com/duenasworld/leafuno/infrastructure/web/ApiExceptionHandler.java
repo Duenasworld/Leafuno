@@ -10,6 +10,8 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.server.ResponseStatusException;
 
 /** Maps application exceptions to safe, machine-readable RFC 9457 responses. */
 @RestControllerAdvice
@@ -35,6 +37,20 @@ public class ApiExceptionHandler {
             problem.setProperty("relatedItems", conflict.getRelatedItems());
         }
         return ResponseEntity.status(status).body(problem);
+    }
+
+    /** Missing static resources are ordinary 404 responses. */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ProblemDetail> handleMissingResource() {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Resource not found.");
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);
+    }
+
+    /** Preserve HTTP statuses raised by controllers, such as unsupported languages. */
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ProblemDetail> handleResponseStatus(ResponseStatusException exception) {
+        ProblemDetail problem = ProblemDetail.forStatus(exception.getStatusCode());
+        return ResponseEntity.status(exception.getStatusCode()).body(problem);
     }
 
     @ExceptionHandler(Exception.class)

@@ -16,6 +16,10 @@ import javafx.stage.Stage;
 import java.time.LocalDate;
 
 
+/**
+ * Steuert den JavaFX-Dialog zum Anlegen und Bearbeiten von Pflanzen.
+ * Initialisiert die Auswahlfelder und übergibt die Eingaben beim Speichern an die Anwendungsschicht.
+ */
 public class PlantDialogController {
 
     // Höchstlänge für den Pflanzennamen, wird geprüft und in der Fehlermeldung angezeigt.
