@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.shape.Circle?>
+
+<!-- Wiederverwendbares Leafuno-Logo: grüner Kreis mit offizieller Bildmarke.
+     Wird mit fx:include im Hauptfenster und im Startdialog eingebunden. -->
+<StackPane xmlns="http://javafx.com/javafx">
+
+    <!-- Grüner Kreis, Durchmesser 32 Pixel -->
+    <Circle radius="16" styleClass="logo-circle"/>
+
+    <!-- Offizielle weisse Bildmarke, in der StackPane automatisch zentriert.
+         Geladen wird sie grösser als angezeigt, damit sie auf
+         hochauflösenden Bildschirmen scharf bleibt. -->
+    <ImageView fitWidth="24" fitHeight="24" preserveRatio="true" smooth="true">
+        <Image url="@../branding/leafuno-mark-white-512.png"
+               requestedWidth="72" requestedHeight="72"
+               preserveRatio="true" smooth="true"/>
+    </ImageView>
+
+</StackPane>

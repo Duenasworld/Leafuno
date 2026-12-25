@@ -10,27 +10,58 @@
 <VBox xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.duenasworld.leafuno.presentation.fx.StartDialogController"
-      spacing="8" prefWidth="500.0">
+      stylesheets="@leafuno.css"
+      styleClass="start-dialog"
+      spacing="12"
+      prefWidth="520">
 
     <padding>
         <Insets top="16" right="16" bottom="16" left="16"/>
     </padding>
 
-    <Label text="%ui.start.welcome"/>
+    <!-- Willkommensüberschrift mit Leafuno-Logo -->
+    <Label text="%ui.start.welcome"
+           styleClass="app-title"
+           graphicTextGap="10"
+           wrapText="true">
 
-    <Label text="%ui.start.label.name"/>
+        <graphic>
+            <fx:include source="leafuno-logo.fxml"/>
+        </graphic>
+
+    </Label>
+
+    <!-- Benutzername -->
+    <Label text="%ui.start.label.name"
+           styleClass="section-title"/>
     <TextField fx:id="userNameField" promptText="%ui.start.prompt.name"/>
 
-    <Label text="%ui.start.label.folder"/>
+    <!-- Speicherort der Benutzerdaten -->
+    <Label text="%ui.start.label.folder"
+           styleClass="section-title"/>
+
     <HBox spacing="8">
         <TextField fx:id="dataFolderField" HBox.hgrow="ALWAYS"/>
-        <Button text="%ui.start.button.chooseFolder" onAction="#chooseFolder"/>
+
+        <!-- Datenordner auswählen -->
+        <Button text="%ui.start.button.chooseFolder"
+                styleClass="button-secondary"
+                onAction="#chooseFolder"/>
     </HBox>
     <Label text="%ui.start.hint.subfolder" wrapText="true"/>
 
     <HBox spacing="12" alignment="CENTER_RIGHT">
-        <Button text="%ui.common.cancel" onAction="#cancel"/>
-        <Button fx:id="saveButton" text="%ui.start.button.saveAndStart" onAction="#save"/>
+
+        <!-- Anwendung abbrechen -->
+        <Button text="%ui.common.cancel"
+                styleClass="button-secondary"
+                onAction="#cancel"/>
+
+        <!-- Einstellungen speichern und Anwendung starten -->
+        <Button fx:id="saveButton"
+                text="%ui.start.button.saveAndStart"
+                styleClass="button-primary"
+                onAction="#save"/>
     </HBox>
 
 </VBox>

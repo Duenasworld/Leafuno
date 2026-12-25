@@ -11,6 +11,13 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
 import java.io.IOException;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import javafx.collections.ListChangeListener;
+import javafx.scene.control.DialogPane;
+import javafx.scene.image.Image;
+import javafx.stage.Window;
 
 /**
  * FxApplication – der Regisseur - Das eigentliche Fenster. Sie erbt von Application und steuert den
@@ -22,17 +29,20 @@ import java.io.IOException;
  */
 public class FxApplication extends Application {
 
+    // Auflösungen des App-Icons: Das Betriebssystem wählt für Titelleiste und Taskleiste die passende.
+    private static final List<Integer> ICON_SIZES = List.of(16, 32, 48, 64, 128, 256);
+
     private ConfigurableApplicationContext springContext;
 
 
     @Override
     public void start(Stage stage) throws Exception {
 
-/**
- * Das Schliessen des Startdialogs soll die App nicht beenden.
- */
-
+        // Das Schliessen des Startdialogs soll die App nicht beenden.
         Platform.setImplicitExit(false);
+
+        // Vor dem ersten Fenster, damit auch der Startdialog das App-Icon erhält.
+        registerWindowBranding();
 
         UserSettingsFile settingsFile = new UserSettingsFile();
         if (!settingsFile.exists()) {
@@ -61,6 +71,64 @@ public class FxApplication extends Application {
         // Ab jetzt gilt wieder: Hauptfenster zu = App zu (NFA-01).
         Platform.setImplicitExit(true);
 
+    }
+
+    /**
+     * Gibt jedem neu geöffneten Fenster das Leafuno-App-Icon
+     * und jeder Dialogmeldung zusätzlich das Leafuno-Design.
+     */
+    private void registerWindowBranding() {
+
+        List<Image> appIcons = loadAppIcons();
+        URL css = getClass().getResource("/fxml/leafuno.css");
+
+        // Neu geöffnete Fenster erkennen
+        Window.getWindows().addListener(
+                (ListChangeListener<Window>) change -> {
+
+                    while (change.next()) {
+
+                        for (Window window : change.getAddedSubList()) {
+
+                            // Kontextmenüs und Tooltips sind keine Stage und brauchen kein Icon
+                            if (window instanceof Stage stage) {
+                                stage.getIcons().setAll(appIcons);
+                            }
+
+                            // CSS nur auf Dialogfenster anwenden
+                            if (css != null
+                                    && window.getScene() != null
+                                    && window.getScene().getRoot() instanceof DialogPane pane
+                                    && !pane.getStylesheets().contains(css.toExternalForm())) {
+
+                                pane.getStylesheets().add(css.toExternalForm());
+                            }
+                        }
+                    }
+                });
+    }
+
+    /**
+     * Lädt das offizielle App-Icon in allen Auflösungen aus dem Classpath.
+     * Fehlt eine Datei, startet die App trotzdem und schreibt eine Warnung ins Log.
+     */
+    private List<Image> loadAppIcons() {
+
+        List<Image> icons = new ArrayList<>();
+
+        for (int size : ICON_SIZES) {
+
+            String path = "/branding/leafuno-icon-" + size + ".png";
+            URL url = getClass().getResource(path);
+
+            if (url == null) {
+                System.getLogger(FxApplication.class.getName())
+                        .log(System.Logger.Level.WARNING, "App icon not found: " + path);
+            } else {
+                icons.add(new Image(url.toExternalForm()));
+            }
+        }
+        return icons;
     }
 
     /**
