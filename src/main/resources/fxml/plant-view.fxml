@@ -8,6 +8,7 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.shape.SVGPath?>
 <?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.control.ToggleGroup?>
@@ -195,6 +196,15 @@
                         <Insets top="4" right="8"
                                 bottom="4" left="4"/>
                     </padding>
+
+                    <!-- Foto der Pflanzenart mit Bildnachweis -->
+                    <ImageView fx:id="detailImageView"
+                               managed="false"/>
+
+                    <Label fx:id="detailImageCreditLabel"
+                           styleClass="image-credit"
+                           managed="false"
+                           wrapText="true"/>
 
                     <!-- Allgemeine Pflanzeninformationen -->
 

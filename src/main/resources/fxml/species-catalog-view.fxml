@@ -6,6 +6,7 @@
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
@@ -88,6 +89,9 @@
                             bottom="16" left="16"/>
                 </padding>
 
+                <!-- Foto der Pflanzenart -->
+                <ImageView fx:id="speciesImageView"/>
+
                 <!-- Name der Pflanzenart -->
                 <Label fx:id="speciesNameLabel"
                        text="%ui.catalog.hint.choose"
@@ -156,6 +160,11 @@
                 <!-- Quellen -->
                 <Label fx:id="sourcesLabel"
                        styleClass="detail-plant-location"
+                       wrapText="true"/>
+
+                <!-- Bildnachweis zum Foto -->
+                <Label fx:id="imageCreditLabel"
+                       styleClass="image-credit"
                        wrapText="true"/>
 
             </VBox>

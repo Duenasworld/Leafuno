@@ -17,6 +17,7 @@ import com.duenasworld.leafuno.domain.model.WateringStateReason;
 import com.duenasworld.leafuno.domain.model.WateringStateResult;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.image.ImageView;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import javafx.scene.control.ListCell;
@@ -125,6 +126,18 @@ public class FxMainController {
 
     @FXML
     private Label wateringDetailsLabel;
+
+    // Grösse des Fotos in der Detailansicht
+    private static final double DETAIL_PHOTO_WIDTH = 248;
+    private static final double DETAIL_PHOTO_HEIGHT = 150;
+
+    // Foto der Pflanzenart mit Bildnachweis
+
+    @FXML
+    private ImageView detailImageView;
+
+    @FXML
+    private Label detailImageCreditLabel;
 
     // Allgemeine Pflanzeninformationen
 
@@ -628,6 +641,12 @@ public class FxMainController {
         // Keine Pflanze ausgewählt
         if (plant == null) {
 
+            // Foto und Bildnachweis entfernen
+            detailImageView.setImage(null);
+            detailImageView.setManaged(false);
+            detailImageCreditLabel.setText("");
+            detailImageCreditLabel.setManaged(false);
+
             // Allgemeine Pflanzeninformationen entfernen
             detailNameLabel.setText("");
             detailSpeciesLabel.setText("");
@@ -644,6 +663,9 @@ public class FxMainController {
             nextWateringLabel.setText("");
             return;
         }
+
+        // Foto der Pflanzenart anzeigen
+        showPlantPhoto(plant.getPlantSpeciesId());
 
         // Persönlichen Namen der Pflanze anzeigen
         detailNameLabel.setText(plant.getPersonalName());
@@ -676,6 +698,25 @@ public class FxMainController {
 
         // Giessinformationen anzeigen
         showWateringDetails(plant);
+    }
+
+    /**
+     * Zeigt das Foto der Pflanzenart mit Bildnachweis an.
+     * Der vollständige Bildnachweis erscheint als Tooltip.
+     */
+    private void showPlantPhoto(String speciesId) {
+
+        SpeciesImages.show(detailImageView, speciesId,
+                DETAIL_PHOTO_WIDTH, DETAIL_PHOTO_HEIGHT);
+        detailImageView.setManaged(true);
+
+        String credit = SpeciesImages.shortCredit(speciesId);
+
+        detailImageCreditLabel.setText(credit);
+        detailImageCreditLabel.setManaged(!credit.isEmpty());
+        detailImageCreditLabel.setTooltip(credit.isEmpty()
+                ? null
+                : new Tooltip(SpeciesImages.fullCredit(speciesId)));
     }
 
     /**

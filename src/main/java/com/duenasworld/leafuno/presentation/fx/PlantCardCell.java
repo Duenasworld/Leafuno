@@ -6,6 +6,7 @@ import com.duenasworld.leafuno.domain.model.WateringStateResult;
 
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -20,6 +21,12 @@ import java.util.function.Function;
  * Giessinformationen als Karte dar.
  */
 public class PlantCardCell extends ListCell<Plant> {
+
+    // Grösse des Fotos auf der Karte
+    private static final double PHOTO_SIZE = 76;
+
+    // Foto der Pflanzenart
+    private final ImageView photoView = new ImageView();
 
     // Pflanzeninformationen
     private final Label nameLabel = new Label();
@@ -37,12 +44,18 @@ public class PlantCardCell extends ListCell<Plant> {
             statusLabel
     );
 
-    // Gesamte Pflanzenkarte
-    private final VBox card = new VBox(
+    // Texte der Pflanzenkarte
+    private final VBox info = new VBox(
             header,
             speciesLabel,
             locationLabel,
             dateLabel
+    );
+
+    // Gesamte Pflanzenkarte: Foto links, Texte rechts
+    private final HBox card = new HBox(
+            photoView,
+            info
     );
 
     // Funktionen zur Ermittlung der Informationen
@@ -66,12 +79,17 @@ public class PlantCardCell extends ListCell<Plant> {
         nameLabel.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(nameLabel, Priority.ALWAYS);
 
+        // Texte füllen den Platz neben dem Foto
+        info.setMinWidth(0);
+        HBox.setHgrow(info, Priority.ALWAYS);
+
         // Zeilenumbruch erlauben
         statusLabel.setWrapText(true);
         dateLabel.setWrapText(true);
 
         // CSS-Klassen zuweisen
         card.getStyleClass().add("plant-card");
+        info.getStyleClass().add("plant-card-info");
         nameLabel.getStyleClass().add("plant-name");
         speciesLabel.getStyleClass().add("plant-species");
         locationLabel.getStyleClass().add("plant-location");
@@ -99,6 +117,10 @@ public class PlantCardCell extends ListCell<Plant> {
             setGraphic(null);
             return;
         }
+
+        // Foto der Pflanzenart anzeigen
+        SpeciesImages.show(photoView, plant.getPlantSpeciesId(),
+                PHOTO_SIZE, PHOTO_SIZE);
 
         // Pflanzeninformationen anzeigen
         nameLabel.setText(plant.getPersonalName());

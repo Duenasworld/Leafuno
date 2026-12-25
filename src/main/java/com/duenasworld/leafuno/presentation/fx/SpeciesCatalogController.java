@@ -9,6 +9,7 @@ import com.duenasworld.leafuno.domain.model.PlantSpeciesSynonyms;
 import com.duenasworld.leafuno.domain.model.PlantSpeciesSource;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
+import javafx.scene.image.ImageView;
 
 import java.util.StringJoiner;
 
@@ -21,12 +22,24 @@ import com.duenasworld.leafuno.application.PlantSpeciesService;
  */
 public class SpeciesCatalogController {
 
+    // Grösse der Fotos in der Liste und in den Details
+    private static final double LIST_PHOTO_SIZE = 56;
+    private static final double DETAIL_PHOTO_SIZE = 300;
+
     // Service für den Zugriff auf die Pflanzenarten
     private PlantSpeciesService plantSpeciesService;
 
     // Liste aller Pflanzenarten
     @FXML
     private ListView<PlantSpecies> speciesListView;
+
+    // Foto der Pflanzenart
+    @FXML
+    private ImageView speciesImageView;
+
+    // Bildnachweis zum Foto
+    @FXML
+    private Label imageCreditLabel;
 
     // Name der Pflanzenart
     @FXML
@@ -90,6 +103,9 @@ public class SpeciesCatalogController {
         // Bestimmt die Darstellung einer einzelnen Pflanzenart
         speciesListView.setCellFactory(_ -> new ListCell<>() {
 
+            // Kleines Foto links neben dem Namen
+            private final ImageView photoView = new ImageView();
+
             @Override
             protected void updateItem(PlantSpecies species, boolean empty) {
 
@@ -98,7 +114,13 @@ public class SpeciesCatalogController {
                 // Leere Listenzellen zurücksetzen
                 if (empty || species == null) {
                     setText(null);
+                    setGraphic(null);
                 } else {
+
+                    SpeciesImages.show(photoView, species.getSpeciesId(),
+                            LIST_PHOTO_SIZE, LIST_PHOTO_SIZE);
+                    setGraphic(photoView);
+                    setGraphicTextGap(12);
 
                     // Pflanzenname und botanischen Namen
                     // untereinander anzeigen
@@ -146,6 +168,13 @@ public class SpeciesCatalogController {
             clearSpeciesDetails();
             return;
         }
+
+        // Foto und Bildnachweis
+        SpeciesImages.show(speciesImageView, species.getSpeciesId(),
+                DETAIL_PHOTO_SIZE, DETAIL_PHOTO_SIZE);
+        imageCreditLabel.setText(
+                SpeciesImages.fullCredit(species.getSpeciesId())
+        );
 
         // Allgemeine Informationen
         speciesNameLabel.setText(species.getName());
@@ -217,6 +246,9 @@ public class SpeciesCatalogController {
      * Entfernt die Informationen der vorherigen Auswahl.
      */
     private void clearSpeciesDetails() {
+
+        speciesImageView.setImage(null);
+        imageCreditLabel.setText("");
 
         speciesNameLabel.setText(
                 DisplayTexts.text("ui.catalog.hint.choose")
