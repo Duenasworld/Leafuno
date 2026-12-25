@@ -1,9 +1,25 @@
 /* =========================================
+   Leafuno – Farbpalette
+   Gleiche Werte wie in der Mobile App (globalStyle.ts).
+   Die Grundfarben werden nur hier festgelegt.
+   ========================================= */
+
+.root {
+    -leafuno-background: #F3F2ED;
+    -leafuno-primary: #306B52;
+    -leafuno-header: #285943;
+    -leafuno-logo: #41775D;
+    -leafuno-text: #172B25;
+    -leafuno-secondary-text: #58675F;
+    -leafuno-border: #D6DED4;
+}
+
+/* =========================================
    Leafuno – Hauptfenster
    ========================================= */
 
 .root {
-    -fx-background-color: #F4F5F0;
+    -fx-background-color: -leafuno-background;
     -fx-font-family: "Segoe UI";
     -fx-font-size: 14px;
 }
@@ -15,7 +31,7 @@
     -fx-background-color: #FFFFFF;
     -fx-background-radius: 16px;
 
-    -fx-border-color: #E2E6DC;
+    -fx-border-color: -leafuno-border;
     -fx-border-width: 1px;
     -fx-border-radius: 16px;
 
@@ -26,9 +42,9 @@
    ========================================= */
 
 .header {
-    -fx-background-color: #FFFFFF;
+    -fx-background-color: -leafuno-header;
     -fx-background-radius: 16px;
-    -fx-border-color: #E2E6DC;
+    -fx-border-color: -leafuno-header;
     -fx-border-radius: 16px;
     -fx-border-width: 1px;
     -fx-padding: 14px 20px;
@@ -39,14 +55,14 @@
 .app-title {
     -fx-font-size: 20px;
     -fx-font-weight: bold;
-    -fx-text-fill: #1C2B24;
+    -fx-text-fill: -leafuno-text;
 }
 /* =========================================
    Hauptbutton
    ========================================= */
 
 .button-primary {
-    -fx-background-color: #2F6B4F;
+    -fx-background-color: -leafuno-primary;
     -fx-background-radius: 10px;
     -fx-text-fill: #FFFFFF;
     -fx-font-size: 14px;
@@ -74,10 +90,10 @@
 .button-secondary {
     -fx-background-color: #FFFFFF;
     -fx-background-radius: 10px;
-    -fx-border-color: #CBD2C4;
+    -fx-border-color: -leafuno-border;
     -fx-border-radius: 10px;
     -fx-border-width: 1px;
-    -fx-text-fill: #1C2B24;
+    -fx-text-fill: -leafuno-text;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-padding: 10px 16px;
@@ -86,11 +102,11 @@
 }
 
 .button-secondary:hover {
-    -fx-background-color: #F4F5F0;
+    -fx-background-color: -leafuno-background;
 }
 
 .button-secondary:pressed {
-    -fx-background-color: #E2E6DC;
+    -fx-background-color: -leafuno-border;
 }
 
 .button-secondary:disabled {
@@ -107,13 +123,43 @@
 /* Grüner Hintergrundkreis */
 
 .logo-circle {
-    -fx-fill: #41775D;
+    -fx-fill: -leafuno-logo;
 }
 
-/* Weisse Leafuno-Bildmarke */
+/* =========================================
+   Statusfilter der Pflanzenliste
+   ========================================= */
 
-.logo-mark {
-    -fx-fill: #FFFFFF;
+.filter-chip {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 99px;
+
+    -fx-border-color: -leafuno-border;
+    -fx-border-radius: 99px;
+    -fx-border-width: 1px;
+
+    -fx-text-fill: -leafuno-text;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+
+    -fx-padding: 6px 14px;
+    -fx-cursor: hand;
+}
+
+.filter-chip:hover {
+    -fx-background-color: -leafuno-background;
+}
+
+/* Aktiver Filter */
+
+.filter-chip:selected {
+    -fx-background-color: -leafuno-primary;
+    -fx-border-color: -leafuno-primary;
+    -fx-text-fill: #FFFFFF;
+}
+
+.filter-chip:focused {
+    -fx-effect: dropshadow(gaussian, #79A98C, 5, 0.5, 0, 0);
 }
 /* =========================================
    Überschriften der Hauptbereiche
@@ -122,7 +168,7 @@
 .panel-title {
     -fx-font-size: 18px;
     -fx-font-weight: bold;
-    -fx-text-fill: #1C2B24;
+    -fx-text-fill: -leafuno-text;
 }
 
 /* Überschriften innerhalb eines Bereichs */
@@ -130,7 +176,7 @@
 .section-title {
     -fx-font-size: 15px;
     -fx-font-weight: bold;
-    -fx-text-fill: #285943;
+    -fx-text-fill: -leafuno-header;
 }
 
 /* =========================================
@@ -156,7 +202,7 @@
     -fx-border-insets: 2px 0px;
     -fx-border-width: 1px;
 
-    -fx-text-fill: #1C2B24;
+    -fx-text-fill: -leafuno-text;
     -fx-font-size: 14px;
     -fx-padding: 12px;
 }
@@ -164,7 +210,7 @@
 /* Maus über einem Standort */
 
 #locationListView .list-cell:filled:hover {
-    -fx-background-color: #F4F5F0;
+    -fx-background-color: -leafuno-background;
     -fx-cursor: hand;
 }
 
@@ -173,14 +219,14 @@
 #locationListView .list-cell:filled:selected {
     -fx-background-color: #E8F0E9;
     -fx-border-color: #BFD3C4;
-    -fx-text-fill: #285943;
+    -fx-text-fill: -leafuno-header;
     -fx-font-weight: bold;
 }
 
 /* Tastaturfokus */
 
 #locationListView:focused .list-cell:filled:focused {
-    -fx-border-color: #41775D;
+    -fx-border-color: -leafuno-logo;
 }
 /* =========================================
    Löschbutton
@@ -236,7 +282,7 @@
     -fx-background-color: transparent;
     -fx-background-insets: 0;
     -fx-padding: 6px 2px;
-    -fx-text-fill: #1C2B24;
+    -fx-text-fill: -leafuno-text;
 }
 /* Maus über einer Listenzelle */
 
@@ -255,7 +301,7 @@
 /* Tastaturfokus direkt auf der Pflanzenkarte */
 
 #plantListView:focused .list-cell:filled:focused .plant-card {
-    -fx-border-color: #2F6B4F;
+    -fx-border-color: -leafuno-primary;
     -fx-border-width: 2px;
 }
 
@@ -272,7 +318,7 @@
     -fx-background-color: #FFFFFF;
     -fx-background-radius: 14px;
 
-    -fx-border-color: #E2E6DC;
+    -fx-border-color: -leafuno-border;
     -fx-border-radius: 14px;
     -fx-border-width: 1px;
 
@@ -291,7 +337,7 @@
 
 #plantListView .list-cell:filled:selected .plant-card {
     -fx-background-color: #E8F0E9;
-    -fx-border-color: #2F6B4F;
+    -fx-border-color: -leafuno-primary;
 }
 
 /* Pflanzenname */
@@ -299,28 +345,28 @@
 .plant-name {
     -fx-font-size: 17px;
     -fx-font-weight: bold;
-    -fx-text-fill: #1C2B24;
+    -fx-text-fill: -leafuno-text;
 }
 
 /* Pflanzenart */
 
 .plant-species {
     -fx-font-size: 14px;
-    -fx-text-fill: #5D6B62;
+    -fx-text-fill: -leafuno-secondary-text;
 }
 
 /* Standort der Pflanze */
 
 .plant-location {
     -fx-font-size: 13px;
-    -fx-text-fill: #5D6B62;
+    -fx-text-fill: -leafuno-secondary-text;
 }
 
 /* Nächstes Giessdatum */
 
 .plant-watering-date {
     -fx-font-size: 13px;
-    -fx-text-fill: #5D6B62;
+    -fx-text-fill: -leafuno-secondary-text;
 }
 /* =========================================
    Statusanzeigen – Grundgestaltung
@@ -337,36 +383,36 @@
 /* Grün – Alles in Ordnung */
 
 .status-ok {
-    -fx-background-color: #E3F1E7;
-    -fx-text-fill: #1E6B3A;
+    -fx-background-color: #DDEDE3;
+    -fx-text-fill: #21643D;
 }
 
-/* Blau – Bald giessen */
+/* Gelb – Bald giessen */
 
 .status-info {
-    -fx-background-color: #E2ECFA;
-    -fx-text-fill: #1F4E8C;
+    -fx-background-color: #FFF1BD;
+    -fx-text-fill: #795D00;
 }
 
 /* Orange – Heute giessen */
 
 .status-warn {
-    -fx-background-color: #FFF0D2;
-    -fx-text-fill: #8A5300;
+    -fx-background-color: #FFD29A;
+    -fx-text-fill: #753700;
 }
 
 /* Rot – Überfällig */
 
 .status-bad {
-    -fx-background-color: #FDE4E1;
-    -fx-text-fill: #A1261B;
+    -fx-background-color: #F8DEDC;
+    -fx-text-fill: #A42620;
 }
 
 /* Grau – Unbekannter Status */
 
 .status-na {
-    -fx-background-color: #ECEDEA;
-    -fx-text-fill: #54584F;
+    -fx-background-color: #ECEEEB;
+    -fx-text-fill: #58675F;
 }
 /* =========================================
    Detailbereich – ScrollPane
@@ -394,24 +440,51 @@
 .detail-plant-name {
     -fx-font-size: 20px;
     -fx-font-weight: bold;
-    -fx-text-fill: #1F2D26;
+    -fx-text-fill: -leafuno-text;
 }
 
 .detail-plant-species {
     -fx-font-size: 14px;
-    -fx-text-fill: #52645A;
+    -fx-text-fill: -leafuno-secondary-text;
 }
 
 .detail-plant-location {
     -fx-font-size: 13px;
-    -fx-text-fill: #64756A;
+    -fx-text-fill: -leafuno-secondary-text;
 }
+/* =========================================
+   Elemente auf dem dunkelgrünen Kopfbereich
+   ========================================= */
+
+.header .app-title {
+    -fx-text-fill: #FFFFFF;
+}
+
+.header .button-primary {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: -leafuno-header;
+}
+
+.header .button-primary:hover {
+    -fx-background-color: -leafuno-background;
+}
+
+.header .button-secondary {
+    -fx-background-color: -leafuno-logo;
+    -fx-border-color: -leafuno-logo;
+    -fx-text-fill: #FFFFFF;
+}
+
+.header .button-secondary:hover {
+    -fx-background-color: -leafuno-primary;
+}
+
 /* =========================================
    Plus-Symbol – Pflanze hinzufügen
    ========================================= */
 
 .button-plus-icon {
-    -fx-fill: #FFFFFF;
+    -fx-fill: -leafuno-header;
 }
 /* =========================================
    Suchfeld im Kopfbereich
@@ -421,15 +494,15 @@
     -fx-background-color: #F7F8F4;
     -fx-background-radius: 12px;
 
-    -fx-border-color: #D5DFD1;
+    -fx-border-color: -leafuno-border;
     -fx-border-radius: 12px;
     -fx-border-width: 1px;
 
     -fx-padding: 10px 16px;
     -fx-font-size: 14px;
 
-    -fx-text-fill: #1C2B24;
-    -fx-prompt-text-fill: #64756A;
+    -fx-text-fill: -leafuno-text;
+    -fx-prompt-text-fill: -leafuno-secondary-text;
 }
 
 .plant-search:hover {
@@ -438,7 +511,7 @@
 
 .plant-search:focused {
     -fx-background-color: #FFFFFF;
-    -fx-border-color: #2F6B4F;
+    -fx-border-color: -leafuno-primary;
 }
 /* =========================================
    Leere Pflanzenliste und Suchergebnisse
@@ -446,7 +519,7 @@
 
 .empty-message {
     -fx-font-size: 16px;
-    -fx-text-fill: #64756A;
+    -fx-text-fill: -leafuno-secondary-text;
     -fx-font-weight: normal;
     -fx-padding: 20px;
     -fx-alignment: center;
@@ -464,12 +537,12 @@
     -fx-background-color: #F7F8F5;
     -fx-background-radius: 9px;
 
-    -fx-border-color: #CBD2C4;
+    -fx-border-color: -leafuno-border;
     -fx-border-radius: 9px;
     -fx-border-width: 1px;
 
     -fx-min-height: 36px;
-    -fx-prompt-text-fill: #586B60;
+    -fx-prompt-text-fill: -leafuno-secondary-text;
 }
 
 
@@ -493,7 +566,7 @@
 /* Kalendersymbol */
 
 .plant-dialog .date-picker > .arrow-button > .arrow {
-    -fx-background-color: #2F6B4F;
+    -fx-background-color: -leafuno-primary;
 }
 
 
@@ -507,7 +580,7 @@
 .plant-dialog .text-area:focused {
 
     -fx-background-color: #FFFFFF;
-    -fx-border-color: #2F6B4F;
+    -fx-border-color: -leafuno-primary;
 
     -fx-effect: dropshadow(
             gaussian,
@@ -537,12 +610,12 @@
     -fx-background-color: #F7F8F5;
     -fx-background-radius: 9px;
 
-    -fx-border-color: #CBD2C4;
+    -fx-border-color: -leafuno-border;
     -fx-border-radius: 9px;
     -fx-border-width: 1px;
 
     -fx-min-height: 36px;
-    -fx-prompt-text-fill: #586B60;
+    -fx-prompt-text-fill: -leafuno-secondary-text;
 }
 
 
@@ -561,7 +634,7 @@
 .location-dialog .combo-box:focused {
 
     -fx-background-color: #FFFFFF;
-    -fx-border-color: #2F6B4F;
+    -fx-border-color: -leafuno-primary;
 
     -fx-effect: dropshadow(
             gaussian,
@@ -595,7 +668,7 @@
     -fx-background-color: transparent;
     -fx-background-radius: 10px;
 
-    -fx-text-fill: #1C2B24;
+    -fx-text-fill: -leafuno-text;
     -fx-font-size: 14px;
 
     -fx-padding: 12px;
@@ -608,7 +681,7 @@
 /* Mauszeiger über einer Pflanzenart */
 
 .species-list .list-cell:filled:hover {
-    -fx-background-color: #F4F5F0;
+    -fx-background-color: -leafuno-background;
 }
 
 
@@ -643,14 +716,14 @@
     -fx-background-color: #F7F8F5;
     -fx-background-radius: 9px;
 
-    -fx-border-color: #CBD2C4;
+    -fx-border-color: -leafuno-border;
     -fx-border-radius: 9px;
     -fx-border-width: 1px;
 
     -fx-min-height: 40px;
     -fx-padding: 7px 10px;
 
-    -fx-prompt-text-fill: #586B60;
+    -fx-prompt-text-fill: -leafuno-secondary-text;
 }
 
 
@@ -659,7 +732,7 @@
 .start-dialog .text-field:focused {
 
     -fx-background-color: #FFFFFF;
-    -fx-border-color: #2F6B4F;
+    -fx-border-color: -leafuno-primary;
 
     -fx-effect: dropshadow(
             gaussian,
@@ -676,7 +749,7 @@
 .start-hint {
 
     -fx-font-size: 13px;
-    -fx-text-fill: #64756A;
+    -fx-text-fill: -leafuno-secondary-text;
     -fx-padding: 0 4px 4px 4px;
 }
 /* =========================================
@@ -684,7 +757,7 @@
    ========================================= */
 
 .dialog-pane {
-    -fx-background-color: #F4F5F0;
+    -fx-background-color: -leafuno-background;
     -fx-font-family: "Segoe UI";
     -fx-font-size: 14px;
 }
@@ -710,7 +783,7 @@
 /* Meldungstext */
 
 .dialog-pane .content.label {
-    -fx-text-fill: #1C2B24;
+    -fx-text-fill: -leafuno-text;
     -fx-padding: 16px;
 }
 
@@ -721,10 +794,10 @@
     -fx-background-color: #FFFFFF;
     -fx-background-radius: 10px;
 
-    -fx-border-color: #CBD2C4;
+    -fx-border-color: -leafuno-border;
     -fx-border-radius: 10px;
 
-    -fx-text-fill: #1C2B24;
+    -fx-text-fill: -leafuno-text;
     -fx-font-weight: bold;
 
     -fx-padding: 10px 16px;
@@ -736,8 +809,8 @@
 /* Hauptbutton */
 
 .dialog-pane .button:default {
-    -fx-background-color: #2F6B4F;
-    -fx-border-color: #2F6B4F;
+    -fx-background-color: -leafuno-primary;
+    -fx-border-color: -leafuno-primary;
     -fx-text-fill: #FFFFFF;
 }
 

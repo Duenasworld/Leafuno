@@ -98,6 +98,19 @@ public class FxMainController {
     @FXML
     private Label plantListHeading;
 
+    // Statusfilter über der Pflanzenliste
+    @FXML
+    private ToggleGroup statusFilterGroup;
+
+    @FXML
+    private ToggleButton allFilterButton;
+
+    @FXML
+    private ToggleButton dueFilterButton;
+
+    @FXML
+    private ToggleButton soonFilterButton;
+
     @FXML
     Button wateredButton;
 
@@ -184,9 +197,19 @@ public class FxMainController {
         }
 
         locationListView.setCellFactory(_ -> new ListCell<>() {
+
+            {
+                // Lange Standortnamen umbrechen statt abschneiden
+                setWrapText(true);
+                setPrefWidth(0);
+            }
+
+            @Override
             protected void updateItem(Location item, boolean empty) {
                 super.updateItem(item, empty);
-                setText(empty || item == null ? null : formatLocation(item));
+                setText(empty || item == null
+                        ? null
+                        : formatLocation(item) + " (" + countPlantsAt(item) + ")");
             }
         });
         refreshLocations();
@@ -312,6 +335,22 @@ public class FxMainController {
                 }
         );
 
+        // Auf einen Wechsel des Statusfilters reagieren
+        statusFilterGroup.selectedToggleProperty().addListener(
+                (_, oldFilter, newFilter) -> {
+
+                    if (newFilter == null) {
+
+                        // Klick auf den aktiven Filter: Er bleibt ausgewählt
+                        oldFilter.setSelected(true);
+
+                    } else {
+
+                        applyPlantFilter();
+                    }
+                }
+        );
+
         // Beim Start alle Pflanzen laden
         refreshPlants();
 
@@ -325,6 +364,9 @@ public class FxMainController {
 
         // Suchfeld leeren
         plantSearchField.clear();
+
+        // Statusfilter zurücksetzen
+        allFilterButton.setSelected(true);
 
         // Standortauswahl zurücksetzen
         locationListView.getSelectionModel().clearSelection();
@@ -378,13 +420,16 @@ public class FxMainController {
         // Alle Pflanzen aus dem Backend laden
         allPlants = plantService.getAllPlants();
 
+        // Anzahl Pflanzen pro Standort neu anzeigen
+        locationListView.refresh();
+
         // Pflanzenliste entsprechend der Filter aktualisieren
         applyPlantFilter();
     }
 
     /**
      * Filtert die bereits geladenen Pflanzen nach
-     * Standort und Suchbegriff.
+     * Standort, Suchbegriff und Giessstatus.
      */
     private void applyPlantFilter() {
 
@@ -399,12 +444,20 @@ public class FxMainController {
                 .toLowerCase(Locale.ROOT);
 
         // Pflanzen nach Standort und Suchbegriff filtern
-        List<Plant> filteredPlants = allPlants.stream()
+        List<Plant> matchingPlants = allPlants.stream()
                 .filter(plant -> selectedLocation == null
                         || selectedLocation.getId()
                         .equals(plant.getLocationId()))
                 .filter(plant -> query.isEmpty()
                         || matchesPlantSearch(plant, query))
+                .toList();
+
+        // Anzahl Pflanzen in den Filter-Buttons anzeigen
+        updateFilterCounts(matchingPlants);
+
+        // Zusätzlich nach dem gewählten Giessstatus filtern
+        List<Plant> filteredPlants = matchingPlants.stream()
+                .filter(this::matchesStatusFilter)
                 .toList();
 
         // Bisherige Auswahl zurücksetzen
@@ -420,7 +473,12 @@ public class FxMainController {
         emptyMessage.setWrapText(true);
 
         // Passende mehrsprachige Meldung auswählen
-        if (query.isEmpty()) {
+        if (!matchingPlants.isEmpty()) {
+            // Nur der Statusfilter blendet alle Pflanzen aus
+            emptyMessage.setText(
+                    DisplayTexts.text("ui.main.filter.empty")
+            );
+        } else if (query.isEmpty()) {
             emptyMessage.setText(
                     DisplayTexts.text("ui.main.plants.empty")
             );
@@ -447,6 +505,80 @@ public class FxMainController {
             );
         }
     }
+
+    /**
+     * Prüft, ob eine Pflanze zum gewählten Statusfilter passt.
+     */
+    private boolean matchesStatusFilter(Plant plant) {
+
+        if (dueFilterButton.isSelected()) {
+            return isDue(plant);
+        }
+
+        if (soonFilterButton.isSelected()) {
+            return isDueSoon(plant);
+        }
+
+        // Filter «Alle»
+        return true;
+    }
+
+    /**
+     * Fällig heisst: Giessen ist überfällig oder heute nötig.
+     */
+    private boolean isDue(Plant plant) {
+
+        WateringStateReason reason = wateringReasonOf(plant);
+
+        return reason == WateringStateReason.OVERDUE
+                || reason == WateringStateReason.DUE_TODAY;
+    }
+
+    /**
+     * Prüft, ob eine Pflanze bald gegossen werden muss.
+     */
+    private boolean isDueSoon(Plant plant) {
+
+        return wateringReasonOf(plant) == WateringStateReason.DUE_SOON;
+    }
+
+    /**
+     * Holt den vom Backend berechneten Giessstatus einer Pflanze.
+     */
+    private WateringStateReason wateringReasonOf(Plant plant) {
+
+        WateringStateResult result = wateringByPlantId.get(plant.getId());
+
+        return result == null ? WateringStateReason.UNKNOWN : result.reason();
+    }
+
+    /**
+     * Zeigt in jedem Filter-Button, wie viele Pflanzen er liefert.
+     * Standort und Suchbegriff sind dabei bereits berücksichtigt.
+     */
+    private void updateFilterCounts(List<Plant> plants) {
+
+        long dueCount = plants.stream().filter(this::isDue).count();
+        long soonCount = plants.stream().filter(this::isDueSoon).count();
+
+        allFilterButton.setText(
+                DisplayTexts.format("ui.main.filter.all", plants.size()));
+        dueFilterButton.setText(
+                DisplayTexts.format("ui.main.filter.due", dueCount));
+        soonFilterButton.setText(
+                DisplayTexts.format("ui.main.filter.soon", soonCount));
+    }
+
+    /**
+     * Zählt die Pflanzen an einem Standort.
+     */
+    private long countPlantsAt(Location location) {
+
+        return allPlants.stream()
+                .filter(plant -> location.getId().equals(plant.getLocationId()))
+                .count();
+    }
+
     /**
      * Prüft, ob eine Pflanze zum Suchbegriff passt.
      */

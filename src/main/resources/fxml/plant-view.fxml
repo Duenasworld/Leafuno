@@ -9,8 +9,9 @@
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.shape.SVGPath?>
-<?import javafx.scene.Group?>
-<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.control.TextField?>
 
 <BorderPane xmlns="http://javafx.com/javafx"
@@ -42,40 +43,7 @@
                    graphicTextGap="10">
 
                 <graphic>
-                    <Group>
-
-                        <!-- Grüner Kreis -->
-                        <Circle centerX="16"
-                                centerY="16"
-                                radius="16"
-                                styleClass="logo-circle"/>
-
-                        <!-- Original Leafuno Bildmarke nachgezeichnet -->
-                        <SVGPath styleClass="logo-mark"
-                                 fillRule="EVEN_ODD"
-                                 content="
-                        M16 7.2
-                        C14.24 10.96 10.08 12.72 9.6 17.44
-                        C9.36 19.76 10.64 22 12.56 23.2
-                        C11.28 21.12 12.16 19.2 14.48 18
-                        C16.08 17.2 17.6 16.8 18.4 14.4
-                        C19.36 11.28 16.96 9.2 16 7.2 Z
-
-                        M11.36 20.4
-                        C10.4 16.16 14.72 14.64 16.08 11.76
-                        C15.36 14.8 11.52 16.16 11.36 20.4 Z
-
-                        M19.64 12.36
-                        C20.88 15.52 19.04 17.04 16.4 18.4
-                        C13.2 20.08 12.96 22.96 14.48 24.32
-                        C15.52 25.2 19.44 25.12 21.44 21.6
-                        C23.28 18.4 22.32 15.12 19.64 12.36 Z
-
-                        M14.48 24.32
-                        C15.6 20.64 18.72 22 20.56 18.4
-                        C19.36 22.08 16.32 21.28 14.48 24.32 Z"/>
-
-                    </Group>
+                    <fx:include source="leafuno-logo.fxml"/>
                 </graphic>
 
             </Label>
@@ -166,6 +134,31 @@
             <Label fx:id="plantListHeading"
                    text="%ui.main.heading.myPlants"
                    styleClass="panel-title"/>
+
+            <!-- Statusfilter: Es ist immer genau ein Filter aktiv -->
+            <fx:define>
+                <ToggleGroup fx:id="statusFilterGroup"/>
+            </fx:define>
+
+            <FlowPane hgap="8" vgap="8" minWidth="0">
+
+                <!-- Alle Pflanzen -->
+                <ToggleButton fx:id="allFilterButton"
+                              toggleGroup="$statusFilterGroup"
+                              selected="true"
+                              styleClass="filter-chip"/>
+
+                <!-- Überfällig oder heute zu giessen -->
+                <ToggleButton fx:id="dueFilterButton"
+                              toggleGroup="$statusFilterGroup"
+                              styleClass="filter-chip"/>
+
+                <!-- Bald zu giessen -->
+                <ToggleButton fx:id="soonFilterButton"
+                              toggleGroup="$statusFilterGroup"
+                              styleClass="filter-chip"/>
+
+            </FlowPane>
 
             <!-- Liste der Pflanzen -->
             <ListView fx:id="plantListView"
