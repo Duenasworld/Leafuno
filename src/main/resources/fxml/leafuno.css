@@ -323,7 +323,20 @@
     -fx-border-width: 1px;
 
     -fx-padding: 16px;
+    -fx-spacing: 14px;
+}
+
+/* Texte neben dem Foto */
+
+.plant-card-info {
     -fx-spacing: 6px;
+}
+
+/* Bildnachweis unter den Fotos */
+
+.image-credit {
+    -fx-font-size: 11px;
+    -fx-text-fill: -leafuno-secondary-text;
 }
 
 /* Maus über einer Pflanzenkarte */

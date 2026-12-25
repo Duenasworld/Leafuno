@@ -17,6 +17,7 @@ import com.duenasworld.leafuno.domain.model.WateringStateReason;
 import com.duenasworld.leafuno.domain.model.WateringStateResult;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.image.ImageView;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import javafx.scene.control.ListCell;
@@ -125,6 +126,18 @@ public class FxMainController {
 
     @FXML
     private Label wateringDetailsLabel;
+
+    // Grösse des Fotos in der Detailansicht
+    private static final double DETAIL_PHOTO_WIDTH = 248;
+    private static final double DETAIL_PHOTO_HEIGHT = 150;
+
+    // Foto der Pflanzenart mit Bildnachweis
+
+    @FXML
+    private ImageView detailImageView;
+
+    @FXML
+    private Label detailImageCreditLabel;
 
     // Allgemeine Pflanzeninformationen
 
@@ -456,8 +469,10 @@ public class FxMainController {
         updateFilterCounts(matchingPlants);
 
         // Zusätzlich nach dem gewählten Giessstatus filtern
+        WateringFilter filter = selectedFilter();
+
         List<Plant> filteredPlants = matchingPlants.stream()
-                .filter(this::matchesStatusFilter)
+                .filter(plant -> filter.matches(wateringReasonOf(plant)))
                 .toList();
 
         // Bisherige Auswahl zurücksetzen
@@ -507,39 +522,19 @@ public class FxMainController {
     }
 
     /**
-     * Prüft, ob eine Pflanze zum gewählten Statusfilter passt.
+     * Gibt den Statusfilter zum gedrückten Filter-Button zurück.
      */
-    private boolean matchesStatusFilter(Plant plant) {
+    private WateringFilter selectedFilter() {
 
         if (dueFilterButton.isSelected()) {
-            return isDue(plant);
+            return WateringFilter.DUE;
         }
 
         if (soonFilterButton.isSelected()) {
-            return isDueSoon(plant);
+            return WateringFilter.DUE_SOON;
         }
 
-        // Filter «Alle»
-        return true;
-    }
-
-    /**
-     * Fällig heisst: Giessen ist überfällig oder heute nötig.
-     */
-    private boolean isDue(Plant plant) {
-
-        WateringStateReason reason = wateringReasonOf(plant);
-
-        return reason == WateringStateReason.OVERDUE
-                || reason == WateringStateReason.DUE_TODAY;
-    }
-
-    /**
-     * Prüft, ob eine Pflanze bald gegossen werden muss.
-     */
-    private boolean isDueSoon(Plant plant) {
-
-        return wateringReasonOf(plant) == WateringStateReason.DUE_SOON;
+        return WateringFilter.ALL;
     }
 
     /**
@@ -558,8 +553,8 @@ public class FxMainController {
      */
     private void updateFilterCounts(List<Plant> plants) {
 
-        long dueCount = plants.stream().filter(this::isDue).count();
-        long soonCount = plants.stream().filter(this::isDueSoon).count();
+        long dueCount = countMatching(plants, WateringFilter.DUE);
+        long soonCount = countMatching(plants, WateringFilter.DUE_SOON);
 
         allFilterButton.setText(
                 DisplayTexts.format("ui.main.filter.all", plants.size()));
@@ -567,6 +562,16 @@ public class FxMainController {
                 DisplayTexts.format("ui.main.filter.due", dueCount));
         soonFilterButton.setText(
                 DisplayTexts.format("ui.main.filter.soon", soonCount));
+    }
+
+    /**
+     * Zählt die Pflanzen, die zu einem Statusfilter passen.
+     */
+    private long countMatching(List<Plant> plants, WateringFilter filter) {
+
+        return plants.stream()
+                .filter(plant -> filter.matches(wateringReasonOf(plant)))
+                .count();
     }
 
     /**
@@ -628,6 +633,12 @@ public class FxMainController {
         // Keine Pflanze ausgewählt
         if (plant == null) {
 
+            // Foto und Bildnachweis entfernen
+            detailImageView.setImage(null);
+            detailImageView.setManaged(false);
+            detailImageCreditLabel.setText("");
+            detailImageCreditLabel.setManaged(false);
+
             // Allgemeine Pflanzeninformationen entfernen
             detailNameLabel.setText("");
             detailSpeciesLabel.setText("");
@@ -644,6 +655,9 @@ public class FxMainController {
             nextWateringLabel.setText("");
             return;
         }
+
+        // Foto der Pflanzenart anzeigen
+        showPlantPhoto(plant.getPlantSpeciesId());
 
         // Persönlichen Namen der Pflanze anzeigen
         detailNameLabel.setText(plant.getPersonalName());
@@ -676,6 +690,25 @@ public class FxMainController {
 
         // Giessinformationen anzeigen
         showWateringDetails(plant);
+    }
+
+    /**
+     * Zeigt das Foto der Pflanzenart mit Bildnachweis an.
+     * Der vollständige Bildnachweis erscheint als Tooltip.
+     */
+    private void showPlantPhoto(String speciesId) {
+
+        SpeciesImages.show(detailImageView, speciesId,
+                DETAIL_PHOTO_WIDTH, DETAIL_PHOTO_HEIGHT);
+        detailImageView.setManaged(true);
+
+        String credit = SpeciesImages.shortCredit(speciesId);
+
+        detailImageCreditLabel.setText(credit);
+        detailImageCreditLabel.setManaged(!credit.isEmpty());
+        detailImageCreditLabel.setTooltip(credit.isEmpty()
+                ? null
+                : new Tooltip(SpeciesImages.fullCredit(speciesId)));
     }
 
     /**

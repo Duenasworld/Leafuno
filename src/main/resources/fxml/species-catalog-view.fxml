@@ -6,6 +6,7 @@
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
@@ -88,6 +89,9 @@
                             bottom="16" left="16"/>
                 </padding>
 
+                <!-- Foto der Pflanzenart -->
+                <ImageView fx:id="speciesImageView"/>
+
                 <!-- Name der Pflanzenart -->
                 <Label fx:id="speciesNameLabel"
                        text="%ui.catalog.hint.choose"
@@ -110,7 +114,8 @@
                        wrapText="true"/>
 
                 <!-- Trennlinie nach den botanischen Informationen -->
-                <Separator/>
+                <Separator fx:id="botanicalSeparator"
+                           visible="false"/>
 
                 <!-- Lichtbedarf -->
                 <Label fx:id="lightLevelLabel"
@@ -131,7 +136,8 @@
                        wrapText="true"/>
 
                 <!-- Trennlinie vor den Giessinformationen -->
-                <Separator/>
+                <Separator fx:id="wateringSeparator"
+                           visible="false"/>
 
                 <!-- Giessintervall -->
                 <Label fx:id="wateringIntervalLabel"
@@ -151,11 +157,17 @@
                        wrapText="true"/>
 
                 <!-- Trennlinie vor den Quellen -->
-                <Separator/>
+                <Separator fx:id="sourcesSeparator"
+                           visible="false"/>
 
                 <!-- Quellen -->
                 <Label fx:id="sourcesLabel"
                        styleClass="detail-plant-location"
+                       wrapText="true"/>
+
+                <!-- Bildnachweis zum Foto -->
+                <Label fx:id="imageCreditLabel"
+                       styleClass="image-credit"
                        wrapText="true"/>
 
             </VBox>
