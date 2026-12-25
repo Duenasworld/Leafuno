@@ -36,7 +36,7 @@
         <java.version>25</java.version>
         <argLine></argLine>
         <logback.version>1.6.8</logback.version>
-        <tomcat.version>11.0.29</tomcat.version>
+        <tomcat.version>11.0.30</tomcat.version>
         <jackson-bom.version>3.1.10</jackson-bom.version>
         <spring-framework.version>7.0.11</spring-framework.version>
         <asm.version>9.11.1</asm.version>
@@ -83,6 +83,9 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>com.duenasworld.leafuno.app.LeafunoServerApplication</mainClass>
+                </configuration>
             </plugin>
 
             <!-- JavaFX -->

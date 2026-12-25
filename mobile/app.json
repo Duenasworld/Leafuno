@@ -1,0 +1,62 @@
+{
+  "expo": {
+    "name": "Leafuno",
+    "slug": "leafuno",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/leafuno-icon.png",
+    "scheme": "mobile",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "icon": "./assets/images/leafuno-icon.png",
+      "infoPlist": {}
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#285943",
+        "foregroundImage": "./assets/images/leafuno-adaptive.png",
+        "monochromeImage": "./assets/images/leafuno-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.duenasworld.leafuno"
+    },
+    "web": {
+      "output": "server",
+      "favicon": "./assets/images/leafuno-favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#285943",
+          "image": "./assets/images/leafuno-mark.png",
+          "imageWidth": 120
+        }
+      ],
+      "expo-localization",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "5b5b0ae8-810f-4445-aa00-d6894028129f"
+      }
+    }
+  }
+}
