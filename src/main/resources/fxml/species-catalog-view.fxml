@@ -114,7 +114,8 @@
                        wrapText="true"/>
 
                 <!-- Trennlinie nach den botanischen Informationen -->
-                <Separator/>
+                <Separator fx:id="botanicalSeparator"
+                           visible="false"/>
 
                 <!-- Lichtbedarf -->
                 <Label fx:id="lightLevelLabel"
@@ -135,7 +136,8 @@
                        wrapText="true"/>
 
                 <!-- Trennlinie vor den Giessinformationen -->
-                <Separator/>
+                <Separator fx:id="wateringSeparator"
+                           visible="false"/>
 
                 <!-- Giessintervall -->
                 <Label fx:id="wateringIntervalLabel"
@@ -155,7 +157,8 @@
                        wrapText="true"/>
 
                 <!-- Trennlinie vor den Quellen -->
-                <Separator/>
+                <Separator fx:id="sourcesSeparator"
+                           visible="false"/>
 
                 <!-- Quellen -->
                 <Label fx:id="sourcesLabel"

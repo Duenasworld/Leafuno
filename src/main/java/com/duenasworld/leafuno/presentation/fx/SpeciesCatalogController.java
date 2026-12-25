@@ -4,6 +4,7 @@ import com.duenasworld.leafuno.domain.model.PlantSpecies;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.Separator;
 import javafx.scene.control.ListCell;
 import com.duenasworld.leafuno.domain.model.PlantSpeciesSynonyms;
 import com.duenasworld.leafuno.domain.model.PlantSpeciesSource;
@@ -40,6 +41,16 @@ public class SpeciesCatalogController {
     // Bildnachweis zum Foto
     @FXML
     private Label imageCreditLabel;
+
+    // Trennlinien zwischen den Abschnitten
+    @FXML
+    private Separator botanicalSeparator;
+
+    @FXML
+    private Separator wateringSeparator;
+
+    @FXML
+    private Separator sourcesSeparator;
 
     // Name der Pflanzenart
     @FXML
@@ -169,6 +180,8 @@ public class SpeciesCatalogController {
             return;
         }
 
+        showSeparators(true);
+
         // Foto und Bildnachweis
         SpeciesImages.show(speciesImageView, species.getSpeciesId(),
                 DETAIL_PHOTO_SIZE, DETAIL_PHOTO_SIZE);
@@ -247,6 +260,8 @@ public class SpeciesCatalogController {
      */
     private void clearSpeciesDetails() {
 
+        showSeparators(false);
+
         speciesImageView.setImage(null);
         imageCreditLabel.setText("");
 
@@ -266,6 +281,16 @@ public class SpeciesCatalogController {
         wateringCheckLabel.setText("");
         careNoteLabel.setText("");
         sourcesLabel.setText("");
+    }
+
+    /**
+     * Zeigt die Trennlinien nur, wenn eine Pflanzenart ausgewählt ist.
+     */
+    private void showSeparators(boolean visible) {
+
+        botanicalSeparator.setVisible(visible);
+        wateringSeparator.setVisible(visible);
+        sourcesSeparator.setVisible(visible);
     }
 
     /**
