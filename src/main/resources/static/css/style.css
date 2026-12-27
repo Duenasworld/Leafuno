@@ -1,11 +1,536 @@
-body {
-    margin: 0;
-    font-family: system-ui, sans-serif;
-    background-color: #f4f7f0;
+/* Leafuno – Web-Ansicht. Gleiche Farben wie in leafuno.css (JavaFX). */
+
+:root {
+    --background: #F3F2ED;
+    --primary: #306B52;
+    --header: #285943;
+    --logo: #41775D;
+    --text: #172B25;
+    --secondary-text: #58675F;
+    --border: #D6DED4;
+    --selected: #E8F0E9;
 }
 
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    padding: 16px;
+    background: var(--background);
+    color: var(--text);
+    font: 14px/1.45 "Segoe UI", system-ui, sans-serif;
+    overflow-wrap: anywhere;
+}
+
+h1, h2, h3, p {
+    margin: 0;
+}
+
+h1 { font-size: 20px; }
+h2 { font-size: 18px; }
+h3 { font-size: 16px; }
+
+a {
+    color: var(--primary);
+}
+
+hr {
+    width: 100%;
+    margin: 4px 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+}
+
+.hint {
+    color: var(--secondary-text);
+}
+
+.hint:empty, .notes:empty, .image-credit:empty {
+    display: none;
+}
+
+/* ---------- Kopfbereich ---------- */
+
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    border-radius: 16px;
+    background: var(--header);
+    color: #FFFFFF;
+}
+
+.header h1, .header h2 {
+    flex: 1;
+    white-space: nowrap;
+}
+
+.logo {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--logo);
+}
+
+.logo img {
+    width: 26px;
+    height: 26px;
+}
+
+/* ---------- Buttons und Eingaben ---------- */
+
+button, input {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+button:focus-visible, input:focus-visible, a:focus-visible {
+    outline: 3px solid #79A98C;
+    outline-offset: 2px;
+}
+
+.button-header, .button-primary, .button-back {
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--logo);
+    color: #FFFFFF;
+    font-weight: bold;
+}
+
+.button-primary {
+    background: var(--primary);
+}
+
+.button-back {
+    display: none;
+    align-self: flex-start;
+    background: var(--primary);
+}
+
+input[type="search"] {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #FFFFFF;
+}
+
+/* ---------- Meldungen ---------- */
+
+.message {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: #FFFFFF;
+    text-align: center;
+}
+
+/* ---------- Drei Spalten ---------- */
+
 main {
-    max-width: 48rem;
-    margin-inline: auto;
-    padding: 1rem;
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr) 310px;
+    align-items: start;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: #FFFFFF;
+}
+
+.location-list {
+    display: grid;
+    gap: 6px;
+}
+
+.location, .species-row {
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    text-align: left;
+}
+
+.location:hover, .species-row:hover, .plant-card:hover {
+    background: #F7F8F4;
+}
+
+.location[aria-pressed="true"], .species-row[aria-pressed="true"],
+.plant-card[aria-pressed="true"] {
+    border-color: var(--primary);
+    background: var(--selected);
+}
+
+/* ---------- Ansicht umschalten ---------- */
+
+.view-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--background);
+}
+
+.view-button {
+    min-height: 40px;
+    padding: 8px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    font-weight: bold;
+}
+
+.view-button[aria-pressed="true"] {
+    background: var(--primary);
+    color: #FFFFFF;
+}
+
+.stock-view {
+    display: grid;
+    gap: 12px;
+}
+
+/* ---------- Filter ---------- */
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.filter-chip {
+    min-height: 36px;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    background: #FFFFFF;
+    font-size: 13px;
+}
+
+.filter-chip[aria-pressed="true"] {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #FFFFFF;
+}
+
+/* ---------- Pflanzenkarten ---------- */
+
+.card-list {
+    display: grid;
+    gap: 10px;
+}
+
+.location-group + .location-group {
+    margin-top: 20px;
+}
+
+.location-group .card-list {
+    margin-top: 8px;
+}
+
+.plant-card {
+    display: flex;
+    gap: 14px;
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #FFFFFF;
+    text-align: left;
+}
+
+.plant-card-info {
+    display: grid;
+    flex: 1;
+    align-content: start;
+    gap: 4px;
+    min-width: 0;
+}
+
+.plant-card-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.plant-card-header strong {
+    font-size: 17px;
+}
+
+.ratings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    font-size: 13px;
+}
+
+/* ---------- Statusfarben, immer zusammen mit Text ---------- */
+
+.status {
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status-ok   { background: #DDEDE3; color: #21643D; }
+.status-info { background: #FFF1BD; color: #795D00; }
+.status-warn { background: #FFD29A; color: #753700; }
+.status-bad  { background: #F8DEDC; color: #A42620; }
+.status-na   { background: #ECEEEB; color: #58675F; }
+
+.rating { font-weight: bold; }
+.rating-SUITABLE           { color: #21643D; }
+.rating-PARTIALLY_SUITABLE { color: #753700; }
+.rating-NOT_SUITABLE       { color: #A42620; }
+.rating-NOT_ASSESSED       { color: #58675F; }
+
+/* ---------- Details ---------- */
+
+.details {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+}
+
+.assessment {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+}
+
+.notes {
+    white-space: pre-line;
+}
+
+.image-credit {
+    color: var(--secondary-text);
+    font-size: 11px;
+}
+
+.photo-small, .photo-large {
+    flex: none;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+.photo-small {
+    width: 76px;
+    height: 76px;
+}
+
+.photo-large {
+    width: 100%;
+    max-width: 300px;
+    height: 200px;
+}
+
+/* ---------- Artenkatalog ---------- */
+
+dialog {
+    width: min(1000px, calc(100vw - 32px));
+    max-width: none;
+    height: min(760px, calc(100vh - 32px));
+    max-height: none;
+    padding: 16px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--background);
+    color: inherit;
+}
+
+dialog[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+dialog::backdrop {
+    background: rgb(23 43 37 / 50%);
+}
+
+.catalog-content {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 16px;
+    min-height: 0;
+}
+
+.catalog-content .panel {
+    overflow-y: auto;
+}
+
+.species-list {
+    gap: 4px;
+}
+
+.species-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.species-row .photo-small {
+    width: 56px;
+    height: 56px;
+}
+
+.species-row strong, .species-row em {
+    display: block;
+}
+
+.species-details .photo-large {
+    height: 300px;
+}
+
+/* ---------- Mittlere Breite: Details unter den Pflanzen ---------- */
+
+@media (max-width: 1050px) {
+    main {
+        grid-template-columns: 220px minmax(0, 1fr);
+    }
+
+    .details {
+        position: static;
+        grid-column: 1 / -1;
+        max-height: none;
+    }
+}
+
+/* ---------- Handy: eine Spalte ab 360 px ---------- */
+
+@media (max-width: 700px) {
+    body {
+        padding: 10px;
+    }
+
+    .header {
+        gap: 6px;
+        padding: 10px;
+    }
+
+    .button-header {
+        padding: 8px;
+        font-size: 13px;
+    }
+
+    main {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    /* Zuerst die Ansicht wählen, darunter die Standorte als Auswahl */
+    .plants {
+        display: contents;
+    }
+
+    .plants > * {
+        order: 2;
+        min-width: 0;
+    }
+
+    #view-buttons {
+        order: 0;
+        background: #FFFFFF;
+    }
+
+    .locations {
+        order: 1;
+    }
+
+    /* Bei «Heute giessen» braucht es keinen Standortfilter */
+    .today-selected .locations {
+        display: none;
+    }
+
+    .location-list {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .location {
+        border-color: var(--border);
+    }
+
+    .photo-small {
+        width: 60px;
+        height: 60px;
+    }
+
+    .details {
+        display: none;
+    }
+
+    .details-open {
+        overflow: hidden;
+    }
+
+    .details-open .details {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        display: flex;
+        overflow-y: auto;
+        border-radius: 0;
+    }
+
+    .button-back {
+        display: block;
+    }
+
+    dialog {
+        width: 100vw;
+        height: 100dvh;
+        padding: 10px;
+        border-radius: 0;
+    }
+
+    .catalog-content {
+        display: block;
+        overflow-y: auto;
+    }
+
+    .species-details {
+        margin-top: 10px;
+    }
 }

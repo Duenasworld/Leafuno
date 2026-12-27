@@ -18,7 +18,8 @@ The embedded server returns inventory data at `GET /`. Other read endpoints incl
 `/location`, `/watering-states`, `/plants/{id}/light-assessment`,
 `/plants/{id}/temperature-assessment`, `/translations/{language}` and
 `/app-settings`. Species images are served under `/species-images/{id}.webp`.
-The basic HTML view is available at `/index.html`.
+The read-only web view at `/index.html` shows plants due today, all plants grouped by location,
+assessments and the species catalogue. It uses plain HTML, CSS and JavaScript modules.
 
 ## Mobile and browser client
 

@@ -3,17 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#285943">
     <title>Leafuno</title>
+    <link rel="icon" href="img/leafuno-icon.png">
     <link rel="stylesheet" href="css/style.css">
-    <script src="js/app.js" defer></script>
+    <script type="module" src="js/app.js"></script>
 </head>
 <body>
-<main>
+
+<!-- Kopfbereich wie in JavaFX -->
+<header class="header">
+    <span class="logo"><img src="img/leafuno-mark-white.png" alt=""></span>
     <h1>Leafuno</h1>
-    <h2>Heute giessen</h2>
-    <h2>Gesamter Bestand</h2>
-    <p id="inventory-status" role="status"></p>
-    <ul id="plant-list"></ul>
+    <button id="catalog-button" class="button-header" type="button" hidden></button>
+    <button id="reload-button" class="button-header" type="button" hidden></button>
+</header>
+
+<!-- Meldungen: Laden, Fehler oder Warnungen -->
+<div id="message" class="message" role="status">
+    <p id="message-text">Leafuno wird geladen …</p>
+    <button id="retry-button" class="button-primary" type="button" hidden>Erneut versuchen</button>
+</div>
+
+<!-- Drei Spalten: Standorte, Pflanzen, Details -->
+<main id="content" hidden>
+
+    <nav class="panel locations" aria-labelledby="locations-title">
+        <h2 id="locations-title" data-text="ui.main.heading.locations"></h2>
+        <div id="location-list" class="location-list"></div>
+        <p class="hint" data-text="ui.web.readOnly"></p>
+    </nav>
+
+    <section class="panel plants">
+        <!-- Umschalten zwischen «Heute giessen» und dem ganzen Bestand -->
+        <div id="view-buttons" class="view-buttons" role="group"></div>
+
+        <div id="today-list" class="card-list"></div>
+
+        <div id="stock-view" class="stock-view">
+            <h2 id="plants-title"></h2>
+            <input id="search" type="search">
+            <div id="filters" class="filters" role="group"></div>
+            <div id="plant-groups"></div>
+        </div>
+    </section>
+
+    <aside id="details" class="panel details" aria-live="polite"></aside>
 </main>
+
+<!-- Artenkatalog als eigenes Fenster -->
+<dialog id="catalog" aria-labelledby="catalog-title">
+    <header class="header">
+        <h2 id="catalog-title" data-text="ui.catalog.title"></h2>
+        <button id="catalog-close" class="button-header" type="button" data-text="ui.image.close"></button>
+    </header>
+    <div class="catalog-content">
+        <div id="species-list" class="panel species-list"></div>
+        <div id="species-details" class="panel species-details"></div>
+    </div>
+</dialog>
+
 </body>
 </html>
