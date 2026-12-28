@@ -9,6 +9,7 @@ import com.duenasworld.leafuno.application.dto.LoadAllDataResult;
 import com.duenasworld.leafuno.application.dto.LocationUpdateDeleteInput;
 import com.duenasworld.leafuno.application.dto.PlantUpdateDeleteInput;
 import com.duenasworld.leafuno.application.dto.PlantWateringConfirmationInput;
+import com.duenasworld.leafuno.domain.errorHandling.NotFoundException;
 import com.duenasworld.leafuno.domain.errorHandling.UserCode;
 import com.duenasworld.leafuno.domain.model.Location;
 import com.duenasworld.leafuno.domain.model.Plant;
@@ -98,6 +99,10 @@ public class FxMainController {
     // Dynamische Überschrift der Pflanzenliste
     @FXML
     private Label plantListHeading;
+
+    // Licht- und Temperaturstufe des ausgewählten Standorts
+    @FXML
+    private Label locationLevelsLabel;
 
     // Statusfilter über der Pflanzenliste
     @FXML
@@ -324,6 +329,15 @@ public class FxMainController {
         );
 
 
+        // Stufen des Standorts nur anzeigen, wenn ein Standort ausgewählt ist
+        locationLevelsLabel.visibleProperty().bind(
+                locationLevelsLabel.textProperty().isNotEmpty()
+        );
+
+        locationLevelsLabel.managedProperty().bind(
+                locationLevelsLabel.visibleProperty()
+        );
+
         // Darstellung der Pflanzenliste vorbereiten
         configurePlantList();
 
@@ -512,11 +526,15 @@ public class FxMainController {
             plantListHeading.setText(
                     DisplayTexts.text("ui.main.heading.myPlants")
             );
+            locationLevelsLabel.setText("");
 
         } else {
 
             plantListHeading.setText(
                     formatLocation(selectedLocation)
+            );
+            locationLevelsLabel.setText(
+                    formatLocationLevels(selectedLocation)
             );
         }
     }
@@ -854,6 +872,31 @@ public class FxMainController {
     }
 
     /**
+     * Gibt Licht- und Temperaturstufe eines Standorts als Text zurück,
+     * z. B. «Licht: hell · Temperatur: warm».
+     */
+    private String formatLocationLevels(Location location) {
+        return DisplayTexts.format("ui.main.detail.light",
+                DisplayTexts.text("lightLevel", location.getLightLevel()))
+                + " · "
+                + DisplayTexts.format("ui.main.detail.temperature",
+                DisplayTexts.text("temperatureLevel", location.getTemperatureLevel()));
+    }
+
+    /**
+     * Zeigt die Fehlermeldung an. Existiert der Eintrag nicht mehr,
+     * werden Standorte und Pflanzen danach neu geladen.
+     */
+    private void showFailure(RuntimeException exception) {
+        FxExceptionHandler.show(exception);
+
+        if (exception instanceof NotFoundException) {
+            refreshLocations();
+            refreshPlants();
+        }
+    }
+
+    /**
      * Öffnet den Artenkatalog in einem eigenen Fenster.
      */
     @FXML
@@ -1031,7 +1074,7 @@ public class FxMainController {
         try {
             plantService.deletePlant(input);
         } catch (RuntimeException exception) {
-            FxExceptionHandler.show(exception);
+            showFailure(exception);
             return;
         }
 
@@ -1057,7 +1100,7 @@ public class FxMainController {
         try {
             plantService.setNewWateringDate(input);
         } catch (RuntimeException exception) {
-            FxExceptionHandler.show(exception);
+            showFailure(exception);
             return;
         }
 
@@ -1126,7 +1169,7 @@ public class FxMainController {
         try {
             locationService.deleteLocation(input);
         } catch (RuntimeException exception) {
-            FxExceptionHandler.show(exception);
+            showFailure(exception);
             return;
         }
 

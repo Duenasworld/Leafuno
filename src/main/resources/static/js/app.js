@@ -2,7 +2,7 @@
  * Web-Ansicht von Leafuno: zeigt Pflanzen, Standorte und Giessbedarf.
  * Sie rechnet nichts selbst. Giessstatus und Bewertungen kommen vom Backend.
  */
-import {language, loadImageCredits, loadInventory, loadTexts} from "./api.js";
+import {language, LoadError, loadImageCredits, loadInventory, loadTexts} from "./api.js";
 import {openCatalog} from "./catalog.js";
 import {
     assessment, button, element, formatDate, formatLocation, photoCredit,
@@ -50,16 +50,35 @@ async function load() {
     } catch (error) {
         console.error(error);
 
-        // Ohne Verbindung fehlen auch die Übersetzungen
-        showMessage(textsLoaded
-            ? text("ui.mobile.error.load")
-            : "Daten konnten nicht geladen werden.", true);
+        showMessage(errorText(error), true);
         byId("content").hidden = true;
 
     } finally {
         byId("reload-button").disabled = false;
         byId("retry-button").disabled = false;
     }
+}
+
+/** Wählt je nach Fehler einen verständlichen Text. */
+function errorText(error) {
+    const noConnection = error instanceof LoadError && error.status === 0;
+
+    // Beim ersten Laden können auch die Übersetzungen fehlen
+    if (!textsLoaded) {
+        return noConnection
+            ? "Keine Verbindung zu Leafuno. Läuft die Desktop-App?"
+            : "Daten konnten nicht geladen werden.";
+    }
+
+    if (noConnection) {
+        return text("ui.web.error.connection");
+    }
+
+    // Bekannte Fehler: gleiche Texte wie in JavaFX
+    if (error instanceof LoadError && error.errorCodes.length > 0) {
+        return error.errorCodes.map(code => text(`userCode.${code}`)).join(" · ");
+    }
+    return text("ui.mobile.error.load");
 }
 
 /** Zeigt eine Meldung an. Ein leerer Text blendet sie aus. */

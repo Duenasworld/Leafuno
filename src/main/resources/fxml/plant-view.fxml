@@ -136,6 +136,11 @@
                    text="%ui.main.heading.myPlants"
                    styleClass="panel-title"/>
 
+            <!-- Licht- und Temperaturstufe des ausgewählten Standorts -->
+            <Label fx:id="locationLevelsLabel"
+                   styleClass="plant-location"
+                   wrapText="true"/>
+
             <!-- Statusfilter: Es ist immer genau ein Filter aktiv -->
             <fx:define>
                 <ToggleGroup fx:id="statusFilterGroup"/>

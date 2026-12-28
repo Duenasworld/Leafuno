@@ -9,12 +9,29 @@ const LANGUAGES = ["de", "en", "fr", "it"];
 export const language = LANGUAGES.find(
     code => navigator.language.toLowerCase().startsWith(code)) ?? "de";
 
+/** Fehler beim Laden. Ohne Verbindung zum Backend ist der Status 0. */
+export class LoadError extends Error {
+    constructor(path, status, errorCodes = []) {
+        super(`${path}: HTTP ${status}`);
+        this.status = status;
+        this.errorCodes = errorCodes;
+    }
+}
+
 /** Führt eine GET-Anfrage aus und gibt das JSON zurück. */
 async function getJson(path) {
-    const response = await fetch(path, {cache: "no-store"});
+    let response;
+
+    try {
+        response = await fetch(path, {cache: "no-store"});
+    } catch {
+        throw new LoadError(path, 0);
+    }
 
     if (!response.ok) {
-        throw new Error(`${path}: HTTP ${response.status}`);
+        // Das Backend liefert Fehlercodes wie FILE_LOAD_ERROR, nie technische Details
+        const problem = await response.json().catch(() => null);
+        throw new LoadError(path, response.status, problem?.errorCodes);
     }
 
     return response.json();
