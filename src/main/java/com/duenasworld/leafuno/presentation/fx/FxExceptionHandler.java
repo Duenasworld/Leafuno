@@ -7,6 +7,7 @@ import com.duenasworld.leafuno.domain.errorHandling.StorageException;
 import com.duenasworld.leafuno.domain.errorHandling.SystemException;
 import javafx.scene.control.Alert;
 
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -29,6 +30,18 @@ import java.util.stream.Collectors;
  * decides what to do after {@link #show(Throwable)} returns.</p>
  */
 public final class FxExceptionHandler {
+
+    /** Maps field names from the backend to the labels of the JavaFX forms. */
+    private static final Map<String, String> FIELD_LABELS = Map.of(
+            "locationName", "ui.location.label.name",
+            "spotName", "ui.location.label.spot",
+            "lightLevel", "ui.location.label.lightLevel",
+            "temperatureLevel", "ui.location.label.temperatureLevel",
+            "personalName", "ui.plant.label.name",
+            "plantSpeciesId", "ui.plant.label.species",
+            "locationId", "ui.plant.label.location",
+            "lastWateredDate", "ui.plant.label.lastWatered"
+    );
 
     /** Prevents creating instances of this utility class; all behavior is static. */
     private FxExceptionHandler() { }
@@ -62,9 +75,7 @@ public final class FxExceptionHandler {
         if (failure instanceof ValidationException validation) {
             // Validation returns one error per invalid field.
             // Translate each code and join the resulting texts with line breaks.
-            message = validation.getValidationErrors().stream()
-                    .map(error -> error.field() + ": " + DisplayTexts.text("userCode", error.code()))
-                    .collect(Collectors.joining("\n"));
+            message = validationMessage(validation);
         } else if (failure instanceof LeafunoException coded) {
             // Other known LeafunoExceptions contain one or more error codes.
             // The codes are language-neutral; DisplayTexts resolves them for the active locale.
@@ -95,5 +106,26 @@ public final class FxExceptionHandler {
         // showAndWait opens a modal alert and returns after the user closes it.
         // It does not close the calling form or dialog; that remains the caller's decision.
         new Alert(Alert.AlertType.ERROR, message).showAndWait();
+    }
+
+    /**
+     * Creates one line per invalid field, for example "Standortname: ...".
+     * Fields that do not appear in a form are shown without their technical name.
+     *
+     * @param validation validation failure from the application layer
+     * @return localized message for the alert
+     */
+    static String validationMessage(ValidationException validation) {
+        return validation.getValidationErrors().stream()
+                .map(error -> {
+                    String labelKey = FIELD_LABELS.get(error.field());
+                    String text = DisplayTexts.text("userCode", error.code());
+
+                    return labelKey == null
+                            ? text
+                            : DisplayTexts.text(labelKey) + ": " + text;
+                })
+                .distinct()
+                .collect(Collectors.joining("\n"));
     }
 }
