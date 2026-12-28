@@ -7,7 +7,9 @@ Leafuno is a local houseplant application with a JavaFX desktop interface, an em
 - The bundled species catalogue is loaded from `src/main/resources/data/plant-species-seed.json` when the active catalogue is initialized. The active catalogue is stored in `species.json`. Invalid individual entries in the bundled catalogue are reported while valid entries remain available.
 - The backend supports creating, updating and deleting species. Species still referenced by plants cannot be deleted. The desktop view can reset the catalogue to the bundled defaults when no plants remain in the inventory.
 - Plants and locations can be created, edited and deleted in JavaFX. A plant can be marked as watered. Locations with assigned plants cannot be deleted.
-- Light and temperature assessments compare species requirements with location conditions. The watering calculation uses the species base interval and factors from the actual location levels, rounded to whole days. The calculated date is a reminder to check the substrate.
+- Light and temperature assessments compare species requirements with location conditions. The watering calculation uses the species base interval and factors from the actual location levels, rounded to whole days. The factors are provisional model values, not verified care data. The calculated date is a reminder to check the substrate.
+  - Light: shade 1.2, partial shade 1.0, bright 0.9, direct sun 0.8
+  - Temperature: cool 1.15, normal 1.0, warm 0.9
 - Plants, locations and the active species catalogue are stored in separate JSON files. Saving verifies a temporary file and a backup before atomically replacing the primary file. The loader can restore a missing primary file from its backup and archive a damaged file under a distinct name.
 - Duplicate checks compare names without regard to case and collapse repeated whitespace. Species use the botanical name; plants also use species and location IDs, and locations use the location and optional spot names. UUIDs identify records independently of their names.
 - The interface text is available in German, English, French and Italian through resource bundles.
@@ -16,8 +18,7 @@ Leafuno is a local houseplant application with a JavaFX desktop interface, an em
 
 The embedded server returns inventory data at `GET /`. Other read endpoints include
 `/location`, `/watering-states`, `/plants/{id}/light-assessment`,
-`/plants/{id}/temperature-assessment`, `/translations/{language}` and
-`/app-settings`. Species images are served under `/species-images/{id}.webp`.
+`/plants/{id}/temperature-assessment` and `/translations/{language}`. Species images are served under `/species-images/{id}.webp`.
 The read-only web view at `/index.html` shows plants due today, all plants grouped by location,
 assessments and the species catalogue. It uses plain HTML, CSS and JavaScript modules.
 
